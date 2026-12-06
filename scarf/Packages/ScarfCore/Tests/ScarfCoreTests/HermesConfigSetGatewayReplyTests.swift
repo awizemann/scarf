@@ -131,4 +131,31 @@ struct HermesConfigSetGatewayReplyTests {
         #expect(!HermesConfigSet.judge(output: withGateway, exitCode: 0).succeeded)
         #expect(HermesConfigSet.gatewayReply(output: withGateway) == nil)
     }
+
+    // MARK: - captured from a real v0.23.6 host
+
+    /// Whole outputs of `hermes config set` against a running gateway on a
+    /// Hermes v0.23.6 installed by its own installer (2026-12-05). These are
+    /// the env-file form (`✓ Set KEY in …/.env`), which the cases above do
+    /// not use.
+    @Test func realHostOutputs() {
+        let pending = "✓ Set TELEGRAM_BOT_TOKEN in /Users/rig/.hermes/.env\n"
+            + "  Running gateway is starting telegram (still connecting)\n"
+        #expect(HermesConfigSet.gatewayReply(output: pending) == .pending)
+        #expect(HermesConfigSet.judge(output: pending, exitCode: 0).succeeded)
+
+        let couldNot = "✓ Set TELEGRAM_ALLOWED_USERS in /Users/rig/.hermes/.env\n"
+            + "  ⚠ Running gateway could not start telegram: see `hermes logs`\n"
+        #expect(HermesConfigSet.gatewayReply(output: couldNot)
+                == .notApplied(reason: "Running gateway could not start telegram: see `hermes logs`"))
+        #expect(HermesConfigSet.judge(output: couldNot, exitCode: 0).succeeded)
+
+        let leftCore = "✓ Set FEISHU_APP_ID in /Users/rig/.hermes/.env\n"
+            + "  Running gateway does not serve Feishu / Lark yet. Feishu / Lark moved out of core into the 'feishu' plugin: install it with `hermes plugins install feishu`.\n"
+        #expect(HermesConfigSet.gatewayReply(output: leftCore) == .notApplied(reason:
+            "Running gateway does not serve Feishu / Lark yet. Feishu / Lark moved out of core into the 'feishu' plugin: install it with `hermes plugins install feishu`."))
+
+        // A key the gateway has nothing to do for prints the set line alone.
+        #expect(HermesConfigSet.gatewayReply(output: "✓ Set platforms.telegram.enabled = False in /Users/rig/.hermes/config.yaml\n") == nil)
+    }
 }

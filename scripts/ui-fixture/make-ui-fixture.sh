@@ -462,7 +462,14 @@ for n in 1 2 3; do
     note "session $n: $(printf '%s' "$out" | tail -1)"
 done
 
-sessions_out="$(capture sessions list)"
+# From v0.23.6 `sessions list` leaves out sources nobody types into, one-shot
+# chats included (`hermes_cli/sessions_cmd.py` `_AUTOMATED_SOURCES`), and
+# `--all` brings them back (`hermes_cli/subcommands/sessions.py` `_ALL_HELP`).
+# Older tags have no `--all` and list one-shot chats anyway.
+case "$("$HERMES_BIN" sessions list --help 2>&1)" in
+    *"--all"*) sessions_out="$(capture sessions list --all)" ;;
+    *)         sessions_out="$(capture sessions list)" ;;
+esac
 # Count rows by session id, not title: the model may title a one-shot chat
 # ("FIXTURE-1") instead of leaving the prompt as its preview. Two id shapes,
 # by Hermes version: `YYYYMMDD_HHMMSS_<6 hex>` (`hermes_state_ids.py`
