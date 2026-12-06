@@ -2,7 +2,7 @@
 title: Home
 type: note
 permalink: scarf-wiki/home
-updated: 2026-11-09
+updated: 2026-12-05
 created: 2026-05-29
 ---
 
@@ -10,11 +10,11 @@ created: 2026-05-29
 
 **The native Mac & iOS app for the [Hermes AI agent](https://github.com/NousResearch/hermes-agent).** Full visibility into what Hermes is doing, when, and what it creates — on your Mac against one local install or many remote ones, and from your iPhone over SSH with **ScarfGo**.
 
-**Latest release:** [v3.9.1](https://github.com/awizemann/scarf/releases/tag/v3.9.1) — **Hermes v0.23.4 support.** The Gateway screen sees gateways started by Hermes v0.23's new launcher (gh#154). ScarfGo reopens chats faster, with per-step timings in Diagnostics (gh#150). Webhooks show the real secret again and get a **Signature** picker (v0.23.2+); prompt caching offers **auto** (v0.23.3); a **Clarify timeout** setting (v0.23.1+); no phantom profile after an interrupted delete (v0.23.4); Yuanbao now set up as a plugin (v0.23.1+); cron duplicates keep reply formatting and gateway restart-when-idle is reported correctly (v0.23.2+). Older hosts are unchanged. All earlier versions: [Release Notes Index](Release-Notes-Index).
+**Latest release:** [v3.9.2](https://github.com/awizemann/scarf/releases/tag/v3.9.2) — **Hermes v0.23.6 support.** Feishu / Lark, QQ Bot, Weixin, DingTalk and WeCom setup, and the RetainDB and ByteRover memory providers, now name the plugin to install, since Hermes v0.23.6 moved them out of core. Saving a platform setting shows what the running gateway did with it (v0.23.5+). The 27 slash commands Hermes v0.23.6 retired, such as `/subgoal`, get an answer with the new name instead of going to the model. The Tools tab explains an empty list when Hermes does not know the platform. Profile create no longer reports a false failure on slow creates; ScarfGo shows a connection error when the server is unreachable. Older hosts are unchanged. All earlier versions: [Release Notes Index](Release-Notes-Index).
 
 **Mobile:** [Download ScarfGo on the App Store](https://apps.apple.com/us/app/scarfgo/id6763763341) — free. Prefer beta builds? [Join the public TestFlight](https://testflight.apple.com/join/qCrRpcTz). See [ScarfGo](ScarfGo) for the feature tour and [ScarfGo Onboarding](ScarfGo-Onboarding) for the one-minute SSH setup.
 
-**Targets Hermes:** v0.23.4, with surfaces gated on their own floors (the v0.23.1–v0.23.4 patch set — clarify timeout, webhook signature and masked secret, cron wrap_response, gateway restart-when-idle, cache TTL auto — on v0.23.1, v0.23.2 or v0.23.3 each; the v0.23 set — reasoning/service-tier chat options, cron cancel and catch-up, plugin Update All/auto-update, Copilot and Camofox as plugins — on v0.22.3, v0.22.6 or v0.23.0 each) — Hermes Voice playback and chained voice conversation on v0.20.1+, GPT-Live on v0.21.3, multiplex-by-default routing on v0.21.4, parked profiles on v0.21.5, strict config loading and the first plugin moves on v0.21.6, gateway-backed chat, chat `/undo` and `/retry`, and the live-session stop/restart guard on v0.22.3 (and the one-release v0.22.1). Everything newer than a host's version is capability-gated or schema-detected — Hermes v0.6.0 through v0.23.4 hosts keep working exactly as before, with newer-only surfaces hidden gracefully. History: [Hermes Version Compatibility](Hermes-Version-Compatibility).
+**Targets Hermes:** v0.23.6, with surfaces gated on their own floors (the v0.23.5–v0.23.6 set — plugin notes for platforms and memory providers that left core, retired slash names, the gateway's reply after a platform save — on v0.23.5 or v0.23.6 each; the v0.23.1–v0.23.4 patch set — clarify timeout, webhook signature and masked secret, cron wrap_response, gateway restart-when-idle, cache TTL auto — on v0.23.1, v0.23.2 or v0.23.3 each; the v0.23 set — reasoning/service-tier chat options, cron cancel and catch-up, plugin Update All/auto-update, Copilot and Camofox as plugins — on v0.22.3, v0.22.6 or v0.23.0 each) — Hermes Voice playback and chained voice conversation on v0.20.1+, GPT-Live on v0.21.3, multiplex-by-default routing on v0.21.4, parked profiles on v0.21.5, strict config loading and the first plugin moves on v0.21.6, gateway-backed chat, chat `/undo` and `/retry`, and the live-session stop/restart guard on v0.22.3 (and the one-release v0.22.1). Everything newer than a host's version is capability-gated or schema-detected — Hermes v0.6.0 through v0.23.4 hosts keep working exactly as before, with newer-only surfaces hidden gracefully. History: [Hermes Version Compatibility](Hermes-Version-Compatibility).
 
 **Available in:** English, Simplified Chinese (zh-Hans), German (de), French (fr), Spanish (es), Japanese (ja), Brazilian Portuguese (pt-BR). See [Localization](Localization). _ScarfGo is English-only in v1._
 
@@ -58,4 +58,4 @@ Scarf 2.0+ is a multi-window app — one window per Hermes server, local or remo
 Open-source (MIT), actively maintained. See [Roadmap](Roadmap) for what's coming.
 
 ---
-_Last updated: 2026-11-24 — Scarf 3.9.1 (Hermes v0.23.4 support)._
+_Last updated: 2026-12-05 — Scarf 3.9.2 (Hermes v0.23.6 support)._
