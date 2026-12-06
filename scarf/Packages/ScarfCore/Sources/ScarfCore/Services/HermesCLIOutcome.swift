@@ -1628,6 +1628,59 @@ public enum HermesConfigSet {
             successMarkers: HermesCLIMarkers.configSetSuccess
         )
     }
+
+    /// What the RUNNING gateway said it did with a `config set`, from the
+    /// lines Hermes prints after the `✓ Set …` line.
+    ///
+    /// From v0.23.5, `_cmd_config_set` writes through `set_config_value_live`
+    /// (`hermes_cli/config.py:3414-3419` @ v0.23.6), which, for a
+    /// `platforms.*` / `gateway.*` key or a platform's env key
+    /// (`_can_change_a_platform`, `hermes_cli/gateway_platform_live.py:74-85`),
+    /// asks the running gateway to reconcile and prints its answer
+    /// (`config_set_live_note`, `:33-57`). Every line it can print starts
+    /// `  Running gateway ` (some behind `⚠ `):
+    ///
+    /// - `.applied` — `  Running gateway applied it now: {…}` (`:111`).
+    /// - `.notApplied` — `  ⚠ Running gateway could not start {p}: {reason}`
+    ///   (`:112`), `  ⚠ Running gateway did not apply it: {error}` (`:50`),
+    ///   `  Running gateway does not serve {label} yet{hint}.` (`:71`).
+    /// - `.pending` — `  Running gateway is installing the plugin …` (`:91-92`),
+    ///   `  Running gateway is still applying it; …` (`:97`),
+    ///   `  Running gateway is {starting …} (still connecting|still in progress)`
+    ///   (`:99`) — the gateway's 10 s verb window closed first
+    ///   (`_VERB_WAIT_SECS`, `gateway/run_platform_reconcile.py:52`).
+    ///
+    /// The plugin-recovery notices it may print first (`:48`) are free text
+    /// and are not a verdict, so they are ignored. `nil` when no gateway line
+    /// follows a `Set ` line: a pre-v0.23.5 host (the file does not exist at
+    /// v0.23.4), no gateway running, or a key that does not qualify. Within
+    /// one output a not-applied line outranks a pending one, which outranks
+    /// an applied one (`_live_note` can print an applied line AND a
+    /// could-not-start line). Never affects ``judge(output:exitCode:)``.
+    public enum GatewayReply: Sendable, Equatable {
+        case applied
+        /// `reason` is Hermes's own line, trimmed, without the `⚠`.
+        case notApplied(reason: String)
+        case pending
+    }
+
+    public static func gatewayReply(output: String) -> GatewayReply? {
+        let lines = HermesCLIVerdict.significantLines(output).map(HermesCLIVerdict.unglyphed)
+        guard let set = lines.firstIndex(where: { line in
+            HermesCLIMarkers.configSetSuccess.contains { line.hasPrefix($0) }
+        }) else { return nil }
+        var pending = false, applied = false
+        for line in lines[(set + 1)...] {
+            if line.hasPrefix("Running gateway could not start ")
+                || line.hasPrefix("Running gateway did not apply it: ")
+                || line.hasPrefix("Running gateway does not serve ") {
+                return .notApplied(reason: line)
+            }
+            if line.hasPrefix("Running gateway is ") { pending = true }
+            if line.hasPrefix("Running gateway applied it now: ") { applied = true }
+        }
+        return pending ? .pending : applied ? .applied : nil
+    }
 }
 
 /// `hermes tools enable|disable <name> --platform <p>` — the FOURTH door onto

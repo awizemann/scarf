@@ -255,6 +255,46 @@ struct PlatformSetupR07Tests {
         #expect(log.calls.isEmpty, "config.yaml was changed after the .env write failed")
     }
 
+    // MARK: - The running gateway's reply (Hermes v0.23.5+)
+
+    /// `saveForm`'s banner over a runner that prints `✓ Set` plus `extra`.
+    private static func bannerAfterSave(_ extra: String) -> PlatformSetupHelpers.SaveOutcome {
+        let ctx = scratchContext()
+        return PlatformSetupHelpers.saveForm(
+            context: ctx,
+            envPairs: [:],
+            configKV: ["platforms.webhook.enabled": "true"],
+            runner: { _, _ in
+                ("✓ Set platforms.webhook.enabled = true in \(ctx.paths.configYAML)\n" + extra, 0)
+            })
+    }
+
+    /// A host that prints no gateway line (pre-v0.23.5, no gateway) keeps
+    /// the restart banner, byte for byte.
+    @Test func aPlainSetKeepsTheRestartBanner() {
+        let outcome = Self.bannerAfterSave("")
+        #expect(outcome == .success("Saved — restart gateway to apply"))
+    }
+
+    @Test func anAppliedReplySaysItWasApplied() {
+        let outcome = Self.bannerAfterSave("  Running gateway applied it now: started webhook\n")
+        #expect(outcome == .success("Saved and applied to the running gateway"))
+    }
+
+    /// Not a `.success`: Hermes's reason has to stay on the bar until read.
+    @Test func aNotAppliedReplyKeepsHermesReasonOnTheBar() {
+        let outcome = Self.bannerAfterSave(
+            "  Running gateway applied it now: started qqbot\n"
+            + "  ⚠ Running gateway could not start webhook: see `hermes logs`\n")
+        #expect(outcome == .unconfirmed(
+            "Saved. Running gateway could not start webhook: see `hermes logs`"))
+    }
+
+    @Test func aPendingReplySaysItIsStillApplying() {
+        let outcome = Self.bannerAfterSave("  Running gateway is starting webhook (still connecting)\n")
+        #expect(outcome == .success("Saved — the running gateway is still applying it"))
+    }
+
     // MARK: - S07-F4 Webhook
 
     @Test func enablingWebhooksWritesTheConfigKeyTheCLIChecks() async {

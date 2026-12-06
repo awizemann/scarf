@@ -73,7 +73,7 @@ enum PlatformSetupHelpers {
         // `runner` is the C10 test seam (see `HermesCLIRunner`): production
         // passes nil and gets the context's own spawn, a test passes a fake
         // that records `Thread.isMainThread`. The timeout stays this site's
-        // own 15 s cap either way.
+        // own cap (``configSetTimeout``) either way.
         let run = runner ?? context.cliRunner
 
         // Split env pairs into set vs. unset.
@@ -128,6 +128,7 @@ enum PlatformSetupHelpers {
         let configKV = resolveSharedKeys(configKV, context: context)
 
         var configFailures: [String] = []
+        var gatewayReplies: [HermesConfigSet.GatewayReply] = []
         for (key, value) in configKV {
             // `hermes config set` takes exactly ONE key/value pair at
             // v2026.9.7 (`hermes_cli/config.py::_cmd_config_set`, dispatched
@@ -145,6 +146,8 @@ enum PlatformSetupHelpers {
             if !HermesConfigSet.judge(output: result.output, exitCode: result.exitCode).succeeded {
                 configFailures.append(key)
                 logger.warning("hermes config set \(key) failed: \(result.output)")
+            } else if let reply = HermesConfigSet.gatewayReply(output: result.output) {
+                gatewayReplies.append(reply)
             }
         }
 
@@ -158,6 +161,24 @@ enum PlatformSetupHelpers {
         // drop their `.env` copies.
         for key in envUnsetAfterConfig where !envService.unset(key) {
             return .failure(String(localized: "Saved to config.yaml, but couldn't remove \(key) from .env"))
+        }
+        // From v0.23.5 a running gateway applies a platform key at once and
+        // says so after the `✓ Set` line (``HermesConfigSet/gatewayReply(output:)``).
+        // No reply at all — an older host, no gateway, a key that does not
+        // qualify — keeps the restart banner, unchanged.
+        for reply in gatewayReplies {
+            if case .notApplied(let reason) = reply {
+                // `.unconfirmed`, not `.success`: the values are saved, but
+                // Hermes's reason must stay on the bar until read, and a
+                // success clears itself after `OutcomeMessage.successTTL`.
+                return .unconfirmed(String(localized: "Saved. \(reason)"))
+            }
+        }
+        if gatewayReplies.contains(.pending) {
+            return .success(String(localized: "Saved — the running gateway is still applying it"))
+        }
+        if gatewayReplies.contains(.applied) {
+            return .success(String(localized: "Saved and applied to the running gateway"))
         }
         return .success(String(localized: "Saved — restart gateway to apply"))
     }
@@ -279,7 +300,14 @@ enum PlatformSetupHelpers {
     }
 
     /// Per-key timeout for the `hermes config set` spawns a form save makes.
-    nonisolated static let configSetTimeout: TimeInterval = 15
+    ///
+    /// 30 s, not 15: from v0.23.5 `config set` on a platform key waits up to
+    /// 15 s for the running gateway after writing the value
+    /// (`reconcile_running_gateway_platforms(…, timeout=15.0)`,
+    /// `hermes_cli/gateway_platform_live.py:14` @ v0.23.6). A 15 s cap equal
+    /// to that wait, plus CLI start-up, could cut off a slow gateway and
+    /// report "failed to update" for a value that was already written.
+    nonisolated static let configSetTimeout: TimeInterval = 30
 
     /// What a setup form's `load()` reads off disk, gathered in ONE off-main
     /// pass so the form can commit it all in a single main-actor hop.
