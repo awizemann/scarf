@@ -80,14 +80,14 @@ Connecting takes about a minute: add a server (same details as `ssh user@host`),
 
 Scarf for macOS collects **usage statistics** (event names + fixed-vocabulary properties, never content, paths, or hostnames) to guide development. A random per-install identifier is stored on your Mac and sent only as a hash, so active installs can be counted and followed over time without knowing who you are. Opt out any time in **Settings → Advanced → Usage Analytics**. ScarfGo for iOS collects nothing. Details in the [Privacy Policy](https://awizemann.github.io/scarf/privacy/). The one voice feature that sends data to a third party is [Live Voice (GPT-Live mode)](https://github.com/awizemann/scarf/wiki/Chat#voice-conversation-mac-and-scarfgo), and only when you start it: your voice streams directly from your Mac or phone to OpenAI, with recent chat messages as context and Hermes's replies so the voice can speak them, and both apps ask before the first session.
 
-## What's New in 3.9.1
+## What's New in 3.9.2
 
-- **Ready for Hermes v0.23.4** — every change is checked against Hermes v0.23.1–v0.23.4, and older hosts keep their current UI.
-- **Gateway status fixed on Hermes v0.23** — gateways started by Hermes's new launcher no longer show as stopped (gh#154).
-- **Faster chat reopen in ScarfGo** — one database lookup per reopen, a remembered model check, and per-step timings in Diagnostics (gh#150).
-- **Webhooks show the real secret again** on Hermes v0.23.2+, with a new Signature picker.
-- **New settings** — prompt-cache TTL "auto" (v0.23.3) and a Clarify timeout (v0.23.1+).
-- Full notes: [releases/v3.9.1/RELEASE_NOTES.md](releases/v3.9.1/RELEASE_NOTES.md).
+- **Ready for Hermes v0.23.6** — checked against Hermes v0.23.5 and v0.23.6 and a real v0.23.6 install; older hosts keep their current UI.
+- **Platforms that became plugins** — Feishu / Lark, QQ Bot, Weixin, DingTalk and WeCom setup, and the RetainDB and ByteRover memory providers, now name the plugin to install.
+- **Saving a platform setting shows what the gateway did** — applied, still applying, or not applied with Hermes's reason (v0.23.5+).
+- **Retired slash commands get an answer** — `/subgoal` and 26 other retired names reply with the new name instead of going to the model.
+- **Tools tab explains an empty list** when Hermes does not know the platform.
+- Full notes: [releases/v3.9.2/RELEASE_NOTES.md](releases/v3.9.2/RELEASE_NOTES.md).
 
 All previous releases: [Release Notes Index](https://github.com/awizemann/scarf/wiki/Release-Notes-Index).
 
@@ -164,7 +164,7 @@ Scarf is a multi-window app — each window binds to one Hermes server. Your loc
 | v0.22.6 – v0.22.7 (2026-11-02 → 11-03) | Supported — floors set during the v0.23.0 audit, not audited tag by tag: GitHub Copilot and Camofox leave core for plugins, reasoning-effort ACP option, `cron cancel` and per-job `--catch-up`, `sessions refresh-prompts`, `curator lock`; the gateway starts as a launchd job on macOS |
 | v0.23.0 (2026-11-05) | Verified — service-tier ACP option, `/model reset`, plugin auto-update; source-audited at the tag and UI-tested in a VM with Hermes installed by its own installer |
 | v0.23.1 – v0.23.4 (2026-11-23) | Verified — webhook masked secret and `--signature`, profile delete-incomplete rows, `cache_ttl: auto` default, 90 s clarify timeout, Yuanbao as a plugin, cron `wrap_response`, gateway restart-when-idle, inline `-c` launcher gateways; source-audited at every tag and checked against a live v0.23.4 install |
-| v0.23.5 – v0.23.6 (2026-11-27 → 12-01) | **Source-audited — current target** — Feishu, QQ Bot, Weixin, DingTalk and WeCom move to plugins, RetainDB and ByteRover memory providers move to plugins, retired slash-command names, `config set` applied live by a running gateway; audited at both tags, live-host pass pending |
+| v0.23.5 – v0.23.6 (2026-11-27 → 12-01) | **Verified — current target** — Feishu, QQ Bot, Weixin, DingTalk and WeCom move to plugins, RetainDB and ByteRover memory providers move to plugins, retired slash-command names, `config set` applied live by a running gateway; source-audited at both tags and checked against a live v0.23.6 install |
 
 Scarf reads Hermes's SQLite database and CLI output with automatic schema detection. If a Hermes update changes either, the Health view shows compatibility warnings.
 
