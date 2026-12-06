@@ -119,6 +119,7 @@
 - [ ] v0.23 T: real-host testing + fresh-eyes audit (id: t-cfebb471) (added: 2026-11-06)
 - [ ] Fix env-dependent ScarfCore test failures (ProjectDoctor, RealPyYAML) (id: t-3eed315b) (added: 2026-11-06)
 - [ ] Fix two pre-existing Bot scarfTests failures (id: t-0922ddb6) (added: 2026-11-06)
+- [ ] v0.23.6 follow-ups: real-host checks and deferred audit items (id: t-e49a63bf) (added: 2026-12-05)
 
 ## Doing
 
@@ -130,6 +131,13 @@
 
 ## Done
 
+- [x] v0.23.6 S6: retired slash names — /subgoal notice and Skills help text (id: t-dd257e73) (added: 2026-12-05)
+- [x] v0.23.6 S4: Tools tab explains a platform with no plugin (id: t-62293d70) (added: 2026-12-05)
+- [x] v0.23.6 S7: profile create limit 60 → 150 s (id: t-713db145) (added: 2026-12-05) (priority: low)
+- [x] v0.23.6 S5: platform save — longer limit, show gateway reply, correct restart copy (id: t-87ba6663) (added: 2026-12-05) (priority: high)
+- [x] v0.23.6 S3: plugin-required notes for 5 platforms + 2 memory providers (id: t-3b98efb1) (added: 2026-12-05) (priority: high)
+- [x] v0.23.6 S2: check script reads multi-file provider plugins (id: t-df07d1a3) (added: 2026-12-05) (priority: high)
+- [x] v0.23.6 S1: version predicates + three left-core/retired flags (id: t-af5f41d2) (added: 2026-12-05) (priority: high)
 - [x] ScarfGo: model sheet shown when the server is unreachable (id: t-7e71a22a) (added: 2026-11-24)
 - [x] Test-mode Scarf launches hang (unit runner + UI gate) (id: t-24fcd8cd) (added: 2026-11-24) (priority: high)
 - [x] v0.23.4: restart-when-idle drain watch (id: t-6df6b15b) (added: 2026-11-24)
