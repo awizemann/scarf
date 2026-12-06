@@ -132,7 +132,7 @@ Scarf is a multi-window app — each window binds to one Hermes server. Your loc
 ## Requirements & compatibility
 
 - **macOS 15+** (Scarf) · **iOS 18.6+** (ScarfGo) · Xcode 16+ to build from source.
-- **[Hermes](https://github.com/NousResearch/hermes-agent) v0.6.0+** on each host. Current target: **v0.23.4** (2026-11-23) — every newer surface is capability-gated or schema-detected, so older hosts keep working with newer-only UI hidden.
+- **[Hermes](https://github.com/NousResearch/hermes-agent) v0.6.0+** on each host. Current target: **v0.23.6** (2026-12-01) — every newer surface is capability-gated or schema-detected, so older hosts keep working with newer-only UI hidden.
 
 | Hermes | Status |
 |--------|--------|
@@ -154,7 +154,8 @@ Scarf is a multi-window app — each window binds to one Hermes server. Your loc
 | v0.22.5 (2026-10-22) | Verified — Singularity terminal moved to a plugin; source-audited at every tag v0.21.6–v0.22.5 and live-tested on a v0.22.5 host |
 | v0.22.6 – v0.22.7 (2026-11-02 → 11-03) | Supported — floors set during the v0.23.0 audit, not audited tag by tag: GitHub Copilot and Camofox leave core for plugins, reasoning-effort ACP option, `cron cancel` and per-job `--catch-up`, `sessions refresh-prompts`, `curator lock`; the gateway starts as a launchd job on macOS |
 | v0.23.0 (2026-11-05) | Verified — service-tier ACP option, `/model reset`, plugin auto-update; source-audited at the tag and UI-tested in a VM with Hermes installed by its own installer |
-| v0.23.1 – v0.23.4 (2026-11-23) | **Verified — current target** — webhook masked secret and `--signature`, profile delete-incomplete rows, `cache_ttl: auto` default, 90 s clarify timeout, Yuanbao as a plugin, cron `wrap_response`, gateway restart-when-idle, inline `-c` launcher gateways; source-audited at every tag and checked against a live v0.23.4 install |
+| v0.23.1 – v0.23.4 (2026-11-23) | Verified — webhook masked secret and `--signature`, profile delete-incomplete rows, `cache_ttl: auto` default, 90 s clarify timeout, Yuanbao as a plugin, cron `wrap_response`, gateway restart-when-idle, inline `-c` launcher gateways; source-audited at every tag and checked against a live v0.23.4 install |
+| v0.23.5 – v0.23.6 (2026-11-27 → 12-01) | **Source-audited — current target** — Feishu, QQ Bot, Weixin, DingTalk and WeCom move to plugins, RetainDB and ByteRover memory providers move to plugins, retired slash-command names, `config set` applied live by a running gateway; audited at both tags, live-host pass pending |
 
 Scarf reads Hermes's SQLite database and CLI output with automatic schema detection. If a Hermes update changes either, the Health view shows compatibility warnings.
 

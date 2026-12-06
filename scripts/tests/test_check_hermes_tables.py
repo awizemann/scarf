@@ -779,6 +779,70 @@ class InlineRegistrationIsRead(unittest.TestCase):
         self.assertEqual(warn, {"kimi"})
 
 
+class SiblingModuleProfilesAreRead(unittest.TestCase):
+    """v0.23.5 merged gemini + solstice into `plugins/model-providers/google/`:
+    `__init__.py` only imports the profiles from sibling modules and registers
+    them by name. Lanes 4, 6 and 8 must read the literals off the sibling."""
+
+    INIT = ("from .api_key import gemini\nregister_provider(gemini)\n"
+            "from .account import solstice\nregister_provider(solstice)\n"
+            "from .missing import ghost\nregister_provider(ghost)\n")
+    FILES = {
+        "plugins/model-providers/google/__init__.py": INIT,
+        "plugins/model-providers/google/api_key.py":
+            'gemini = ProviderProfile(name="gemini", aliases=("google",),\n'
+            '    env_vars=("GOOGLE_API_KEY", "GEMINI_API_KEY"))\n',
+        "plugins/model-providers/google/account.py":
+            'solstice = P(name="solstice", aliases=("solstice-oauth",), auth_type="oauth_external")\n',
+    }
+
+    def _src(self, base):
+        src = base._src(plugins={"google": self.INIT})
+        src.files.update(self.FILES)
+        return src
+
+    def test_lane_four(self):
+        ids, skipped = cht.parse_plugin_providers(self._src(LaneSixProviderEnvVars()))
+        self.assertEqual(ids, ["gemini"])  # solstice is oauth_external
+        self.assertEqual(skipped, {"google"})  # only the unreadable `ghost` import
+
+    def test_lane_six(self):
+        vars_, _, _ = cht.parse_provider_env_vars(self._src(LaneSixProviderEnvVars()))
+        self.assertEqual({"GOOGLE_API_KEY", "GEMINI_API_KEY"} - vars_, set())
+
+    def test_lane_eight(self):
+        ids, _ = cht.parse_routable_providers(
+            self._src(LaneEightRoutableProviders()), {"nous", "deepseek"})
+        for ok in ("gemini", "google", "solstice", "solstice-oauth"):
+            self.assertIn(ok, ids)
+
+
+class PluginOwnAliasesCountForReachability(unittest.TestCase):
+    """v0.23.5 moved `google -> gemini` onto the plugin profile's `aliases=`;
+    models.dev carries `google`, so `gemini` must not be reported unreachable."""
+
+    def _unreachable(self, registered, plugin_aliases, reachable):
+        return cht.unreachable_plugin_providers(
+            registered, plugin_aliases, set(), {}, {}, set(reachable))
+
+    def test_declared_alias_in_catalog_is_reachable(self):
+        self.assertEqual(
+            self._unreachable(["gemini"], {"gemini": ["google", "google-gemini"]}, {"google"}),
+            set())
+
+    def test_no_reachable_spelling_is_reported(self):
+        self.assertEqual(
+            self._unreachable(["gemini", "lonely"], {"gemini": ["google"], "lonely": ["l"]}, {"google"}),
+            {"lonely"})
+
+    def test_parse_plugin_providers_fills_declared_aliases(self):
+        out = {}
+        src = LaneSixProviderEnvVars()._src(plugins={
+            "g": 'p = P(name="gemini", aliases=("google", "gg"), env_vars=("K",))\nregister_provider(p)\n'})
+        cht.parse_plugin_providers(src, out)
+        self.assertEqual(out, {"gemini": ["google", "gg"]})
+
+
 class LaneEightCatchesDrift(unittest.TestCase):
     """End to end at the target tag: a name Hermes routes missing from the
     Swift table, or one it rejects added to it, must FAIL lane 8."""

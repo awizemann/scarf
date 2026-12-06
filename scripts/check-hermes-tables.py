@@ -132,7 +132,7 @@ MODELS_DEV_CACHE = os.path.expanduser("~/.hermes/models_dev_cache.json")
 # `--tag`. Bump it in the same commit that bumps a capability floor in
 # HermesCapabilities.swift; the audit trail for what the tag means lives in the
 # `// MARK: vX.Y (<tag>) flags` sections there, not here.
-HERMES_TARGET_TAG = "v0.23.4"
+HERMES_TARGET_TAG = "v0.23.6"
 
 failures = []
 warnings = []
@@ -378,7 +378,44 @@ def _registered_profile_kwargs(arg, assigned):
     return {kw.arg: kw.value for kw in call.keywords} if call else {}
 
 
-def parse_plugin_providers(src):
+def _plugin_profile_bindings(src, root, entry, tree):
+    """{name: constructor Call} for the profiles a plugin's `__init__.py` can name.
+
+    Module-level `<var> = XProfile(...)` in `__init__.py` itself, plus — since
+    v0.23.5 merged gemini + solstice into `plugins/model-providers/google/` —
+    profiles `__init__.py` only imports from a sibling module of the same
+    package (`from .api_key import gemini` then `register_provider(gemini)`),
+    read from that sibling at the same revision. An unreadable or unparsable
+    sibling just leaves the name unbound, so the caller still reports the
+    plugin as skipped rather than guessing.
+    """
+    def collect(mod_tree):
+        out = {}
+        for node in mod_tree.body:
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        out[target.id] = node.value
+        return out
+
+    assigned = collect(tree)
+    for node in tree.body:
+        if not (isinstance(node, ast.ImportFrom) and node.level == 1 and node.module):
+            continue
+        text = src.read(f"{root}/{entry}/{node.module}.py")
+        if text is None:
+            continue
+        try:
+            sibling = collect(ast.parse(text))
+        except SyntaxError:
+            continue
+        for alias in node.names:
+            if alias.name in sibling:
+                assigned.setdefault(alias.asname or alias.name, sibling[alias.name])
+    return assigned
+
+
+def parse_plugin_providers(src, aliases_out=None):
     """Provider ids registered by bundled model-provider plugins.
 
     Mirrors `hermes_cli/models_catalog_static.py:356-367`: every provider a
@@ -389,6 +426,9 @@ def parse_plugin_providers(src):
     Static AST only — nothing is imported or executed. Returns
     (ids, skipped_plugin_dirs); a plugin whose provider name isn't a string
     literal (e.g. kimi-coding's factory) is reported rather than guessed at.
+
+    When `aliases_out` is a dict it is filled with {provider id: its literal
+    `aliases=` spellings} (same `_str_tuple` reading lane 8 uses).
     """
     root = "plugins/model-providers"
     ids, skipped = [], set()
@@ -402,12 +442,7 @@ def parse_plugin_providers(src):
             skipped.add(entry)
             continue
         # module-level `<var> = SomeProfile(name=..., auth_type=...)`
-        assigned = {}
-        for node in tree.body:
-            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        assigned[target.id] = node.value
+        assigned = _plugin_profile_bindings(src, root, entry, tree)
         registered = []
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or not node.args:
@@ -439,7 +474,35 @@ def parse_plugin_providers(src):
             if auth in PLUGIN_PROVIDER_SKIP_AUTH:
                 continue
             ids.append(name_node.value)
+            if aliases_out is not None and "aliases" in kwargs:
+                aliases_out[name_node.value] = _str_tuple(kwargs["aliases"]) or []
     return ids, skipped
+
+
+def unreachable_plugin_providers(registered, plugin_aliases, static_slugs,
+                                 aliases, static_aliases, reachable):
+    """Plugin provider ids whose every spelling is absent from `reachable`.
+
+    Spellings of an id: itself, what either alias table maps it to, any alias
+    spelling that maps to it, and the aliases its own profile declares
+    (`plugin_aliases`). The last matters from v0.23.5, when `google -> gemini`
+    moved from the static `_PROVIDER_ALIASES` onto the plugin profile.
+    """
+    alias_spellings = {}
+    for alias, canon in list(aliases.items()) + list(static_aliases.items()):
+        alias_spellings.setdefault(canon, set()).add(alias)
+
+    def is_reachable(pid):
+        names = {pid, aliases.get(pid, pid), static_aliases.get(pid, pid)}
+        names |= alias_spellings.get(pid, set())
+        names |= set(plugin_aliases.get(pid, ()))
+        return bool(names & reachable)
+
+    # A name already in the static CANONICAL_PROVIDERS list is not
+    # auto-appended at all (models_catalog_static.py:360 skips it), so it is
+    # not this lane's subject.
+    return {pid for pid in registered
+            if pid not in static_slugs and not is_reachable(pid)}
 
 
 def parse_static_catalog(src):
@@ -453,8 +516,9 @@ def parse_static_catalog(src):
       static row ("gemini", "Google AI Studio") predates the plugin, so
       reporting it as an unreachable *plugin* provider is simply wrong.
     * ``_PROVIDER_ALIASES`` is a SECOND, larger alias table than
-      ``providers.py``'s ``ALIASES``, and it is the one that carries
-      ``("google", "gemini")``. models.dev ships the provider under the
+      ``providers.py``'s ``ALIASES``, and through v0.23.4 it is the one that
+      carries ``("google", "gemini")`` (from v0.23.5 that alias is declared on
+      the plugin profile itself — see ``unreachable_plugin_providers``). models.dev ships the provider under the
       ``google`` key (same endpoint, same GOOGLE_API_KEY/GEMINI_API_KEY), so
       Scarf reaches it — under Hermes's alias spelling, which Hermes resolves
       back to ``gemini`` on the way in.
@@ -609,12 +673,7 @@ def parse_provider_env_vars(src):
         except SyntaxError:
             warn_plugins.add(entry)
             continue
-        assigned = {}
-        for node in tree.body:
-            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        assigned[target.id] = node.value
+        assigned = _plugin_profile_bindings(src, root, entry, tree)
         for node in ast.walk(tree):
             if not (isinstance(node, ast.Call) and node.args):
                 continue
@@ -727,12 +786,7 @@ def parse_routable_providers(src, builtin_ids):
         except SyntaxError:
             warn_plugins.add(entry)
             continue
-        assigned = {}
-        for node in tree.body:
-            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        assigned[target.id] = node.value
+        assigned = _plugin_profile_bindings(src, root, entry, tree)
         for node in ast.walk(tree):
             if not (isinstance(node, ast.Call) and node.args):
                 continue
@@ -1119,7 +1173,8 @@ def main(argv=None):
     # too: `overlayOnlyProviders` deliberately mirrors them, and they are not
     # HERMES_OVERLAYS entries, so without this they read as stale entries.
     static_slugs, static_aliases = parse_static_catalog(src)
-    registered, plugin_skipped = parse_plugin_providers(src)
+    plugin_declared_aliases = {}
+    registered, plugin_skipped = parse_plugin_providers(src, plugin_declared_aliases)
     plugin_provider_ids = set(registered)
 
     # Lane 3: overlayOnlyProviders keys <-> overlays absent from models.dev
@@ -1169,25 +1224,12 @@ def main(argv=None):
         # ALIASES["ai-gateway"] = "vercel". Resolve before reporting, or every
         # such provider is a false alarm. Both alias tables are consulted:
         # providers.py's ALIASES and models_catalog_static's larger
-        # _PROVIDER_ALIASES (the one carrying google -> gemini). Aliases are
-        # alias->canonical, so reachability is also checked in reverse: an id is
-        # reachable when ANY spelling of it is.
-        alias_spellings = {}
-        for alias, canon in list(aliases.items()) + list(static_aliases.items()):
-            alias_spellings.setdefault(canon, set()).add(alias)
-
-        def is_reachable(pid):
-            names = {pid, aliases.get(pid, pid), static_aliases.get(pid, pid)}
-            names |= alias_spellings.get(pid, set())
-            return bool(names & reachable)
-
-        unreachable = {
-            pid for pid in registered
-            # A name already in the static CANONICAL_PROVIDERS list is not
-            # auto-appended at all (models_catalog_static.py:360 skips it), so
-            # it is not this lane's subject.
-            if pid not in static_slugs and not is_reachable(pid)
-        }
+        # _PROVIDER_ALIASES (carried google -> gemini through v0.23.4; from
+        # v0.23.5 that alias lives on the plugin profile's own `aliases=`,
+        # which is consulted too). See unreachable_plugin_providers.
+        unreachable = unreachable_plugin_providers(
+            registered, plugin_declared_aliases, static_slugs,
+            aliases, static_aliases, reachable)
         for pid in sorted(unreachable):
             warnings.append(
                 f"[plugin-providers] '{pid}' is registered under "
