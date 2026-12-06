@@ -218,6 +218,13 @@ struct PlatformsView: View {
         case "teams":          microsoftTeamsPanel
         case "google_chat":    googleChatPanel
         default:
+            // v0.23.6: dingtalk, wecom (+ wecom_callback), weixin and qqbot
+            // left core for catalog plugins (`hermes_cli/left_core_migration/rows.py:237-304`
+            // @ v0.23.6). Nil on older hosts and for every other platform, so
+            // those render exactly as before (C1).
+            if let plugin = capabilities.platformPlugin(for: viewModel.selected.name) {
+                PluginRequiredNote(pluginID: plugin, feature: viewModel.selected.displayName)
+            }
             SettingsSection(title: LocalizedStringKey(viewModel.selected.displayName), icon: KnownPlatforms.icon(for: viewModel.selected.name)) {
                 ReadOnlyRow(label: "Setup", value: "No setup form for this platform yet.")
             }

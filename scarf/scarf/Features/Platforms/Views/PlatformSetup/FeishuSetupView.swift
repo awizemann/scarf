@@ -4,12 +4,19 @@ import ScarfDesign
 
 struct FeishuSetupView: View {
     @State private var viewModel: FeishuSetupViewModel
+    @Environment(\.hermesCapabilities) private var capabilitiesStore
     init(context: ServerContext) { _viewModel = State(initialValue: FeishuSetupViewModel(context: context)) }
 
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             instructions
+            // v0.23.6: the adapter left core for the `feishu` catalog plugin
+            // (`hermes_cli/left_core_migration/rows.py:237-304` @ v0.23.6;
+            // `plugins/platforms/feishu/` gone, `plugin-catalog/feishu.yaml` new).
+            if let plugin = capabilitiesStore?.capabilities.platformPlugin(for: "feishu") {
+                PluginRequiredNote(pluginID: plugin, feature: "Feishu")
+            }
 
             SettingsSection(title: "App Credentials", icon: "key") {
                 EditableTextField(label: "App ID", value: viewModel.appID) { viewModel.appID = $0 }

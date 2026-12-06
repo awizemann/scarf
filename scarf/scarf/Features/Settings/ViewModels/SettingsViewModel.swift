@@ -186,7 +186,8 @@ final class SettingsViewModel {
     /// nil while it still ships in core (or is not a left-core provider).
     /// The provider name IS the catalog entry name
     /// (`catalog_source(name)`, `hermes_cli/memory_provider_migration.py:103-107`
-    /// @ v0.22.5; `plugin-catalog/<name>.yaml` exists for all six).
+    /// @ v0.22.5, `:173-177` @ v0.23.6; `plugin-catalog/<name>.yaml` exists
+    /// for every provider below from its floor).
     ///
     /// - honcho, mem0, openviking, supermemory: `plugins/memory/<name>` at
     ///   v2026.9.24, gone at v0.21.6 (``HermesCapabilities/hasCatalogMemoryProviders``).
@@ -194,13 +195,20 @@ final class SettingsViewModel {
     /// - hindsight: already absent from `plugins/memory/` at v2026.9.24
     ///   (catalog-only, `plugin-catalog/hindsight.yaml`), but it rides the
     ///   v0.21.6 flag so an older host renders exactly what it did (C1).
-    /// - retaindb and byterover are still in core at v0.22.5.
+    /// - retaindb, byterover: `plugins/memory/<name>` at v0.23.5, gone at
+    ///   v0.23.6; `plugin-catalog/{retaindb,byterover}.yaml` new at v0.23.6
+    ///   and both in `_LEFT_CORE` (`hermes_cli/memory_provider_migration.py:46`
+    ///   @ v0.23.6), so Hermes installs the plugin at the next agent start
+    ///   (``HermesCapabilities/hasCatalogRetainDBByteRover``). They stay in
+    ///   ``memoryProviders``.
     static func memoryProviderPlugin(_ provider: String, capabilities: HermesCapabilities) -> String? {
         switch provider {
         case "honcho", "mem0", "openviking", "supermemory", "hindsight":
             return capabilities.hasCatalogMemoryProviders ? provider : nil
         case "holographic":
             return capabilities.hasCatalogHolographicMemory ? provider : nil
+        case "retaindb", "byterover":
+            return capabilities.hasCatalogRetainDBByteRover ? provider : nil
         default:
             return nil
         }

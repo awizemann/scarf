@@ -17,7 +17,8 @@ private func caps(_ major: Int, _ minor: Int, _ patch: Int) -> HermesCapabilitie
 @MainActor
 struct MemoryProviderPluginS6Tests {
     /// `plugins/memory/{honcho,mem0,openviking,supermemory}` gone at v0.21.6,
-    /// `holographic` at v0.21.7; retaindb/byterover still in core at v0.22.5.
+    /// `holographic` at v0.21.7; retaindb/byterover at v0.23.6 (still in
+    /// `plugins/memory/` at v0.23.5).
     @Test func providersMapToTheirPluginOnlyFromTheirFloor() {
         let old = caps(0, 21, 5)
         let v0216 = caps(0, 21, 6)
@@ -28,8 +29,10 @@ struct MemoryProviderPluginS6Tests {
         }
         #expect(SettingsViewModel.memoryProviderPlugin("holographic", capabilities: v0216) == nil)
         #expect(SettingsViewModel.memoryProviderPlugin("holographic", capabilities: v0217) == "holographic")
-        for name in ["", "retaindb", "byterover"] {
-            #expect(SettingsViewModel.memoryProviderPlugin(name, capabilities: caps(0, 22, 5)) == nil)
+        #expect(SettingsViewModel.memoryProviderPlugin("", capabilities: caps(0, 23, 6)) == nil)
+        for name in ["retaindb", "byterover"] {
+            #expect(SettingsViewModel.memoryProviderPlugin(name, capabilities: caps(0, 23, 5)) == nil)
+            #expect(SettingsViewModel.memoryProviderPlugin(name, capabilities: caps(0, 23, 6)) == name)
         }
     }
 }
