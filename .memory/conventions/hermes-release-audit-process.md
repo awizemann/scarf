@@ -4,7 +4,7 @@ type: note
 permalink: scarf/conventions/hermes-release-audit-process
 tags: [hermes, process, audit, versioning, capability-gating]
 created: 2026-06-21
-updated: 2026-10-24
+updated: 2026-12-05
 reviewed: 2026-09-08
 reviewed_by: claude-opus-5
 ---
@@ -36,3 +36,12 @@ The repeatable process for auditing a new Hermes release against Scarf. Canonica
 - [gotcha] **Hermes changed its tag scheme after v2026.9.24.** Releases are now tagged `vX.Y.Z` (v0.21.6 … v0.22.5); `pyproject.toml` says `0.0.0` and the version comes from git tags or an install stamp (`hermes_cli/version_info.py@v0.22.5`). The date in `hermes --version` is FROZEN at `2026.9.24` (`hermes_cli/__init__.py:5`): v0.22.5 prints `Hermes Agent v0.22.5 (2026.9.24) · stable · local <sha>`. Scarf gates on semver only, so detection survives — never gate on the date. Fetch with `git fetch --tags origin` and read the semver from the tag name, not pyproject. #verify #versioning
 - [gotcha] **A patch can be a revert.** v0.22.1 shipped gateway-backed ACP, runtime tables and `gateway ensure`; v0.22.2 removed them; v0.22.3 restored them. A floor found by "first tag containing X" lands on 0.22.1 and is wrong — open the file at EVERY intermediate tag. #gating
 - [method] **Building a tag binary for safe probes**: `git worktree add --detach ~/.hermes/hermes-agent-<ver>-audit <tag>`, then `uv venv --python 3.14 .venv && VIRTUAL_ENV=$PWD/.venv uv pip install -e .` inside it (v0.22.x needs Python 3.14). Leaves the PATH `hermes` shim alone. #source
+
+
+## v0.23.6 cycle learnings (2026-12-05)
+- [method] **Diff the left-core table first.** `hermes_cli/left_core_migration/rows.py` (`LEFT_CORE`; one file `hermes_cli/left_core_migration.py` through v0.23.5) lists every feature that left core for a plugin. Comparing its `plugin=` rows between two tags found eight moves at v0.23.6 where the release notes named four. #diff
+- [method] **Real CLI output without installing the tag.** From the audit worktree, `HERMES_HOME=<empty scratch dir> NO_COLOR=1 ~/.hermes/hermes-agent-v0215/.venv/bin/python -m hermes_cli.main tools list --platform feishu` ran the v0.23.6 source read-only against an empty home and printed the real refusal line. Good for output shapes of read-only verbs; anything needing a running gateway still needs a real host. #confirm
+- [method] **When Hermes prints the answer, read it instead of adding a flag.** A content check on the CLI output keeps older hosts identical with no version predicate to maintain (v0.23.5 gateway reply after `config set`, unknown-platform line from `tools list`). Keep flags for decisions Scarf must make before running anything. #gating
+- [gotcha] **A failing `check-hermes-tables.py` lane can be the script, not the tables.** v0.23.5 moved provider profiles into sibling modules of one plugin package and the script read only `__init__.py`. Open the Hermes file before touching a Swift table. #verify
+
+- [method] **Live pass in the scarf-ui VM.** Boot it (`tart run scarf-ui --no-graphics --no-audio --dir=xcode:<Xcode.app>:ro`, detached, Bash sandbox off), then `scripts/ui-gate-vm.sh --hermes-tag <tag> --plans Smoke` first: it installs the tag with Hermes's own installer and builds the fixture, which is where a changed CLI default shows up (v0.23.6: `sessions list` hid one-shot chats). The gate removes Hermes afterwards, so for hand checks install the tag again over ssh (rig helpers in `~/Developer/ScarfRack/tools/fresh-mac-rig/lib.sh`), run the CLI verbs Scarf parses with a gateway up (`hermes gateway ensure`), and remove `~/.hermes` and `~/.local/bin/hermes*` before the next gate run. To call installed Hermes code directly: the tools Python with `-I`, the checkout on `sys.path`, then `import hermes_bootstrap`. #confirm #vm
