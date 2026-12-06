@@ -3068,6 +3068,52 @@ public struct HermesCapabilities: Sendable, Equatable {
     /// v2026.7.20, which reads only `agent.clarify_timeout`.
     public var hasClarifyTimeoutResolver: Bool { isV0191OrLater }
 
+    // MARK: v0.23.6 flags
+    //
+    // Absent at v0.23.5, the tag before v0.23.6. v0.23.6 is the newest tag,
+    // so each move is modelled as "v0.23.6 or later"; re-check at the next
+    // audit (a patch tag once restored a removed surface).
+
+    /// Five gateway platforms LEFT CORE for the plugin catalog: `LEFT_CORE`
+    /// rows for dingtalk, wecom, wecom_callback, weixin, qqbot, feishu
+    /// (`hermes_cli/left_core_migration/rows.py:237-304` @ v0.23.6;
+    /// dingtalk/wecom/wecom_callback are `labs=True`, `:246,258,267`).
+    /// `plugins/platforms/{dingtalk,feishu,qqbot,wecom,weixin}/` exist at
+    /// v0.23.5 and are gone at v0.23.6, replaced by
+    /// `plugin-catalog/{feishu,qqbot,weixin,dingtalk,wecom}.yaml` (new at
+    /// v0.23.6). One `wecom` plugin ships both WeCom platforms.
+    public var hasV0236PlatformsLeftCore: Bool { isV0236OrLater }
+
+    /// The retaindb and byterover memory providers LEFT CORE:
+    /// `plugins/memory/{retaindb,byterover}` exist at v0.23.5 and are gone at
+    /// v0.23.6 (no provider dirs remain), installed from
+    /// `plugin-catalog/{retaindb,byterover}.yaml` (new at v0.23.6); see
+    /// `_LEFT_CORE` (`hermes_cli/memory_provider_migration.py:46` @ v0.23.6).
+    public var hasCatalogRetainDBByteRover: Bool { isV0236OrLater }
+
+    /// Retired slash-command names answer `commands.retired` with their
+    /// replacement and stay reserved (`RETIRED_COMMANDS`,
+    /// `hermes_cli/commands.py:382-408` @ v0.23.6). Absent at v0.23.5.
+    public var hasRetiredSlashCommands: Bool { isV0236OrLater }
+
+    /// The catalog plugin id that provides gateway platform `platformID` on
+    /// THIS host, or nil while the platform is still in core here (or never
+    /// left core). One lookup seam so views don't each repeat the list.
+    public func platformPlugin(for platformID: String) -> String? {
+        switch platformID {
+        case "feishu", "qqbot", "weixin", "dingtalk", "wecom":
+            return hasV0236PlatformsLeftCore ? platformID : nil
+        case "wecom_callback":
+            return hasV0236PlatformsLeftCore ? "wecom" : nil
+        case "yuanbao":
+            return hasYuanbaoLeftCore ? "yuanbao" : nil
+        case "homeassistant":
+            return hasCatalogHomeAssistant ? "homeassistant" : nil
+        default:
+            return nil
+        }
+    }
+
     // MARK: Convenience predicates
 
     /// Whether the connected host is on the v0.11 line or newer. Convenience
@@ -3290,6 +3336,10 @@ public struct HermesCapabilities: Sendable, Equatable {
     public var isV0231OrLater: Bool { atLeastSemver(0, 23, 1) }
     public var isV0232OrLater: Bool { atLeastSemver(0, 23, 2) }
     public var isV0233OrLater: Bool { atLeastSemver(0, 23, 3) }
+
+    /// Patch-level floors for the v0.23.5 and v0.23.6 groups.
+    public var isV0235OrLater: Bool { atLeastSemver(0, 23, 5) }
+    public var isV0236OrLater: Bool { atLeastSemver(0, 23, 6) }
 
     /// Exactly v0.22.1 — the release whose additions v0.22.2 reverted.
     private var isExactlyV0221: Bool { semver == SemVer(major: 0, minor: 22, patch: 1) }
