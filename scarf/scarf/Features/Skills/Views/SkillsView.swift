@@ -67,7 +67,11 @@ struct SkillsView: View {
                         Label("Re-scan skills", systemImage: "checkmark.shield")
                     }
                     .buttonStyle(ScarfGhostButton())
-                    .help("Re-run Hermes's security scanner over every hub-installed skill (hermes skills audit). It does not reload a running agent — that's the /reload-skills chat command.")
+                    // `/reload-skills` is retired for `/reload skills` from v0.23.6
+                    // (`RETIRED_COMMANDS`, hermes_cli/commands.py:394 @ v0.23.6).
+                    .help(capabilitiesStore?.capabilities.hasRetiredSlashCommands == true
+                          ? "Re-run Hermes's security scanner over every hub-installed skill (hermes skills audit). It does not reload a running agent — that's the /reload skills chat command."
+                          : "Re-run Hermes's security scanner over every hub-installed skill (hermes skills audit). It does not reload a running agent — that's the /reload-skills chat command.")
                     .accessibilityLabel("Re-scan installed skills with the security scanner")
 
                     if capabilitiesStore?.capabilities.hasSkillURLInstall ?? false {

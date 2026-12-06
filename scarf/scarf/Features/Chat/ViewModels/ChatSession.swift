@@ -1183,7 +1183,8 @@ final class ChatSession {
         // serve them, never touch the wire, so answer them here — before the no-client branch would
         // auto-start a session just to deliver them.
         if let intercept = RichChatViewModel.clientSideSlashCommand(
-            for: text, capabilities: richChatViewModel.capabilitiesGate
+            for: text, capabilities: richChatViewModel.capabilitiesGate,
+            isScarfCommand: { richChatViewModel.projectScopedCommand(named: $0) != nil }
         ), handleLocalSlashCommand(intercept) { return }
         // Released by the budget: bring this chat's own session back and
         // send once it is ready — an autostart would skip the model preset
@@ -1621,7 +1622,8 @@ final class ChatSession {
         // the transcript doesn't sprout an orphaned slash bubble right
         // before we tear it down for the new session.
         if let intercept = RichChatViewModel.clientSideSlashCommand(
-            for: text, capabilities: richChatViewModel.capabilitiesGate
+            for: text, capabilities: richChatViewModel.capabilitiesGate,
+            isScarfCommand: { richChatViewModel.projectScopedCommand(named: $0) != nil }
         ) {
             // Echoed before anyone knew it wouldn't go out (a held send, an
             // autostart): nothing on the wire will answer that bubble.

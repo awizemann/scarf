@@ -2555,7 +2555,8 @@ final class ChatController {
         // we tear it down for the new session.
         if !text.isEmpty,
            let intercept = RichChatViewModel.clientSideSlashCommand(
-               for: text, capabilities: vm.capabilitiesGate
+               for: text, capabilities: vm.capabilitiesGate,
+               isScarfCommand: { vm.projectScopedCommand(named: $0) != nil }
            ) {
             let typedAttachments = attachments
             draft = ""

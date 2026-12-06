@@ -1447,6 +1447,15 @@ public final class RichChatViewModel {
     /// hermes_cli/gateway_mutations.py:136-149; gateway_server.py:434-440
     /// @ v0.22.1), which surfaces as the chat's error banner.
     /// Every in-process adapter tag answers the same (see above).
+    ///
+    /// From v0.23.6 `subgoal` is RETIRED for `/goal add`
+    /// (`RETIRED_COMMANDS`, hermes_cli/commands.py:402 @ v0.23.6), so
+    /// `resolve_command` no longer knows it and gateway-backed ACP would hand
+    /// it to the model as prompt text (`_slash_command`,
+    /// acp_adapter/gateway_server.py:25-43 @ v0.23.6). This function never
+    /// sees it there: ``clientSideSlashCommand(for:capabilities:)`` runs first
+    /// on both send paths and intercepts it with
+    /// ``retiredSlashNotice(name:capabilities:)``. `goal` stays registered.
     public static func acpUnhandledSlashNotice(
         name: String?,
         capabilities: HermesCapabilities = .empty
@@ -1454,6 +1463,71 @@ public final class RichChatViewModel {
         guard let name, acpUnhandledSlashNames.contains(name),
               !capabilities.hasGatewayBackedACP else { return nil }
         return String(localized: "Hermes chat has no /\(name) — sent as an ordinary prompt.")
+    }
+
+    /// Retired slash-command name → the invocation that replaced it, copied
+    /// from `RETIRED_COMMANDS` (`hermes_cli/commands.py:382-410` @ v0.23.6;
+    /// absent at v0.23.5). Keys are normalized (hyphen spelling). Hermes
+    /// answers a retired name only on `slash.exec`
+    /// (gateway/session_commands.py:455-456,480 @ v0.23.6) and the messaging
+    /// path (gateway/run_inbound.py:645-648,903-913) — never over ACP, where
+    /// `resolve_command` is nil for it and `_run_slash`
+    /// (acp_adapter/gateway_server.py:763-767) submits the text to the model.
+    /// So Scarf intercepts it (``clientSideSlashCommand(for:capabilities:)``).
+    public static let retiredSlashCommands: [String: String] = [
+        "set-home": "sethome",
+        "platform": "platforms",
+        "gateway": "platforms",
+        "snapshot": "backup snapshot",
+        "snap": "backup snapshot",
+        "export": "backup export",
+        "import": "backup import",
+        "sessions": "resume",
+        "session": "resume",
+        "switch": "resume",
+        "reload-mcp": "reload mcp",
+        "reload-skills": "reload skills",
+        "focus": "verbose focus",
+        "battery": "statusbar battery",
+        "indicator": "statusbar indicator",
+        "egress": "status",
+        "codex-runtime": "model --runtime",
+        "hatch": "pet hatch",
+        "generate-pet": "pet hatch",
+        "subgoal": "goal add",
+        "commands": "help",
+        "topup": "billing topup",
+        "subscription": "billing upgrade",
+        "upgrade": "billing upgrade",
+        "heartbeat": "loop … --later --forever",
+        "hb": "loop … --later --forever",
+        "proactive": "loop",
+    ]
+
+    /// Hermes's own notice for a retired name — `` `/<old>` is now `/<new>`. ``
+    /// (`retired_command_notice`, hermes_cli/commands.py:449-454 @ v0.23.6;
+    /// format asserted in tests/hermes_cli/test_retired_commands.py:36,43) —
+    /// or nil below v0.23.6 (``HermesCapabilities/hasRetiredSlashCommands``)
+    /// and for any other name. `name` is normalized like
+    /// `normalize_command_name` (commands.py:413-416: trimmed, leading `/`s
+    /// dropped, lowercased, `_` spelled `-`); a name still holding a `/` is a
+    /// path, never a command (`_slash_command`, gateway_server.py:36-37).
+    public static func retiredSlashNotice(
+        name: String?,
+        capabilities: HermesCapabilities
+    ) -> String? {
+        guard capabilities.hasRetiredSlashCommands,
+              let old = retiredSlashKey(name) else { return nil }
+        return cliOnlySlashNotice(name: old)
+    }
+
+    /// The normalized ``retiredSlashCommands`` key `name` spells, or nil.
+    private static func retiredSlashKey(_ name: String?) -> String? {
+        guard var key = name?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        while key.hasPrefix("/") { key.removeFirst() }
+        guard !key.contains("/") else { return nil }
+        key = key.lowercased().replacingOccurrences(of: "_", with: "-")
+        return retiredSlashCommands[key] == nil ? nil : key
     }
 
     /// Look up the full project-scoped command payload by slash trigger.
@@ -1517,7 +1591,8 @@ public final class RichChatViewModel {
         /// ``RichChatViewModel/cliOnlySlashNotice(name:)`` instead. There is
         /// deliberately no client-side resend for `/retry` — Scarf can't
         /// drop the previous turn from Hermes's history, so a resend would
-        /// duplicate it.
+        /// duplicate it. Also a retired name on a v0.23.6+ host (normalized,
+        /// e.g. `subgoal`), answered with Hermes's rename line.
         case cliOnly(name: String)
     }
 
@@ -1544,8 +1619,14 @@ public final class RichChatViewModel {
         return gatewayRewindSlashNames.contains(name)
     }
 
-    /// The hint for a name in ``cliOnlySlashNames``; `nil` otherwise.
+    /// The hint for a name in ``cliOnlySlashNames``, or Hermes's rename line
+    /// for a normalized ``retiredSlashCommands`` key (only produced as
+    /// `.cliOnly` on a v0.23.6+ host — see
+    /// ``retiredSlashNotice(name:capabilities:)``); `nil` otherwise.
     public static func cliOnlySlashNotice(name: String) -> String? {
+        if let new = retiredSlashCommands[name] {
+            return String(localized: "`/\(name)` is now `/\(new)`.")
+        }
         guard cliOnlySlashNames.contains(name) else { return nil }
         return String(localized: "/\(name) isn't available in Scarf chat yet — Hermes doesn't offer it to apps. Use the Hermes CLI.")
     }
@@ -1580,12 +1661,24 @@ public final class RichChatViewModel {
     ///
     /// `capabilities` decides `/retry` and `/undo`: intercepted unless the
     /// host serves them (``isGatewayRewindSlash(_:capabilities:)``). The
-    /// default `.empty` keeps the pre-gateway answer.
+    /// default `.empty` keeps the pre-gateway answer. It also decides a
+    /// retired name (``retiredSlashCommands``): on a v0.23.6+ host it is
+    /// `.cliOnly` with the normalized name, whose
+    /// ``cliOnlySlashNotice(name:)`` is Hermes's rename line; below v0.23.6
+    /// it is not intercepted and goes out as before.
     public static func clientSideSlashCommand(
         for text: String,
-        capabilities: HermesCapabilities = .empty
+        capabilities: HermesCapabilities = .empty,
+        isScarfCommand: (String) -> Bool = { _ in false }
     ) -> ClientSideSlashCommand? {
         let parsed = parseSlashName(text)
+        // A project or global Scarf command of the same name keeps working:
+        // Scarf expands it itself and sends the expansion, never the slash,
+        // so Hermes's retirement of the name does not apply to it.
+        if capabilities.hasRetiredSlashCommands, let retired = retiredSlashKey(parsed.name),
+           !(parsed.name.map(isScarfCommand) ?? false) {
+            return .cliOnly(name: retired)
+        }
         switch parsed.name {
         case "new":
             let trimmed = parsed.args.trimmingCharacters(in: .whitespacesAndNewlines)
