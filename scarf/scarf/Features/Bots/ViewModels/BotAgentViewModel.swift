@@ -70,6 +70,9 @@ struct BotAgentSnapshot: Sendable {
     /// Verbatim CLI text when `tools list` failed. The list is then empty and
     /// the pane says so rather than rendering "no toolsets".
     var toolsetsError: String?
+    /// `tools list` was Hermes's unknown-platform refusal
+    /// (`HermesToolsList.isUnknownPlatformRefusal`): exit 0, no rows.
+    var toolsetsUnknownPlatform = false
     /// `nil` = the file does not exist (normal, and NOT the same as empty).
     var soul: String?
     /// The file exists but could not be turned into an editable buffer.
@@ -137,6 +140,18 @@ final class BotAgentViewModel {
     private(set) var config: BotAgentConfig?
     private(set) var toolsets: [HermesToolset] = []
     private(set) var toolsetsError: String?
+    private(set) var toolsetsUnknownPlatform = false
+
+    /// Why the toolset list is empty when Hermes doesn't know
+    /// ``toolsetPlatform``; nil otherwise.
+    var toolsetsUnknownPlatformMessage: String? {
+        guard toolsetsUnknownPlatform else { return nil }
+        let platform = Self.toolsetPlatform
+        return HermesToolsList.unknownPlatformMessage(
+            platformDisplayName: KnownPlatforms.all.first { $0.name == platform }?.displayName ?? platform,
+            pluginID: capabilities.platformPlugin(for: platform)
+        )
+    }
     private(set) var isLoading = false
     /// Verbatim failure text for a whole-pane failure. Hermes' own refusals
     /// ("Config key not set", "Unknown toolset 'x'") carry the remedy, so they
@@ -299,10 +314,12 @@ final class BotAgentViewModel {
         let config = try backend.readAgentConfig(forProfile: profile)
         var toolsets: [HermesToolset] = []
         var toolsetsError: String?
+        var toolsetsUnknownPlatform = false
         do {
             let result = try backend.listToolsets(forProfile: profile, platform: toolsetPlatform)
             if result.exitCode == 0 {
                 toolsets = HermesToolsList.parse(result.stdoutString)
+                toolsetsUnknownPlatform = HermesToolsList.isUnknownPlatformRefusal(result.stdoutString)
             } else {
                 toolsetsError = failureText(result)
             }
@@ -317,6 +334,7 @@ final class BotAgentViewModel {
             config: config,
             toolsets: toolsets,
             toolsetsError: toolsetsError,
+            toolsetsUnknownPlatform: toolsetsUnknownPlatform,
             soul: soul,
             soulUnreadable: soulUnreadable
         )
@@ -326,6 +344,7 @@ final class BotAgentViewModel {
         config = snapshot.config
         toolsets = snapshot.toolsets
         toolsetsError = snapshot.toolsetsError
+        toolsetsUnknownPlatform = snapshot.toolsetsUnknownPlatform
         soulExists = snapshot.soul != nil
         soulUnreadable = snapshot.soulUnreadable
         // INVARIANT 2: never overwrite unsaved work. The buffer stays, and so

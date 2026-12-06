@@ -287,7 +287,9 @@ struct BotAgentView: View {
             if let toolsetsError = viewModel.toolsetsError {
                 failure(toolsetsError, label: "Toolset error")
             } else if viewModel.toolsets.isEmpty {
-                if viewModel.isLoading {
+                if let message = viewModel.toolsetsUnknownPlatformMessage {
+                    noteVerbatim(message)
+                } else if viewModel.isLoading {
                     note("Reading this bot's toolsets…")
                 } else {
                     note("Hermes reported no toolsets for this bot.")

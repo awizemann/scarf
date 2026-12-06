@@ -57,6 +57,7 @@ struct ToolsView: View {
         .background(ScarfColor.backgroundPrimary)
         .navigationTitle("Tools")
         .task {
+            viewModel.capabilities = capabilities
             await viewModel.load()
             // The load is what narrows the roster; reconcile once it has.
             // `onChange` below covers a later narrowing (capabilities landing
@@ -68,6 +69,7 @@ struct ToolsView: View {
         // `hermes tools enable … --platform <name>` (charter C5).
         .onChange(of: visiblePlatforms.map(\.name)) { _, _ in
             let visible = visiblePlatforms
+            viewModel.capabilities = capabilities
             Task { await viewModel.reconcileSelection(visible: visible) }
         }
     }
@@ -206,6 +208,12 @@ struct ToolsView: View {
     private var toolsList: some View {
         ScrollView {
             LazyVStack(spacing: 1) {
+                if let message = viewModel.unknownPlatformMessage {
+                    Text(message)
+                        .scarfStyle(.caption)
+                        .foregroundStyle(ScarfColor.foregroundMuted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 ForEach(viewModel.toolsets) { tool in
                     ToolRow(tool: tool) {
                         await viewModel.toggleTool(tool)

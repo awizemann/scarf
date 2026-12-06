@@ -551,4 +551,49 @@ struct HermesToolsListTests {
         #expect(tool.name == "memory")
         #expect(tool.icon == "🔧")
     }
+
+    /// Captured from `hermes_cli/tools_config_mcp.py:257-261` @ v0.23.6
+    /// against an empty home (feishu's catalog plugin not installed).
+    static let unknownPlatformLine = "✗ Unknown platform 'feishu'. Valid: a2a, api_server, bluebubbles, buzz, cli, cron, discord, email, google_chat, irc, line, matrix, mattermost, ntfy, photon, raft, signal, simplex, slack, sms, teams, telegram, webhook, whatsapp, whatsapp_cloud"
+
+    static let normalOutput = """
+          ✓ enabled  delegation  👥 Task Delegation
+          ✓ enabled  cronjob  ⏰ Cron Jobs
+
+        Plugin toolsets (telegram):
+          ✗ disabled  a2a  🔌 A2A
+        """
+
+    @Test("the unknown-platform refusal is detected, with or without its glyph")
+    func detectsUnknownPlatformRefusal() {
+        let line = Self.unknownPlatformLine
+        #expect(HermesToolsList.isUnknownPlatformRefusal(line))
+        #expect(HermesToolsList.isUnknownPlatformRefusal(line + "\n"))
+        #expect(HermesToolsList.isUnknownPlatformRefusal(String(line.dropFirst(2))))
+        #expect(HermesToolsList.isUnknownPlatformRefusal(String(line.dropFirst(2)) + "\n"))
+        #expect(HermesToolsList.parse(line).isEmpty)
+    }
+
+    @Test("a normal list — including a ✗ disabled row — is not the refusal")
+    func normalOutputIsNotRefusal() {
+        #expect(!HermesToolsList.isUnknownPlatformRefusal(Self.normalOutput))
+        let tools = HermesToolsList.parse(Self.normalOutput)
+        #expect(tools.map(\.name) == ["delegation", "cronjob", "a2a"])
+        #expect(tools.map(\.enabled) == [true, true, false])
+        #expect(tools.map(\.description) == ["Task Delegation", "Cron Jobs", "A2A"])
+    }
+
+    @Test("empty output is not the refusal")
+    func emptyIsNotRefusal() {
+        #expect(!HermesToolsList.isUnknownPlatformRefusal(""))
+        #expect(!HermesToolsList.isUnknownPlatformRefusal("\n"))
+    }
+
+    @Test("the refusal note names the plugin when one provides the platform")
+    func unknownPlatformMessageWording() {
+        #expect(HermesToolsList.unknownPlatformMessage(platformDisplayName: "Feishu", pluginID: "feishu")
+                == "Hermes on this server has no Feishu platform. Install the `feishu` plugin from the Plugins tab, then reload.")
+        #expect(HermesToolsList.unknownPlatformMessage(platformDisplayName: "Feishu", pluginID: nil)
+                == "Hermes on this server doesn't recognise the Feishu platform.")
+    }
 }

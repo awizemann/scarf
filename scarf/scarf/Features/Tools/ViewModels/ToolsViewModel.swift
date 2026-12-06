@@ -29,6 +29,23 @@ final class ToolsViewModel {
     /// an empty set before the first load means "not looked yet", not "none".
     private(set) var configuredPlatformNames: Set<String> = []
     private(set) var hasLoadedPlatforms = false
+    /// Mirrored from the environment capability store by `ToolsView`; only
+    /// used to word ``unknownPlatformMessage``.
+    var capabilities: HermesCapabilities = .empty
+    /// The platform whose last `tools list` was Hermes's unknown-platform
+    /// refusal, or nil. Reset on every load.
+    private var refusedPlatform: HermesToolPlatform?
+
+    /// Why the toolset list is empty when Hermes doesn't know the selected
+    /// platform (see `HermesToolsList.isUnknownPlatformRefusal`); nil otherwise.
+    var unknownPlatformMessage: String? {
+        refusedPlatform.map {
+            HermesToolsList.unknownPlatformMessage(
+                platformDisplayName: $0.displayName,
+                pluginID: capabilities.platformPlugin(for: $0.name)
+            )
+        }
+    }
 
     @MainActor
     func load() async {
@@ -184,6 +201,7 @@ final class ToolsViewModel {
     private func loadTools(for platform: HermesToolPlatform) async {
         let result = await runHermes(["tools", "list", "--platform", platform.name])
         toolsets = parseToolsList(result.output)
+        refusedPlatform = HermesToolsList.isUnknownPlatformRefusal(result.output) ? platform : nil
     }
 
     @MainActor

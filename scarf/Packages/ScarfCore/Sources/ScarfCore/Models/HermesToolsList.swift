@@ -48,6 +48,29 @@ public enum HermesToolsList {
         return tools
     }
 
+    /// Whether `tools list` output is Hermes's unknown-platform refusal rather
+    /// than a (possibly empty) toolset list. Hermes prints
+    /// `_print_error(f"Unknown platform '{platform}'. Valid: …")` and returns
+    /// with exit 0 (`hermes_cli/tools_config_mcp.py:257-261` @ v0.23.6, same
+    /// arm at `:257` @ v0.23.4) — for a platform whose catalog plugin is not
+    /// installed, e.g. feishu at v0.23.6+. Anchored on the text, not the
+    /// `✗` glyph: disabled toolset rows start with `✗` too.
+    public static func isUnknownPlatformRefusal(_ output: String) -> Bool {
+        output.components(separatedBy: "\n").contains {
+            HermesCLIVerdict.unglyphed($0).hasPrefix("Unknown platform '")
+        }
+    }
+
+    /// The note shown in place of the toolset list after
+    /// ``isUnknownPlatformRefusal(_:)``. `pluginID` is
+    /// `HermesCapabilities.platformPlugin(for:)` for the platform.
+    public static func unknownPlatformMessage(platformDisplayName: String, pluginID: String?) -> String {
+        if let pluginID {
+            return String(localized: "Hermes on this server has no \(platformDisplayName) platform. Install the `\(pluginID)` plugin from the Plugins tab, then reload.")
+        }
+        return String(localized: "Hermes on this server doesn't recognise the \(platformDisplayName) platform.")
+    }
+
     public static func extractEmoji(from text: String) -> String {
         for scalar in text.unicodeScalars where scalar.properties.isEmoji && !scalar.isASCII {
             return String(scalar)
