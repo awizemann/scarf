@@ -666,7 +666,19 @@ kanban_create_claimed() {
         --body "Seeded for the chat badge journey" --initial-status running)"
     id="$(printf '%s' "$out" | grep -oE 't_[0-9a-f]+' | head -1)"
     [ -n "$id" ] || { printf '%s\n' "$out" >&2; die "could not parse a task id out of 'hermes kanban create' [$title]"; }
-    run_verb "kanban claim ($title)" kanban claim "$id" >/dev/null
+    # A claim lasts 900 s by default (kanban_db.py:276 @ v0.23.6), and the next
+    # dispatcher pass after that puts the card back in `ready`
+    # (release_stale_claims, kanban_db.py:2409) — nothing is working on a
+    # seeded card. The release gate runs Live straight after a ~17 minute
+    # Full, so the badge journey found one live task instead of two whenever
+    # it ran in the plan and two whenever it ran alone, minutes after seeding.
+    # Hold the claim for a day where `claim` takes --ttl
+    # (kanban_parser.py:278 @ v0.23.6).
+    local -a claim_argv=(kanban claim "$id")
+    case "$("$HERMES_BIN" kanban claim --help 2>&1)" in
+        *"--ttl"*) claim_argv+=(--ttl 86400) ;;
+    esac
+    run_verb "kanban claim ($title)" "${claim_argv[@]}" >/dev/null
     printf '%s' "$id"
 }
 

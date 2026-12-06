@@ -532,9 +532,27 @@ final class CronKanbanJourneyUITests: ScarfUITestCase {
         // The board polls every five seconds, so the card appears without
         // any nudge — but that also means this needs a real wait, not an
         // immediate `exists`.
+        //
+        // A new card is `ready` (Up Next) only until something dispatches
+        // it, and two things do: Scarf's own `kanban dispatch` pass right
+        // after create, and the kanban dispatcher inside a running gateway
+        // (gateway/kanban_watchers.py:225-278 @ v0.23.6, on by default).
+        // With a model credential in the home — the VM gate stages one —
+        // the card can be `running` before the board's first poll draws
+        // it: seen on the v0.23.6 gate run of 2026-12-06, where the card
+        // went straight to Running. So the claim checked here is the one
+        // that matters: the card renders in the column its CURRENT CLI
+        // status maps to, re-read on every pass.
+        let columnForStatus = ["ready": "upNext", "running": "running"]
+        var liveStatus = task.status
+        let placed = waitUntil("card \(task.id) in the column of its CLI status", timeout: 30) {
+            liveStatus = self.kanbanTasks().first { $0.id == task.id }?.status ?? liveStatus
+            guard let column = columnForStatus[liveStatus] else { return false }
+            return self.columnsContaining(app, taskID: task.id).contains(column)
+        }
         XCTAssertTrue(
-            cardIsIn(app, taskID: task.id, column: "upNext", timeout: 30),
-            "`hermes kanban list` says \(task.id) is '\(task.status)' but its card is not inside kanban.column.upNext; it renders in \(columnsContaining(app, taskID: task.id))."
+            placed,
+            "`hermes kanban list` says \(task.id) is '\(liveStatus)' but its card is not in the matching column; it renders in \(columnsContaining(app, taskID: task.id))."
         )
         attachScreenshot(app, named: "kanban — created", keepAlways: false)
 

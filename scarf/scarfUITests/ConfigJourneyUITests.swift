@@ -666,7 +666,18 @@ final class ConfigJourneyUITests: ScarfUITestCase {
         let app = launchExpanded()
         defer { gracefulQuit(app) }
         try openSection(app, "Settings")
-        try selectSettingsTab(app, "Browser")
+        // A click on a tab can be dropped while the window is still settling:
+        // on the v0.23.6 gate run of 2026-12-06 this test — the first in the
+        // plan — failed with General still selected in the screenshot, which
+        // read as "no plugin note" rather than "the tab never opened". Click
+        // until a row only the Browser tab has is up; clicking the selected
+        // tab again changes nothing.
+        let browserOnlyRow = text(app, "Allow Private URLs")
+        for _ in 1...4 where !browserOnlyRow.exists {
+            try selectSettingsTab(app, "Browser")
+            _ = browserOnlyRow.waitForExistence(timeout: 8)
+        }
+        XCTAssertTrue(browserOnlyRow.exists, "The Browser tab never opened after four clicks on settings.tab.Browser.")
 
         let note = text(app, "hermes plugins install camofox")
         let shown = note.waitForExistence(timeout: 45)
