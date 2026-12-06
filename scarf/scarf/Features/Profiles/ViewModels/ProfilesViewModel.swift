@@ -201,7 +201,7 @@ final class ProfilesViewModel {
         // but the wire is permissive.
         if noSkills { args.append("--no-skills") }
         args += ["--", name]
-        runAndReload(args, success: String(localized: "Profile '\(name)' created"))
+        runAndReload(args, success: String(localized: "Profile '\(name)' created"), timeout: Self.createTimeout)
     }
 
     /// `rename` takes two plain positionals — `old_name` and `new_name`
@@ -321,6 +321,15 @@ final class ProfilesViewModel {
         return "Failed: \(last.prefix(200))"
     }
 
+    /// Limit for `hermes profile create`. From v0.23.5 a fresh (non-clone)
+    /// create runs the default-plugins pass in the foreground for up to
+    /// 120 s (`PROFILE_CREATE_ENSURE_TIMEOUT`,
+    /// `hermes_cli/default_plugins_ensure.py:27`, called from
+    /// `hermes_cli/profile_provision.py:248-267` @ v0.23.6), so the shared
+    /// 60 s would report a failure for a profile Hermes goes on to create.
+    /// Ungated: an older host answers well inside either limit.
+    nonisolated static let createTimeout: TimeInterval = 150
+
     /// Run a profile mutation and reload the list.
     ///
     /// `success` arrives ALREADY LOCALIZED from the caller (P54, round-6):
@@ -338,11 +347,12 @@ final class ProfilesViewModel {
     private func runAndReload(
         _ args: [String],
         success: String,
+        timeout: TimeInterval = 60,
         partialSuccess: (@Sendable (_ output: String, _ exitCode: Int32) -> String?)? = nil
     ) {
         Task.detached { [cliRunner, self] in
             let result = await OffPool.run {
-                cliRunner(args, 60)
+                cliRunner(args, timeout)
             }
             let warning = partialSuccess?(result.output, result.exitCode)
             await MainActor.run {
