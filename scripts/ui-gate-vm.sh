@@ -851,6 +851,18 @@ cleanup)
     done
     [ "$sig" = KILL ] || sleep 2
   done
+  # The loopback "remote" home's gateway. Hermes starts it as a launchd job
+  # whose plist lives in that home, and its argv names neither $W/Products nor
+  # ~/.hermes/hermes-agent, so nothing above stops it. Left running, its kanban
+  # dispatcher writes the home back after the run dir is removed.
+  for l in $(launchctl list 2>/dev/null | awk '$3 ~ /^com\.nousresearch\.hermes\.runtime\./ {print $3}'); do
+    for d in "$W" "$RW"; do
+      if launchctl print "gui/$(id -u)/$l" 2>/dev/null | grep -q "$d/"; then
+        launchctl bootout "gui/$(id -u)/$l" 2>/dev/null || true
+      fi
+    done
+  done
+  for d in "$W" "$RW"; do pkill -KILL -f "$d/remote-home/" 2>/dev/null || true; done
   loopback_sweep
   # The install this run made: ~/.hermes (marked) and the installer's links to it.
   if [ -f "$HH/$HERMES_MARK" ]; then
