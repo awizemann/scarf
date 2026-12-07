@@ -149,9 +149,15 @@ final class ConfigJourneyUITests: ScarfUITestCase {
 
         try openSection(app, "Skills")
 
+        // 60 s, not 20: `SkillsViewModel.load` awaits the shared
+        // `hermes --version` probe before it scans the disk, and that probe
+        // is three tries of up to 10 s with 1.5 s and 4 s between them
+        // (HermesVersionCache) — 35.5 s at worst. The row normally shows in
+        // about a second; on the slower gate run of 2026-12-06 the list was
+        // still empty at 20 s and this read as a missing skill.
         let row = element(app, "skills.row.\(skillName)")
         XCTAssertTrue(
-            row.waitForExistence(timeout: 20),
+            row.waitForExistence(timeout: 60),
             "The fixture installed '\(skillName)' into \(skillDir) but the Skills list never showed a skills.row.\(skillName)."
         )
         attach(app, named: "skills — \(skillName) listed")
@@ -546,7 +552,7 @@ final class ConfigJourneyUITests: ScarfUITestCase {
         try openSection(app, "Skills")
 
         let row = element(app, "skills.row.openhue")
-        XCTAssertTrue(row.waitForExistence(timeout: 20), "The Skills list never showed skills.row.openhue.")
+        XCTAssertTrue(row.waitForExistence(timeout: 60), "The Skills list never showed skills.row.openhue.")
         row.click()
 
         let lock = element(app, "skills.detail.lock")
