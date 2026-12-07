@@ -86,6 +86,22 @@ public final class SkillsViewModel {
     /// progress indicator on iOS; Mac historically didn't surface this
     /// from VM state but adding it doesn't break the existing UI.
     public var isLoading: Bool = false
+    /// True once a `load()` has finished. `isLoading` starts `false` and only
+    /// flips inside `load()`, so on its own it cannot tell "not asked yet"
+    /// from "asked, and there is nothing" — the view needs this to show
+    /// progress rather than an empty-state before the first scan lands.
+    public private(set) var hasLoaded: Bool = false
+    /// True when the last scan found nothing AND the Hermes home itself could
+    /// not be seen — an unreachable SSH host, or no Hermes home at all. The
+    /// scanner answers `[]` for both that and "nothing installed"
+    /// (`SkillsScanner.scan` returns early when `skills/` is not visible, and
+    /// a failed SSH `fileExists` is `false`), so without this the view would
+    /// tell a user whose server is down that they have no skills.
+    public private(set) var couldNotReadHome: Bool = false
+    /// `load()` calls overlap (first appearance plus the capability re-run,
+    /// or a reload after install). A plain Bool would let whichever finishes
+    /// first say "done" while another is still scanning.
+    private var loadsInFlight = 0
     /// Diagnostic for a failed scan. Nil on success or when the dir
     /// is simply missing (fresh install).
     public var lastError: String?
@@ -189,6 +205,7 @@ public final class SkillsViewModel {
     /// raw config value verbatim) so existing callers are unaffected.
     @MainActor
     public func load(pinnedNames: Set<String>? = nil, essentialHermesAgentSkill: Bool = false) async {
+        loadsInFlight += 1
         isLoading = true
         lastError = nil
         let ctx = context
@@ -206,20 +223,25 @@ public final class SkillsViewModel {
         // v2.8 — instrumented so future captures show how many SSH
         // RTTs the SkillsScanner walk costs on remote (it stats
         // every ~/.hermes/skills/* directory + reads SKILL.md per).
-        let cats: [HermesSkillCategory] = await ScarfMon.measureAsync(.diskIO, "skills.load") {
+        let (cats, homeVisible): ([HermesSkillCategory], Bool) = await ScarfMon.measureAsync(.diskIO, "skills.load") {
             await Task.detached {
                 var disabled = Self.readDisabledSkillNames(context: ctx)
                 if essentialFloor { disabled.remove("hermes-agent") }
                 let pinned = pins ?? Self.readPinnedSkillNames(context: ctx)
-                return SkillsScanner.scan(
+                let scanned = SkillsScanner.scan(
                     context: ctx,
                     transport: xport,
                     capabilities: caps,
                     disabledNames: disabled,
                     pinnedNames: pinned
                 )
+                // Only an empty result is ambiguous, so only that pays the
+                // extra round trip.
+                let visible = scanned.isEmpty ? xport.fileExists(ctx.paths.home) : true
+                return (scanned, visible)
             }.value
         }
+        couldNotReadHome = !homeVisible
         // v0.22.6+ content locks live beside `pinned` in the same sidecar.
         // Read only where the verb exists, so an older host never pays the
         // extra transport read (charter C1).
@@ -238,7 +260,9 @@ public final class SkillsViewModel {
             SkillBundlesScanner.scan(context: ctx, transport: xport)
         }.value
         bundles = loadedBundles
-        isLoading = false
+        loadsInFlight -= 1
+        isLoading = loadsInFlight > 0
+        hasLoaded = true
     }
 
     // MARK: - Content lock (v0.22.6+, caller gates on hasCuratorLock)

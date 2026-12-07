@@ -27,6 +27,7 @@ Hermes v0.23.6 retired 27 slash names in favour of others — `/subgoal` is now 
 - **Profile create** is given 150 seconds instead of 60. From Hermes v0.23.5, creating a profile can take up to two minutes while Hermes installs its default plugins, and Scarf was reporting a failure for profiles that were in fact created.
 - **ScarfGo** shows a connection error when the server can't be reached, instead of the "no model set up" sheet.
 - **Window positions.** macOS saved a new set of window-frame entries for every Scarf build and never removed them; one Mac had about 3,400. Scarf now clears them at launch.
+- **Skills → Installed** no longer sits blank. It shows "Loading skills…" while Scarf reads the server, "No Skills Installed" when there are none, and "Couldn't Read Skills" when the Hermes home can't be found on that server.
 - **First launch after updating** no longer stalls on a Mac that had many remembered Hermes versions; the old entries are removed in one step.
 
 ## Under the hood

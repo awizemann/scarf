@@ -295,9 +295,48 @@ import Foundation
                 at: home.appendingPathComponent("skills")
             )
             let vm = SkillsViewModel(context: ctx)
+            // Before any load the view must be able to tell "not asked yet"
+            // from "asked, nothing there": `isLoading` alone starts false.
+            #expect(vm.hasLoaded == false)
+            #expect(vm.isLoading == false)
             await vm.load()
             #expect(vm.categories.isEmpty)
             #expect(vm.lastError == nil)
+            #expect(vm.hasLoaded)
+            #expect(vm.isLoading == false)
+            // The home is there, only `skills/` is not: that is "nothing
+            // installed", not "could not read".
+            #expect(vm.couldNotReadHome == false)
+        }
+    }
+
+    /// A home that cannot be seen at all (an unreachable server reads the
+    /// same way: every `fileExists` is false) must not be reported as
+    /// "nothing installed".
+    @Test @MainActor func skillsEmptyBecauseTheHomeIsGoneIsNotNothingInstalled() async throws {
+        try await withLocalTransportFactory { [self] in
+            let (ctx, home) = try makeFakeHermes()
+            try FileManager.default.removeItem(at: home)
+            let vm = SkillsViewModel(context: ctx)
+            await vm.load()
+            #expect(vm.categories.isEmpty)
+            #expect(vm.hasLoaded)
+            #expect(vm.couldNotReadHome)
+        }
+    }
+
+    /// Two loads at once — first appearance plus the capability re-run —
+    /// must leave `isLoading` false only when both are done, and must not
+    /// leave it stuck on.
+    @Test @MainActor func skillsOverlappingLoadsEndNotLoading() async throws {
+        try await withLocalTransportFactory { [self] in
+            let (ctx, _) = try makeFakeHermes()
+            let vm = SkillsViewModel(context: ctx)
+            async let first: Void = vm.load()
+            async let second: Void = vm.load()
+            _ = await (first, second)
+            #expect(vm.isLoading == false)
+            #expect(vm.hasLoaded)
         }
     }
 

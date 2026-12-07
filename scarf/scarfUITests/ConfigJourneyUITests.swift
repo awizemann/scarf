@@ -200,6 +200,39 @@ final class ConfigJourneyUITests: ScarfUITestCase {
         )
     }
 
+    // MARK: - Journey: the Skills placeholder gives way to the rows
+
+    /// The Installed list used to be a blank pane while it loaded, and the
+    /// scan waits on the `hermes --version` probe — so a slow probe read as
+    /// "no skills". It now shows a loading indicator, and an empty or
+    /// could-not-read message when the load ends with nothing.
+    ///
+    /// None of the end states can be reached here: Scarf installs its own
+    /// two skills into the home at launch (`SkillBootstrapService`), so a
+    /// reachable home is never empty — an earlier version of this test
+    /// deleted `skills/` and found `scarf-miniapp-author` listed. Those
+    /// states are pinned on the view model (`M5FeatureVMTests`). What only
+    /// the running app can show is that the placeholder is an overlay that
+    /// gets out of the way: once a row is listed, none of the three is up.
+    @MainActor
+    func testSkillsPlaceholderIsGoneOnceRowsAreListed() throws {
+        let app = launchExpanded()
+        defer { gracefulQuit(app) }
+        try openSection(app, "Skills")
+
+        // 60 s for the same reason as the row wait above: the scan sits
+        // behind the version probe's worst case of 35.5 s.
+        let anyRow = app.windows.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "skills.row.")).firstMatch
+        let listed = anyRow.waitForExistence(timeout: 60)
+        attach(app, named: "skills — rows listed", keepAlways: !listed)
+        XCTAssertTrue(listed, "The Installed list showed no skills.row.* within 60 s; Scarf installs two of its own at launch.")
+        for placeholder in ["skills.loading", "skills.empty", "skills.unreadable"] {
+            XCTAssertTrue(waitForDisappearance(of: element(app, placeholder), timeout: 15),
+                          "\(placeholder) is still on screen with skills listed.")
+        }
+    }
+
     // MARK: - Journey 1b: installing a skill through the UI
 
     /// Install a skill from the hub through the Skills view and see it

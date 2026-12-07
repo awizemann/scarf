@@ -275,6 +275,40 @@ struct SkillsView: View {
             }
         }
         .listStyle(.sidebar)
+        .overlay { installedListPlaceholder }
+    }
+
+    /// What the Installed list says while it has no rows. The scan waits for
+    /// the `hermes --version` probe (up to 35.5 s on a slow or failing host,
+    /// `HermesVersionCache`), and a blank pane for that long read as "no
+    /// skills" — to a person, and to the UI gate on 2026-12-06.
+    @ViewBuilder
+    private var installedListPlaceholder: some View {
+        if viewModel.filteredCategories.isEmpty {
+            if viewModel.isLoading || !viewModel.hasLoaded {
+                ProgressView("Loading skills…")
+                    .controlSize(.small)
+                    .accessibilityIdentifier("skills.loading")
+            } else if !viewModel.searchText.isEmpty {
+                ContentUnavailableView.search(text: viewModel.searchText)
+            } else if viewModel.couldNotReadHome {
+                // Not "no skills": the Hermes home itself was not visible
+                // (server unreachable, or no Hermes home there).
+                ContentUnavailableView(
+                    "Couldn't Read Skills",
+                    systemImage: "exclamationmark.triangle",
+                    description: Text("Scarf could not find the Hermes home on this server.")
+                )
+                .accessibilityIdentifier("skills.unreadable")
+            } else {
+                ContentUnavailableView(
+                    "No Skills Installed",
+                    systemImage: "lightbulb",
+                    description: Text("Skills you install appear here.")
+                )
+                .accessibilityIdentifier("skills.empty")
+            }
+        }
     }
 
     /// Sidebar row with enabled/disabled visual state + pin badge.
