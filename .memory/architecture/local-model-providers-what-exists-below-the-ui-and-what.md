@@ -4,10 +4,10 @@ type: note
 permalink: scarf/architecture/local-model-providers-what-exists-below-the-ui-and-what
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ModelCatalogService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/LocalModelProviders.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesRoutableProviders.swift]
 source_paths_inferred: false
-source_sha: e9c088bdcbf280bdbe34fe7d16b1b2ff3c08eaeb
+source_sha: 7398e7734100616583256f1c72c3d3320effee3d
 created: 2026-07-13
 updated: 2026-09-27
-reviewed: 2026-10-29
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 
