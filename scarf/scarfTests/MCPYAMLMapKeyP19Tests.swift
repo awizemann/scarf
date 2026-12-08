@@ -25,13 +25,21 @@ struct MCPYAMLMapKeyP19Tests {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         proc.arguments = ["python3", "-c", script]
-        let out = Pipe(), err = Pipe(), input = Pipe()
+        // The input comes from a file, not a pipe. With a pipe, any other
+        // child the test process starts at the same moment can inherit the
+        // write end and hold it open, so Python never sees end-of-input and
+        // this test waits on it for ever (it once hung a release for 7 hours).
+        let inputURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("scarf-p19-\(UUID().uuidString).yaml")
+        defer { try? FileManager.default.removeItem(at: inputURL) }
+        guard (try? Data(text.utf8).write(to: inputURL)) != nil,
+              let input = try? FileHandle(forReadingFrom: inputURL) else { return nil }
+        defer { try? input.close() }
+        let out = Pipe(), err = Pipe()
         proc.standardOutput = out
         proc.standardError = err
         proc.standardInput = input
         do { try proc.run() } catch { return nil }
-        input.fileHandleForWriting.write(Data(text.utf8))
-        input.fileHandleForWriting.closeFile()
         let data = out.fileHandleForReading.readDataToEndOfFile()
         _ = err.fileHandleForReading.readDataToEndOfFile()
         proc.waitUntilExit()
