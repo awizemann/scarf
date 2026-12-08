@@ -495,6 +495,21 @@ final class CronKanbanJourneyUITests: ScarfUITestCase {
             XCTAssertTrue(titleField.waitForExistence(timeout: 25), "Kanban create sheet never presented.")
             title = fill(titleField, title)
 
+            // Unassigned, so nothing dispatches the card. With the default
+            // assignee, Scarf's dispatch pass and the gateway's dispatcher
+            // hand it to a real worker, and on the v0.23.6 gate run of
+            // 2026-12-07 that worker FINISHED the card (`done`) before this
+            // journey reached Block. An unassigned card stays in Up Next.
+            let assignee = app.descendants(matching: .any).matching(identifier: "kanban.create.assignee").firstMatch
+            XCTAssertTrue(assignee.waitForExistence(timeout: 10), "Create sheet has no kanban.create.assignee menu.")
+            let unassigned = app.menuItems["Unassigned"].firstMatch
+            for _ in 1...3 where !unassigned.exists {
+                assignee.click()
+                _ = unassigned.waitForExistence(timeout: 5)
+            }
+            XCTAssertTrue(unassigned.exists, "The assignee menu never offered Unassigned.")
+            unassigned.click()
+
             tap(app, "kanban.create.submit")
         }
 
@@ -524,6 +539,10 @@ final class CronKanbanJourneyUITests: ScarfUITestCase {
 
         let task = try XCTUnwrap(createdTask)
         XCTAssertNotEqual(task.status, "blocked", "A newly created card should not start blocked.")
+        let createdRow = runHermes(["kanban", "list"]).stdout
+            .split(separator: "\n").first { $0.contains(task.id) }.map(String.init) ?? ""
+        XCTAssertTrue(createdRow.contains("(unassigned)"),
+                      "Unassigned was picked in the create sheet but `kanban list` shows: \(createdRow)")
         XCTAssertTrue(
             task.title.contains(title),
             "The created card is titled '\(task.title)', which does not contain the '\(title)' typed into kanban.create.title."

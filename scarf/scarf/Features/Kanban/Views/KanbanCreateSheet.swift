@@ -265,6 +265,9 @@ struct KanbanCreateSheet: View {
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
+            // UI gate: lets the kanban journey create an unassigned card,
+            // which no dispatcher picks up.
+            .accessibilityIdentifier("kanban.create.assignee")
         }
     }
 
