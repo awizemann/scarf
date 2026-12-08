@@ -6,6 +6,119 @@
     <description>Scarf macOS app updates</description>
     <language>en</language>
     <item>
+      <title>Version 3.9.2</title>
+      <sparkle:version>81</sparkle:version>
+      <sparkle:shortVersionString>3.9.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Tue, 08 Dec 2026 09:27:56 +0000</pubDate>
+      <description><![CDATA[
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1d1d1f;
+  margin: 0;
+  padding: 0 4px;
+}
+h2 {
+  font-size: 17px;
+  margin: 16px 0 6px 0;
+  border-bottom: 1px solid #e5e5e7;
+  padding-bottom: 3px;
+}
+h3 {
+  font-size: 14px;
+  margin: 14px 0 4px 0;
+  color: #424245;
+}
+h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 10px 0 2px 0;
+}
+p { margin: 6px 0; }
+ul { margin: 6px 0; padding-left: 20px; }
+li { margin: 3px 0; }
+code {
+  background: #f5f5f7;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+pre {
+  background: #f5f5f7;
+  border-radius: 5px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+pre code { background: transparent; padding: 0; }
+a { color: #0066cc; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr {
+  border: none;
+  border-top: 1px solid #e5e5e7;
+  margin: 16px 0;
+}
+strong { color: #1d1d1f; }
+@media (prefers-color-scheme: dark) {
+  body { color: #f5f5f7; background: #1c1c1e; }
+  h2 { border-bottom-color: #38383a; }
+  h3 { color: #c7c7cc; }
+  code, pre { background: #2c2c2e; }
+  hr { border-top-color: #38383a; }
+  a { color: #4499ff; }
+  strong { color: #f5f5f7; }
+}
+</style></head><body>
+<p># Scarf v3.9.2</p>
+<p><strong>Scarf now supports Hermes v0.23.6.</strong> Hermes v0.23.6 moved five messaging platforms and two memory providers out of its core into plugins, and retired 27 slash-command names. Scarf now says so plainly where it used to show an empty or misleading screen. Every change below is checked against the Hermes v0.23.5 and v0.23.6 releases themselves and against a real v0.23.6 install, and each appears only on a Hermes that has it. On an older host, Scarf looks and behaves exactly as 3.9.1 did.</p>
+<h2>Platforms and memory providers that became plugins (Hermes v0.23.6)</h2>
+<ul>
+  <li><strong>Feishu / Lark, QQ Bot, Weixin, DingTalk and WeCom</strong> are no longer part of Hermes itself. Their setup screens now tell you the plugin to install and point you to the Plugins tab, instead of showing a form Hermes would ignore.</li>
+  <li><strong>RetainDB and ByteRover</strong> memory providers moved to plugins too; the Memory settings show the same note.</li>
+  <li><strong>Tools and Bot Agent.</strong> Hermes answers &quot;Unknown platform&quot; when asked for the toolsets of a platform whose plugin isn&#x27;t installed. Scarf used to show that as an empty list. It now explains why the list is empty and names the plugin.</li>
+</ul>
+<h2>Saving platform settings shows what the gateway did (Hermes v0.23.5+)</h2>
+<p>From Hermes v0.23.5, a running gateway applies a changed platform setting straight away and reports back. Scarf now shows that report after you save:</p>
+<ul>
+  <li><strong>Applied</strong> — &quot;Saved and applied to the running gateway&quot;.</li>
+  <li><strong>Still working</strong> — &quot;Saved — the running gateway is still applying it&quot;.</li>
+  <li><strong>Not applied</strong> — &quot;Saved.&quot; followed by Hermes&#x27;s own reason, for example that the platform could not start, or that it needs a plugin. This message stays on screen until you dismiss it.</li>
+</ul>
+<p>When Hermes reports nothing, Scarf keeps the earlier &quot;Saved — restart gateway to apply&quot; message. Each setting is now given 30 seconds to save instead of 15, because Hermes waits for the gateway&#x27;s answer.</p>
+<h2>Retired slash commands get an answer (Hermes v0.23.6)</h2>
+<p>Hermes v0.23.6 retired 27 slash names in favour of others — <code>/subgoal</code> is now <code>/goal add</code>, <code>/snapshot</code> is now <code>/backup snapshot</code>, and so on. In Scarf&#x27;s chat a retired name was sent to the model as ordinary text. Scarf now answers with the new name instead, on Mac and in ScarfGo. A project or global command of your own with one of those names still runs as before. The Skills help text shows the current command names.</p>
+<h2>Smaller fixes</h2>
+<ul>
+  <li><strong>Profile create</strong> is given 150 seconds instead of 60. From Hermes v0.23.5, creating a profile can take up to two minutes while Hermes installs its default plugins, and Scarf was reporting a failure for profiles that were in fact created.</li>
+  <li><strong>ScarfGo</strong> shows a connection error when the server can&#x27;t be reached, instead of the &quot;no model set up&quot; sheet.</li>
+  <li><strong>Window positions.</strong> macOS saved a new set of window-frame entries for every Scarf build and never removed them; one Mac had about 3,400. Scarf now clears them at launch.</li>
+  <li><strong>Skills → Installed</strong> no longer sits blank. It shows &quot;Loading skills…&quot; while Scarf reads the server, &quot;No Skills Installed&quot; when there are none, and &quot;Couldn&#x27;t Read Skills&quot; when the Hermes home can&#x27;t be found on that server.</li>
+  <li><strong>First launch after updating</strong> no longer stalls on a Mac that had many remembered Hermes versions; the old entries are removed in one step.</li>
+</ul>
+<h2>Under the hood</h2>
+<ul>
+  <li>The provider-table check script reads provider plugins that Hermes v0.23.5 split across several files.</li>
+  <li>The UI test fixture lists one-shot sessions with <code>--all</code>, which Hermes v0.23.6 requires.</li>
+  <li>New tests cover the v0.23.6 version floors, the gateway&#x27;s replies (including text captured from a real v0.23.6 host), the unknown-platform message and the retired slash names.</li>
+</ul>
+<h2>Upgrade notes</h2>
+<ul>
+  <li>Updates arrive via Sparkle&#x27;s built-in updater; or grab the zip from this release.</li>
+  <li>macOS 15.0+ (Apple Silicon and Intel).</li>
+  <li>Compatible with Hermes v0.6.0 through v0.23.6. Features named above need the Hermes version given next to them.</li>
+  <li>The retired-slash-command answer and the connection-error fix reach iPhone with the next ScarfGo TestFlight build.</li>
+</ul>
+</body></html>
+      ]]></description>
+      <enclosure url="https://github.com/awizemann/scarf/releases/download/v3.9.2/Scarf-v3.9.2-Universal.zip"
+                 sparkle:edSignature="wuYvj2uHTtgO2Irnt/yeoxoEKENYnF6MPlqokwLGCsGAvfP3PVF+Lc7EVaQVV1xe+/4QEA9TJSHc/pLG+QyYAA=="
+                 length="37579243"
+                 type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 3.9.1</title>
       <sparkle:version>80</sparkle:version>
       <sparkle:shortVersionString>3.9.1</sparkle:shortVersionString>
