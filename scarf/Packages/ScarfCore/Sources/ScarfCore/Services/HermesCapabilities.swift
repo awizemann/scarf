@@ -898,7 +898,11 @@ public struct HermesCapabilities: Sendable, Equatable {
 
     /// Nous-approved MCP catalog + `hermes mcp` picker (catalog is text
     /// output — no `--json`). Manifests at `optional-mcps/<name>/`.
-    public var hasMCPCatalog: Bool { atLeastSemver(0, 15, 0) }
+    ///
+    /// **A WINDOW since v1.0.0:** the catalog was deleted there (see
+    /// ``hasMCPCatalogRemoved``), so `0.15.0 <= v < 1.0.0`. Unknown version
+    /// hides it, as it always has.
+    public var hasMCPCatalog: Bool { atLeastSemver(0, 15, 0) && !isV100OrLater }
 
     /// Skill bundles — named groups of skills loaded by one `/<name>`
     /// slash command. Enumerated via `hermes bundles list`; stored at
@@ -3068,6 +3072,38 @@ public struct HermesCapabilities: Sendable, Equatable {
     /// v2026.7.20, which reads only `agent.clarify_timeout`.
     public var hasClarifyTimeoutResolver: Bool { isV0191OrLater }
 
+    // MARK: v1.0 (v1.0.0) flags
+    //
+    // Absent at v0.23.6, the tag before v1.0.0 (no tag sits between them).
+    // v1.0.0 is the newest tag, so each removal is modelled as "v1.0.0 or
+    // later"; re-check at the next audit (a patch tag once restored a
+    // removed surface).
+
+    /// The in-tree MCP catalog was DELETED: `hermes mcp catalog`, `install`
+    /// and `picker` are not subparsers (`hermes_cli/subcommands/mcp.py:19-67`
+    /// @ v1.0.0; `catalog` is `:65` @ v0.23.6), and `optional-mcps/` and
+    /// `hermes_cli/mcp_catalog.py` are gone from the v1.0.0 tree. Distinct
+    /// from a pre-v0.15 host, which never had the catalog: there
+    /// `mcp install` is also unknown, but nothing was taken away.
+    public var hasMCPCatalogRemoved: Bool { isV100OrLater }
+
+    /// `delegation.max_iterations` defaults to unlimited: `None` at
+    /// `hermes_cli/config_defaults.py:1308` @ v1.0.0 (`250` on the same line
+    /// @ v0.23.6), read through `resolve_turn_limit`
+    /// (`agent/subagents/config.py:79` @ v1.0.0), so null, 0, -1 and
+    /// "unlimited" all mean no cap. Config migration 56 → 57 drops a stored
+    /// 250 (`hermes_cli/config_migrations.py:1050` @ v1.0.0).
+    public var hasDelegationUnlimitedDefault: Bool { isV100OrLater }
+
+    /// Google (Gemini API key and Google AI Ultra) LEFT CORE for the `google`
+    /// catalog plugin: `LEFT_CORE` row at
+    /// `hermes_cli/left_core_migration/rows.py:224-239` @ v1.0.0, ids in
+    /// `_GOOGLE_PROVIDERS` (`hermes_cli/left_core_migration/provider_use.py:124-127`).
+    /// `plugins/model-providers/google/` exists at v0.23.6 and is gone at
+    /// v1.0.0; `plugin-catalog/google.yaml:9` installs it by default
+    /// (`default: ">=1.0.0"`).
+    public var hasGoogleLeftCore: Bool { isV100OrLater }
+
     // MARK: v0.23.6 flags
     //
     // Absent at v0.23.5, the tag before v0.23.6. v0.23.6 is the newest tag,
@@ -3340,6 +3376,9 @@ public struct HermesCapabilities: Sendable, Equatable {
     /// Patch-level floors for the v0.23.5 and v0.23.6 groups.
     public var isV0235OrLater: Bool { atLeastSemver(0, 23, 5) }
     public var isV0236OrLater: Bool { atLeastSemver(0, 23, 6) }
+
+    /// The v1.0 floor (tag `v1.0.0`).
+    public var isV100OrLater: Bool { atLeastSemver(1, 0, 0) }
 
     /// Exactly v0.22.1 — the release whose additions v0.22.2 reverted.
     private var isExactlyV0221: Bool { semver == SemVer(major: 0, minor: 22, patch: 1) }
