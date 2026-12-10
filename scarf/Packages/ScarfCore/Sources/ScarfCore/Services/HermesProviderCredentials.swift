@@ -99,12 +99,15 @@ public enum HermesProviderCredentials {
     /// Whether `key` counts as a configured provider for a main model whose
     /// provider is `provider` (see ``providerScopedVars``).
     ///
-    /// `copilotOffered: false` (a v0.22.6+ host without the `github-copilot`
-    /// plugin, see ``HermesCopilotPlugin``) drops the vars only Copilot read:
-    /// nothing on that host reads them for inference any more.
-    static func counts(_ key: String, provider: String?, copilotOffered: Bool = true) -> Bool {
+    /// `missingPlugins` (rows of ``HermesLeftCorePlugin`` that left core on
+    /// this host and whose plugin is not installed, e.g. `github-copilot` on
+    /// v0.22.6+ or `google` on v1.0.0+) drops the vars only those providers
+    /// read: nothing on that host reads them for inference any more.
+    static func counts(
+        _ key: String, provider: String?, missingPlugins: Set<HermesLeftCorePlugin> = []
+    ) -> Bool {
         guard providerEnvVarSet.contains(key) else { return false }
-        if !copilotOffered, HermesCopilotPlugin.envVars.contains(key) { return false }
+        if missingPlugins.contains(where: { $0.envVars.contains(key) }) { return false }
         guard let owner = providerScopedVars[key] else { return true }
         return canonicalProvider(provider) == owner
     }
@@ -112,10 +115,10 @@ public enum HermesProviderCredentials {
     /// True when `env` holds a non-empty value for any provider var.
     /// `provider` is the main model's `model.provider`, if known.
     public static func environmentHasProviderKey(
-        _ env: [String: String], provider: String? = nil, copilotOffered: Bool = true
+        _ env: [String: String], provider: String? = nil, missingPlugins: Set<HermesLeftCorePlugin> = []
     ) -> Bool {
         providerEnvVars.contains {
-            counts($0, provider: provider, copilotOffered: copilotOffered) && !(env[$0] ?? "").isEmpty
+            counts($0, provider: provider, missingPlugins: missingPlugins) && !(env[$0] ?? "").isEmpty
         }
     }
 
@@ -125,7 +128,7 @@ public enum HermesProviderCredentials {
     /// `export ` prefix, split on the first `=`, and strip whitespace and
     /// quotes from the value. The one difference is ``providerScopedVars``.
     public static func dotEnvHasProviderKey(
-        _ text: String, provider: String? = nil, copilotOffered: Bool = true
+        _ text: String, provider: String? = nil, missingPlugins: Set<HermesLeftCorePlugin> = []
     ) -> Bool {
         for rawLine in text.split(whereSeparator: \.isNewline) {
             var line = rawLine.trimmingCharacters(in: .whitespaces)
@@ -136,7 +139,7 @@ public enum HermesProviderCredentials {
             let value = line[line.index(after: eq)...]
                 .trimmingCharacters(in: .whitespaces)
                 .trimmingCharacters(in: CharacterSet(charactersIn: "'\""))
-            if counts(key, provider: provider, copilotOffered: copilotOffered) && !value.isEmpty { return true }
+            if counts(key, provider: provider, missingPlugins: missingPlugins) && !value.isEmpty { return true }
         }
         return false
     }
@@ -155,14 +158,15 @@ public enum HermesProviderCredentials {
     /// @ v2026.9.24), so treating it as keyless would hide the hint for an
     /// OpenRouter or DeepSeek user whose key is actually missing.
     ///
-    /// `copilotOffered: false` stops `copilot-acp` counting as keyless: with
-    /// the plugin missing nothing on the host can run it.
+    /// A provider in `missingPlugins` (e.g. `copilot-acp` without the
+    /// `github-copilot` plugin) never counts as keyless: with the plugin
+    /// missing nothing on the host can run it.
     public static func modelUsesKeylessEndpoint(
-        provider: String, baseURL: String, copilotOffered: Bool = true
+        provider: String, baseURL: String, missingPlugins: Set<HermesLeftCorePlugin> = []
     ) -> Bool {
         let id = canonicalProvider(provider) ?? ""
         let url = baseURL.trimmingCharacters(in: .whitespaces)
-        if !copilotOffered, HermesCopilotPlugin.acpProviderIDs.contains(id) { return isLocalOrPrivate(url) }
+        if missingPlugins.contains(where: { $0.providerIDs.contains(id) }) { return isLocalOrPrivate(url) }
         if keylessProviders.contains(id) || id.hasPrefix("custom:") { return true }
         if id == "custom" && !url.isEmpty { return true }
         return isLocalOrPrivate(url)

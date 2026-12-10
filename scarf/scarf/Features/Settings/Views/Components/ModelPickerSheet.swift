@@ -1247,7 +1247,7 @@ struct ModelPickerSheet: View {
         if ModelPreflight.isUnroutable(
             selectedProviderID, customProviders: customProviders,
             capabilities: capabilitiesStore?.capabilities ?? .empty,
-            copilotPluginInstalled: Self.rosterOffersCopilot(providers)
+            pluginsInstalled: Self.rosterOfferedPlugins(providers)
         ) {
             return false
         }
@@ -1255,11 +1255,12 @@ struct ModelPickerSheet: View {
     }
 
     /// The roster (``ModelCatalogService/loadProviders(capabilities:)``)
-    /// already probed `plugins/github-copilot` off-main and only carries a
-    /// Copilot row when it is offered, so its presence stands in for the
-    /// plugin check here without any I/O in the view (``HermesCopilotPlugin``).
-    static func rosterOffersCopilot(_ providers: [HermesProviderInfo]) -> Bool {
-        providers.contains { HermesCopilotPlugin.isCopilotProvider($0.providerID) }
+    /// already probed `plugins/<plugin>` off-main and only carries a
+    /// left-core provider's row when it is offered, so its presence stands
+    /// in for the plugin check here without any I/O in the view
+    /// (``HermesLeftCorePlugin``).
+    static func rosterOfferedPlugins(_ providers: [HermesProviderInfo]) -> Set<HermesLeftCorePlugin> {
+        Set(providers.compactMap { HermesLeftCorePlugin.owning($0.providerID) })
     }
 
     private var selectedPreview: String? {
@@ -1386,7 +1387,7 @@ struct ModelPickerSheet: View {
         // design — select nothing, so Save can't write it straight back.
         if ModelPreflight.isUnroutable(
             initialProvider, customProviders: customProviders, capabilities: capabilities,
-            copilotPluginInstalled: rosterOffersCopilot(providers)
+            pluginsInstalled: rosterOfferedPlugins(providers)
         ) {
             return ""
         }

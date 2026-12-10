@@ -83,12 +83,12 @@ public enum ModelPreflight: Sendable {
     /// host can register names Scarf can't see.
     public static func unroutableProvider(
         _ config: HermesConfig, capabilities: HermesCapabilities,
-        copilotPluginInstalled: Bool = false
+        pluginsInstalled: Set<HermesLeftCorePlugin> = []
     ) -> String? {
         let provider = config.provider.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isUnroutable(provider, customProviders: CustomProviders(config),
                            capabilities: capabilities,
-                           copilotPluginInstalled: copilotPluginInstalled)
+                           pluginsInstalled: pluginsInstalled)
         else { return nil }
         return provider
     }
@@ -121,7 +121,7 @@ public enum ModelPreflight: Sendable {
     public static func isUnroutable(
         _ provider: String, customProviders: CustomProviders,
         capabilities: HermesCapabilities,
-        copilotPluginInstalled: Bool = false
+        pluginsInstalled: Set<HermesLeftCorePlugin> = []
     ) -> Bool {
         let provider = provider.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !isUnset(provider), !customProviders.hasUnread,
@@ -130,7 +130,7 @@ public enum ModelPreflight: Sendable {
         else { return false }
         return HermesRoutableProviders.isRoutable(
             provider, capabilities: capabilities,
-            copilotPluginInstalled: copilotPluginInstalled) == false
+            pluginsInstalled: pluginsInstalled) == false
     }
 
     /// Result of a `model.default` ↔ `model.provider` mismatch check.
@@ -302,7 +302,7 @@ public enum ModelPreflight: Sendable {
         _ config: HermesConfig,
         knownProviders: Set<String>? = nil,
         capabilities: HermesCapabilities = .empty,
-        copilotPluginInstalled: Bool = false
+        pluginsInstalled: Set<HermesLeftCorePlugin> = []
     ) -> Mismatch? {
         let modelDefault = config.model.trimmingCharacters(in: .whitespacesAndNewlines)
         let activeProvider = config.provider.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -327,7 +327,8 @@ public enum ModelPreflight: Sendable {
         // From v0.22.6 that stripping lives in the `github-copilot` plugin,
         // so it only applies while the plugin is installed.
         if capabilities.hasVendorPrefixStrippingForCopilot,
-           HermesCopilotPlugin.isOffered(capabilities: capabilities, pluginInstalled: copilotPluginInstalled),
+           HermesLeftCorePlugin.copilot.isOffered(
+               capabilities: capabilities, pluginInstalled: pluginsInstalled.contains(.copilot)),
            vendorStrippingProviders.contains(canonicalActive) { return nil }
         if capabilities.hasOpenAIPrefixStrippingForCodex,
            canonicalActive == "openai-codex", prefix.lowercased() == "openai" { return nil }

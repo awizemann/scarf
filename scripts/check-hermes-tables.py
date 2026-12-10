@@ -65,7 +65,11 @@ turns the "reconcile on every Hermes bump" chore into a mechanical gate:
      hides a catalog server; a stale one offers an install that fails —
      T4-F1: asana's retired endpoint, n8n's retired bridge). The manifests
      are read with a small YAML-subset reader (no PyYAML dependency); a
-     manifest it can't read is a hard error, not a skip.
+     manifest it can't read is a hard error, not a skip. From v1.0.0 Hermes
+     has no catalog: a tag whose dashboard carries the removal tombstone and
+     whose `hermes mcp` has no `catalog`/`install` is a checked REMOVED
+     result (either verb back without manifests FAILs); a tag with neither
+     manifests nor tombstone is pre-catalog and SKIPs.
   8. HermesRoutableProviders.providerIDs  <->  every `model.provider` name
      Hermes's runtime resolver accepts: `_REGISTRY_ROWS` ids plus the plugin
      rows and aliases `sync_plugin_provider_registry` mirrors in, every
@@ -132,7 +136,7 @@ MODELS_DEV_CACHE = os.path.expanduser("~/.hermes/models_dev_cache.json")
 # `--tag`. Bump it in the same commit that bumps a capability floor in
 # HermesCapabilities.swift; the audit trail for what the tag means lives in the
 # `// MARK: vX.Y (<tag>) flags` sections there, not here.
-HERMES_TARGET_TAG = "v0.23.6"
+HERMES_TARGET_TAG = "v1.0.0"
 
 failures = []
 warnings = []
@@ -962,6 +966,33 @@ def parse_manifest_yaml(text, where):
     return result or {}
 
 
+MCP_WEB_ROUTER_PY = "hermes_cli/web_routers/mcp.py"
+MCP_PARSER_PY = "hermes_cli/subcommands/mcp.py"
+
+
+def mcp_catalog_removed(src):
+    """Lane 7 at a tag with no optional-mcps/: None when Hermes never had the
+    catalog (pre-catalog), else the list of problems with its REMOVAL (empty
+    = removed cleanly). v1.0.0 deleted it and left the dashboard routes as a
+    tombstone, `list_removed_catalog` / "The MCP catalog was removed"
+    (hermes_cli/web_routers/mcp.py:396-408 @ v1.0.0), and `hermes mcp` lost
+    `catalog` and `install` (hermes_cli/subcommands/mcp.py:19-67 @ v1.0.0;
+    `catalog` is :65 @ v0.23.6). Scarf then writes presets itself
+    (`OptionalMCPCatalog.entries(for:)`), so neither verb may come back
+    without the manifests it installs from."""
+    router = src.read(MCP_WEB_ROUTER_PY)
+    if router is None or not re.search(r"^async def list_removed_catalog\(", router, re.M):
+        return None
+    parser = src.read(MCP_PARSER_PY)
+    if parser is None:
+        sys.exit(f"error: {MCP_PARSER_PY} not found at {src.mode} — teach lane 7 where "
+                 f"`hermes mcp` is parsed now")
+    return [f"`hermes mcp {verb}` is a subcommand again but there is no "
+            f"{OPTIONAL_MCPS_DIR}/ — teach lane 7"
+            for verb in ("catalog", "install")
+            if re.search(r'add_parser\(\s*"' + verb + r'"', parser)]
+
+
 def parse_optional_mcps(src):
     """{name: manifest-dict} for every optional-mcps/<dir>/manifest.yaml."""
     out = {}
@@ -1063,31 +1094,97 @@ def swift_block(path, header, close_pattern=r"^\s*\]\s*$"):
     sys.exit(f"error: unterminated block for '{header}' in {path}")
 
 
-# GitHub Copilot LEFT CORE at v0.22.6 for the `github-copilot` catalog plugin:
-# `_COPILOT_API` / `_COPILOT_ACP` (hermes_cli/left_core_migration.py:339-340 @
-# v0.23.0) and the tokens only it read (:353-358). Scarf keeps these rows for
-# older hosts and offers them on a left-core host only when
-# $HERMES_HOME/plugins/github-copilot exists (HermesCopilotPlugin.swift), so at
-# a left-core tag they are plugin-gated, not stale: `check` drops them from the
-# "Scarf has extra" side and records a GATED line instead of a FAIL. The marker
-# is the catalog entry itself, absent at v0.22.5 and present from v0.22.6.
+# Providers that LEFT CORE for a catalog plugin (HermesLeftCorePlugin.swift).
+# Scarf keeps their rows for older hosts and offers them on a left-core host
+# only when $HERMES_HOME/plugins/<plugin> exists, so at a left-core tag they are
+# plugin-gated, not stale: `check` drops them from the "Scarf has extra" side
+# and records a GATED line instead of a FAIL.
+#
+# GitHub Copilot left at v0.22.6 for `github-copilot`: `_COPILOT_API` /
+# `_COPILOT_ACP` (hermes_cli/left_core_migration.py:339-340 @ v0.23.0) and the
+# tokens only it read (:353-358). The marker is the catalog entry itself,
+# absent at v0.22.5 and present from v0.22.6.
 COPILOT_PLUGIN_CATALOG = "plugin-catalog/github-copilot.yaml"
 COPILOT_LEFT_CORE_IDS = {
     "copilot", "github-copilot", "github-models", "github-model", "github",
     "copilot-acp", "github-copilot-acp", "copilot-acp-agent",
     "COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN",
 }
-plugin_gated = set()  # filled by main() when the tag is left-core for Copilot
+# Google left at v1.0.0 for `google`. Its catalog entry is no marker (the file
+# names `requires_hermes: ">=0.23.6"`); the `LeftCoreFeature(plugin="google")`
+# row is (hermes_cli/left_core_migration/rows.py:224-239 @ v1.0.0, absent at
+# v0.23.6, where `_GOOGLE_PROVIDERS` was only "prepared ahead of cutover",
+# provider_use.py:124 @ v0.23.6). Its names are READ from that row at the tag:
+# `providers=` and the `private_env` / `secret_env` credentials.
+LEFT_CORE_ROWS_PY = "hermes_cli/left_core_migration/rows.py"
+LEFT_CORE_PROVIDER_USE_PY = "hermes_cli/left_core_migration/provider_use.py"
+
+
+def _resolve_str_tuple(node, trees, where):
+    """A literal string tuple, a module-level name bound to one (looked up in
+    `trees`), or a `+` of those, as a list. Anything else exits."""
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return (_resolve_str_tuple(node.left, trees, where)
+                + _resolve_str_tuple(node.right, trees, where))
+    if isinstance(node, ast.Name):
+        bound = next((v for v in (_find_assign(t, node.id) for t in trees) if v is not None), None)
+        if bound is None:
+            sys.exit(f"error: {where}: '{node.id}' is not bound in {LEFT_CORE_ROWS_PY} or "
+                     f"{LEFT_CORE_PROVIDER_USE_PY} — teach the left-core gate")
+        return _resolve_str_tuple(bound, trees, where)
+    values = _str_tuple(node)
+    if values is None:
+        sys.exit(f"error: {where}: not a literal string tuple — teach the left-core gate")
+    return values
+
+
+def left_core_row_names(src, plugin):
+    """The provider ids and credential env vars the `LeftCoreFeature(plugin=…)`
+    row hands to `plugin`, or None when this tag has no such row (the feature
+    is still core there)."""
+    rows = src.read(LEFT_CORE_ROWS_PY)
+    if rows is None:
+        return None
+    trees = [ast.parse(rows)]
+    use = src.read(LEFT_CORE_PROVIDER_USE_PY)
+    if use is not None:
+        trees.append(ast.parse(use))
+    for node in ast.walk(trees[0]):
+        if not (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "LeftCoreFeature"):
+            continue
+        kw = {k.arg: k.value for k in node.keywords if k.arg}
+        if not (isinstance(kw.get("plugin"), ast.Constant) and kw["plugin"].value == plugin):
+            continue
+        where = f"{LEFT_CORE_ROWS_PY} row '{plugin}' at {src.mode}"
+        if "providers" not in kw:
+            sys.exit(f"error: {where} declares no providers= — teach the left-core gate")
+        names = set()
+        for field in ("providers", "private_env", "secret_env"):
+            if field in kw:
+                names.update(_resolve_str_tuple(kw[field], trees, f"{where} {field}="))
+        return names
+    return None
+
+
+# (plugin, names it owns at this tag or None while the feature is core).
+LEFT_CORE_PLUGINS = (
+    ("github-copilot", lambda src: set(COPILOT_LEFT_CORE_IDS)
+     if src.read(COPILOT_PLUGIN_CATALOG) is not None else None),
+    ("google", lambda src: left_core_row_names(src, "google")),
+)
+plugin_gated = {}  # name -> plugin, filled by main() for each plugin left core at the tag
 gated = []
+removed = []  # lane 7's "catalog removed at this tag" result
 
 
 def check(lane, scarf, hermes, missing_msg, extra_msg):
     missing = sorted(set(hermes) - set(scarf))
     extra = sorted(set(scarf) - set(hermes))
-    left = sorted(set(extra) & plugin_gated)
-    if left:
-        gated.append(f"[{lane}] plugin-gated (left core, `github-copilot` plugin): {', '.join(left)}")
-        extra = [e for e in extra if e not in plugin_gated]
+    left = sorted(set(extra) & set(plugin_gated))
+    for plugin in sorted({plugin_gated[n] for n in left}):
+        names = [n for n in left if plugin_gated[n] == plugin]
+        gated.append(f"[{lane}] plugin-gated (left core, `{plugin}` plugin): {', '.join(names)}")
+    extra = [e for e in extra if e not in plugin_gated]
     if missing:
         failures.append(f"[{lane}] {missing_msg}: {', '.join(missing)}")
     if extra:
@@ -1119,12 +1216,12 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     # The verdict accumulators are module-level (every lane appends to them);
     # clear them so a second call in one process can't inherit the first's.
-    del failures[:], warnings[:], skipped[:], gated[:]
+    del failures[:], warnings[:], skipped[:], gated[:], removed[:]
     plugin_gated.clear()
     src = HermesSource(args.checkout, None if args.worktree else args.tag)
     src.validate()
-    if src.read(COPILOT_PLUGIN_CATALOG) is not None:
-        plugin_gated.update(COPILOT_LEFT_CORE_IDS)
+    for plugin, owned in LEFT_CORE_PLUGINS:
+        plugin_gated.update(dict.fromkeys(owned(src) or (), plugin))
     print(f"reading hermes from {src.mode}")
     if src.tag is None:
         # In tag mode the tag IS the provenance; in worktree mode this line is
@@ -1199,7 +1296,7 @@ def main(argv=None):
                 pass  # A lane-4 entry: a bundled plugin provider, mirrored on purpose.
             elif pid in plugin_gated:
                 gated.append(f"[overlay-only] '{pid}' plugin-gated (left core, "
-                             f"`github-copilot` plugin)")
+                             f"`{plugin_gated[pid]}` plugin)")
             else:
                 failures.append(
                     f"[overlay-only] '{pid}' is not a Hermes overlay at all — stale entry")
@@ -1313,7 +1410,17 @@ def main(argv=None):
     # Lane 7: OptionalMCPCatalog.entries <-> optional-mcps/*/manifest.yaml
     manifests = parse_optional_mcps(src)
     swift_catalog = swift_catalog_entries()
-    if not manifests:
+    removal = None if manifests else mcp_catalog_removed(src)
+    if removal is not None:
+        # Checked, not skipped: the removal itself is the result at this tag.
+        for problem in removal:
+            failures.append(f"[mcp-catalog] {problem}")
+        if not removal:
+            removed.append(f"[mcp-catalog] the catalog was removed at {src.mode} "
+                           f"(tombstone in {MCP_WEB_ROUTER_PY}, no `hermes mcp "
+                           f"catalog`/`install`); OptionalMCPCatalog.entries is "
+                           f"Scarf's own preset list there")
+    elif not manifests:
         skipped.append(f"lane 7 (mcp-catalog): no {OPTIONAL_MCPS_DIR}/ at {src.mode} "
                        f"— pre-catalog Hermes")
     else:
@@ -1350,6 +1457,8 @@ def main(argv=None):
 
     for g in gated:
         print(f"GATED {g}")
+    for r in removed:
+        print(f"REMOVED {r}")
     for w in warnings:
         print(f"WARN  {w}")
     for s_ in skipped:

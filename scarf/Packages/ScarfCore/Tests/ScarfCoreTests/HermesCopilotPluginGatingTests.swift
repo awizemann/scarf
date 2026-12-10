@@ -22,10 +22,10 @@ import Foundation
     func routableTableGating(id: String) {
         // v0.22.5: unchanged whatever the plugin flag says.
         #expect(HermesRoutableProviders.isRoutable(id, capabilities: Self.v0225) == true)
-        #expect(HermesRoutableProviders.isRoutable(id, capabilities: Self.v0225, copilotPluginInstalled: true) == true)
+        #expect(HermesRoutableProviders.isRoutable(id, capabilities: Self.v0225, pluginsInstalled: [.copilot]) == true)
         // v0.23.0: only with the plugin.
         #expect(HermesRoutableProviders.isRoutable(id, capabilities: Self.v0230) == false)
-        #expect(HermesRoutableProviders.isRoutable(id, capabilities: Self.v0230, copilotPluginInstalled: true) == true)
+        #expect(HermesRoutableProviders.isRoutable(id, capabilities: Self.v0230, pluginsInstalled: [.copilot]) == true)
     }
 
     @Test func nonCopilotProvidersUnaffected() {
@@ -37,7 +37,7 @@ import Foundation
         #expect(!ModelPreflight.isUnroutable("copilot", customProviders: .none, capabilities: Self.v0225))
         #expect(ModelPreflight.isUnroutable("copilot", customProviders: .none, capabilities: Self.v0230))
         #expect(!ModelPreflight.isUnroutable("copilot", customProviders: .none, capabilities: Self.v0230,
-                                             copilotPluginInstalled: true))
+                                             pluginsInstalled: [.copilot]))
         #expect(HermesCopilotPlugin.needsPlugin("github", capabilities: Self.v0230, pluginInstalled: false))
         #expect(!HermesCopilotPlugin.needsPlugin("github", capabilities: Self.v0230, pluginInstalled: true))
         #expect(!HermesCopilotPlugin.needsPlugin("github", capabilities: Self.v0225, pluginInstalled: false))
@@ -47,16 +47,16 @@ import Foundation
     @Test func credentialsGating() {
         let env = ["GITHUB_TOKEN": "x"]
         #expect(HermesProviderCredentials.environmentHasProviderKey(env, provider: "copilot"))
-        #expect(!HermesProviderCredentials.environmentHasProviderKey(env, provider: "copilot", copilotOffered: false))
+        #expect(!HermesProviderCredentials.environmentHasProviderKey(env, provider: "copilot", missingPlugins: [.copilot]))
         #expect(HermesProviderCredentials.modelUsesKeylessEndpoint(provider: "copilot-acp", baseURL: ""))
         #expect(!HermesProviderCredentials.modelUsesKeylessEndpoint(provider: "copilot-acp", baseURL: "",
-                                                                    copilotOffered: false))
+                                                                    missingPlugins: [.copilot]))
     }
 
     @Test func acpOAuthHintGating() {
         let msg = "401 Unauthorized from copilot"
         #expect(ACPErrorHint.classify(errorMessage: msg, stderrTail: "")?.oauthProvider == "copilot")
-        #expect(ACPErrorHint.classify(errorMessage: msg, stderrTail: "", copilotOffered: false)?.oauthProvider != "copilot")
+        #expect(ACPErrorHint.classify(errorMessage: msg, stderrTail: "", missingPlugins: [.copilot])?.oauthProvider != "copilot")
     }
 
     /// The roster: models.dev `github-copilot` and the `copilot-acp` overlay,
@@ -112,6 +112,6 @@ import Foundation
         #expect(HermesCopilotPlugin.knownOffered(context: ctx, capabilities: Self.v0230))
         let msg = "401 Unauthorized from copilot"
         let offered = HermesCopilotPlugin.knownOffered(context: ctx, capabilities: Self.v0230)
-        #expect(ACPErrorHint.classify(errorMessage: msg, stderrTail: "", copilotOffered: offered)?.oauthProvider == "copilot")
+        #expect(ACPErrorHint.classify(errorMessage: msg, stderrTail: "", missingPlugins: offered ? [] : [.copilot])?.oauthProvider == "copilot")
     }
 }

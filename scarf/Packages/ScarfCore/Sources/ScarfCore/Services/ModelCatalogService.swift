@@ -113,7 +113,7 @@ public struct ModelCatalogService: Sendable {
     public let path: String
     public let transport: any ServerTransport
     /// `$HERMES_HOME/plugins` — the cache's sibling, where
-    /// ``HermesCopilotPlugin`` looks for the `github-copilot` plugin.
+    /// ``HermesLeftCorePlugin`` looks for left-core provider plugins.
     let pluginsDir: String
 
     public nonisolated init(context: ServerContext = .local) {
@@ -143,18 +143,19 @@ public struct ModelCatalogService: Sendable {
     /// (S06-F1). The set is banded by Hermes version back to v0.6; hosts older
     /// than that and undetected hosts get the full list, as before.
     ///
-    /// GitHub Copilot rows (`github-copilot`, `copilot-acp`) are offered on a
-    /// ``HermesCapabilities/hasCopilotLeftCore`` host only when the plugin
-    /// directory exists under this home (``HermesCopilotPlugin``) — one
-    /// transport stat, made only on those hosts.
+    /// Rows of a provider that left core (``HermesLeftCorePlugin``: GitHub
+    /// Copilot's `github-copilot` / `copilot-acp`, Google's `google`) are
+    /// offered on a host where it left only when its plugin is installed
+    /// under this home — one transport stat per such plugin, made only on
+    /// those hosts.
     public func loadProviders(capabilities: HermesCapabilities = .empty) -> [HermesProviderInfo] {
         let catalog = loadCatalog() ?? [:]
-        let copilotInstalled = capabilities.hasCopilotLeftCore
-            && HermesCopilotPlugin.isInstalled(pluginsDir: pluginsDir, transport: transport)
+        let installed = HermesLeftCorePlugin.installed(
+            pluginsDir: pluginsDir, transport: transport, capabilities: capabilities)
         var byID: [String: HermesProviderInfo] = [:]
         for (id, p) in catalog {
             if HermesRoutableProviders.isRoutable(
-                id, capabilities: capabilities, copilotPluginInstalled: copilotInstalled) == false { continue }
+                id, capabilities: capabilities, pluginsInstalled: installed) == false { continue }
             let resolvedName = Self.providerDisplayNameOverrides[id] ?? p.name ?? id
             byID[id] = HermesProviderInfo(
                 providerID: id,
@@ -174,7 +175,7 @@ public struct ModelCatalogService: Sendable {
         }
         for (id, overlay) in overlays where byID[id] == nil
             && HermesRoutableProviders.isRoutable(
-                id, capabilities: capabilities, copilotPluginInstalled: copilotInstalled) != false {
+                id, capabilities: capabilities, pluginsInstalled: installed) != false {
             let resolvedName = Self.providerDisplayNameOverrides[id] ?? overlay.displayName
             byID[id] = HermesProviderInfo(
                 providerID: id,

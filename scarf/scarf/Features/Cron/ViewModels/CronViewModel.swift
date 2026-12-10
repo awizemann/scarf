@@ -92,10 +92,10 @@ final class CronViewModel {
     /// detail pane falls back to rendering `lastError` raw.
     var selectedErrorClassification: ACPErrorHint.Classification? {
         guard let job = selectedJob, let lastError = job.lastError, !lastError.isEmpty else { return nil }
-        // No I/O: the window's last `plugins/github-copilot` probe.
+        // No I/O: the window's last left-core plugin probes.
         return ACPErrorHint.classify(
             errorMessage: lastError, stderrTail: "",
-            copilotOffered: HermesCopilotPlugin.knownOffered(context: context))
+            missingPlugins: HermesLeftCorePlugin.knownMissing(context: context))
     }
 
     /// Re-entry guard (t-aud24): the VM is cached in `AppCoordinator`, so a

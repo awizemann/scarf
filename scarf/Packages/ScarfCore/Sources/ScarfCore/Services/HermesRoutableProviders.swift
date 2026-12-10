@@ -277,19 +277,19 @@ public enum HermesRoutableProviders {
     /// for this host (undetected, or older than v0.6) — callers then behave
     /// exactly as before.
     ///
-    /// On ``HermesCapabilities/hasCopilotLeftCore`` hosts the Copilot ids
-    /// (``HermesCopilotPlugin/providerIDs``) route only through the
-    /// `github-copilot` plugin, so they count as routable only when
-    /// `copilotPluginInstalled` (``HermesCopilotPlugin/isInstalled(context:capabilities:)``).
-    /// The flag is ignored on older hosts.
+    /// On a host where a provider left core (``HermesLeftCorePlugin``:
+    /// Copilot from v0.22.6, Google from v1.0.0) its ids route only through
+    /// its plugin, so they count as routable only when that plugin is in
+    /// `pluginsInstalled` (``HermesLeftCorePlugin/installed(context:capabilities:)``).
+    /// The set is ignored for rows still in core on this host.
     public static func isRoutable(
         _ providerID: String, capabilities: HermesCapabilities,
-        copilotPluginInstalled: Bool = false
+        pluginsInstalled: Set<HermesLeftCorePlugin> = []
     ) -> Bool? {
         guard capabilities.hasRoutableProviderTable, let version = capabilities.semver,
               var ids = providerIDs(for: version) else { return nil }
-        if !HermesCopilotPlugin.isOffered(capabilities: capabilities, pluginInstalled: copilotPluginInstalled) {
-            ids.subtract(HermesCopilotPlugin.providerIDs)
+        for plugin in HermesLeftCorePlugin.missing(capabilities: capabilities, installed: pluginsInstalled) {
+            ids.subtract(plugin.providerIDs)
         }
         return isRoutable(providerID, in: ids)
     }

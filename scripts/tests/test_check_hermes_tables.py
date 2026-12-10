@@ -276,12 +276,17 @@ class TagReadsFromGitShow(unittest.TestCase):
 HERMES_CHECKOUT = cht.DEFAULT_HERMES
 
 
-def _target_tag_available():
+# Hermes v1.0.0 deleted optional-mcps/, so lane 7's manifest comparisons are
+# exercised at the last tag that still had the catalog.
+LAST_CATALOG_TAG = "v0.23.6"
+
+
+def _target_tag_available(tag=None):
     if not os.path.isdir(HERMES_CHECKOUT):
         return False
     return subprocess.run(
         ["git", "-C", HERMES_CHECKOUT, "rev-parse", "--verify",
-         f"{cht.HERMES_TARGET_TAG}^{{commit}}"],
+         f"{tag or cht.HERMES_TARGET_TAG}^{{commit}}"],
         capture_output=True).returncode == 0
 
 
@@ -295,11 +300,11 @@ def _target_tag_available():
 ALLOW_SKIP = os.environ.get("SCARF_ALLOW_SKIP") == "1"
 
 
-def _require_target_checkout(case):
-    if _target_tag_available():
+def _require_target_checkout(case, tag=None):
+    if _target_tag_available(tag):
         return
     reason = (f"needs a hermes-agent checkout at {HERMES_CHECKOUT} carrying "
-              f"{cht.HERMES_TARGET_TAG}; set SCARF_ALLOW_SKIP=1 to accept a "
+              f"{tag or cht.HERMES_TARGET_TAG}; set SCARF_ALLOW_SKIP=1 to accept a "
               f"partial run")
     if ALLOW_SKIP:
         case.skipTest(reason)
@@ -582,13 +587,13 @@ class LaneSevenManifestReader(unittest.TestCase):
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
             cht.parse_manifest_yaml("name: x\n? complex key\n", "fixture")
 
-    def test_every_manifest_at_the_target_tag_matches_pyyaml(self):
-        _require_target_checkout(self)
+    def test_every_manifest_at_the_last_catalog_tag_matches_pyyaml(self):
+        _require_target_checkout(self, LAST_CATALOG_TAG)
         try:
             import yaml
         except ImportError:
             self.skipTest("PyYAML not installed; the cross-check needs it")
-        src = cht.HermesSource(HERMES_CHECKOUT, cht.HERMES_TARGET_TAG)
+        src = cht.HermesSource(HERMES_CHECKOUT, LAST_CATALOG_TAG)
         dirs = src.listdir(cht.OPTIONAL_MCPS_DIR)
         self.assertGreater(len(dirs), 60)
         for d in dirs:
@@ -599,12 +604,12 @@ class LaneSevenManifestReader(unittest.TestCase):
 
 
 class LaneSevenCatchesDrift(unittest.TestCase):
-    """End to end at the target tag: the pre-R18c roster (asana's retired
+    """End to end at the last catalog tag: the pre-R18c roster (asana's retired
     /sse endpoint and no install prompts, the retired n8n bridge) FAILs, and
     so does a dropped tool name."""
 
     def setUp(self):
-        _require_target_checkout(self)
+        _require_target_checkout(self, LAST_CATALOG_TAG)
         self.real = cht.MCP_CATALOG_SWIFT
         self.text = open(self.real).read()
         self.addCleanup(setattr, cht, "MCP_CATALOG_SWIFT", self.real)
@@ -618,7 +623,7 @@ class LaneSevenCatchesDrift(unittest.TestCase):
         out = StringIO()
         with redirect_stdout(out), redirect_stderr(StringIO()):
             try:
-                cht.main([HERMES_CHECKOUT, "--tag", cht.HERMES_TARGET_TAG, "--allow-skip"])
+                cht.main([HERMES_CHECKOUT, "--tag", LAST_CATALOG_TAG, "--allow-skip"])
                 code = 0
             except SystemExit as exc:
                 code = exc.code
@@ -878,6 +883,114 @@ class LaneEightCatchesDrift(unittest.TestCase):
         self.assertIn("[routable-providers] HermesRoutableProviders.providerIDs entries", out)
         self.assertIn("mistral", out)
 
+
+class LaneSevenCatalogRemoved(unittest.TestCase):
+    """v1.0.0 deleted the catalog: with the dashboard tombstone and no
+    `hermes mcp catalog`/`install` the lane is a checked REMOVED result, a
+    returning verb FAILs, and a tag with neither manifests nor tombstone is
+    still pre-catalog."""
+
+    ROUTER = '@router.get("/api/mcp/catalog")\nasync def list_removed_catalog():\n    return {}\n'
+    PARSER = 'mcp_sub.add_parser("add", help="Add")\nmcp_sub.add_parser("list")\n'
+
+    def test_tombstone_without_verbs_is_removed(self):
+        src = FakeSource({cht.MCP_WEB_ROUTER_PY: self.ROUTER, cht.MCP_PARSER_PY: self.PARSER})
+        self.assertEqual(cht.mcp_catalog_removed(src), [])
+
+    def test_a_returning_verb_is_a_problem(self):
+        parser = self.PARSER + 'mcp_sub.add_parser("install", help="x")\n'
+        src = FakeSource({cht.MCP_WEB_ROUTER_PY: self.ROUTER, cht.MCP_PARSER_PY: parser})
+        problems = cht.mcp_catalog_removed(src)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("`hermes mcp install`", problems[0])
+
+    def test_no_tombstone_is_pre_catalog(self):
+        self.assertIsNone(cht.mcp_catalog_removed(FakeSource({})))
+        self.assertIsNone(cht.mcp_catalog_removed(
+            FakeSource({cht.MCP_WEB_ROUTER_PY: "async def list_mcp_catalog():\n    pass\n"})))
+
+    def test_tombstone_without_a_parser_exits(self):
+        with self.assertRaises(SystemExit):
+            cht.mcp_catalog_removed(FakeSource({cht.MCP_WEB_ROUTER_PY: self.ROUTER}))
+
+    def test_v1_0_0_counts_lane_seven_as_run(self):
+        _require_target_checkout(self, "v1.0.0")
+        out = StringIO()
+        code = 0
+        with redirect_stdout(out), redirect_stderr(StringIO()):
+            try:
+                cht.main([HERMES_CHECKOUT, "--tag", "v1.0.0", "--allow-skip"])
+            except SystemExit as exc:
+                code = exc.code
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("REMOVED [mcp-catalog]", out.getvalue())
+        self.assertNotIn("SKIPPED lane 7", out.getvalue())
+
+
+class LeftCorePluginGate(unittest.TestCase):
+    """A provider that left core is plugin-gated only with the names its
+    `LeftCoreFeature` row declares at the tag; no row, no gate."""
+
+    ROWS = textwrap.dedent("""\
+        from hermes_cli.left_core_migration.provider_use import _GOOGLE_PROVIDERS
+        LEFT_CORE = (
+            LeftCoreFeature(plugin="other", providers=("x",)),
+            LeftCoreFeature(
+                plugin="google", label="Google",
+                secret_env=("HERMES_GOOGLE_OAUTH_ACCESS_TOKEN",),
+                private_env=("GOOGLE_API_KEY", "GEMINI_API_KEY", "GEMINI_BASE_URL"),
+                providers=_GOOGLE_PROVIDERS,
+            ),
+        )
+        """)
+    USE = '_GOOGLE_PROVIDERS = (\n    "gemini", "google",\n)\n_A = ("a",)\n_B = ("b",)\n'
+
+    def _src(self, rows):
+        return FakeSource({cht.LEFT_CORE_ROWS_PY: rows, cht.LEFT_CORE_PROVIDER_USE_PY: self.USE})
+
+    def test_names_are_read_from_the_row(self):
+        self.assertEqual(cht.left_core_row_names(self._src(self.ROWS), "google"), {
+            "gemini", "google", "GOOGLE_API_KEY", "GEMINI_API_KEY", "GEMINI_BASE_URL",
+            "HERMES_GOOGLE_OAUTH_ACCESS_TOKEN"})
+
+    def test_a_concatenated_provider_tuple_resolves(self):
+        rows = 'LeftCoreFeature(plugin="p", providers=_A + _B)\n'
+        self.assertEqual(cht.left_core_row_names(self._src(rows), "p"), {"a", "b"})
+
+    def test_no_row_means_still_core(self):
+        self.assertIsNone(cht.left_core_row_names(self._src(self.ROWS), "absent"))
+        self.assertIsNone(cht.left_core_row_names(FakeSource({}), "google"))
+
+    def test_an_unreadable_row_exits(self):
+        for rows in ('LeftCoreFeature(plugin="google", providers=_MISSING)\n',
+                     'LeftCoreFeature(plugin="google", providers=make())\n',
+                     'LeftCoreFeature(plugin="google")\n'):
+            with self.assertRaises(SystemExit, msg=rows):
+                cht.left_core_row_names(self._src(rows), "google")
+
+    def test_gate_is_per_plugin_and_only_for_extras(self):
+        cht.plugin_gated.clear()
+        del cht.gated[:], cht.failures[:]
+        self.addCleanup(cht.plugin_gated.clear)
+        self.addCleanup(cht.gated.clear)
+        self.addCleanup(cht.failures.clear)
+        cht.plugin_gated.update({"gemini": "google", "copilot": "github-copilot"})
+        ok = cht.check("lane", {"anthropic", "gemini", "copilot", "stale"}, {"anthropic"}, "m", "e")
+        self.assertFalse(ok)
+        self.assertEqual(cht.gated, [
+            "[lane] plugin-gated (left core, `github-copilot` plugin): copilot",
+            "[lane] plugin-gated (left core, `google` plugin): gemini"])
+        self.assertEqual(cht.failures, ["[lane] e: stale"])
+
+    def test_google_is_gated_at_v1_0_0_and_core_at_v0_23_6(self):
+        _require_target_checkout(self, "v1.0.0")
+        _require_target_checkout(self, LAST_CATALOG_TAG)
+        at = {t: cht.left_core_row_names(cht.HermesSource(HERMES_CHECKOUT, t), "google")
+              for t in ("v1.0.0", LAST_CATALOG_TAG)}
+        self.assertIsNone(at[LAST_CATALOG_TAG])
+        self.assertTrue({"gemini", "google", "google-ai-studio", "google-gemini", "solstice",
+                         "solstice-oauth", "google-ai-ultra", "google-account",
+                         "GEMINI_API_KEY", "GOOGLE_API_KEY"} <= at["v1.0.0"])
 
 if __name__ == "__main__":
     unittest.main()

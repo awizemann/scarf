@@ -762,7 +762,7 @@ public final class RichChatViewModel {
         let stderrTail = await client?.recentStderr ?? ""
         let cls = ACPErrorHint.classify(
             errorMessage: msg, stderrTail: stderrTail,
-            copilotOffered: HermesCopilotPlugin.knownOffered(context: context))
+            missingPlugins: HermesLeftCorePlugin.knownMissing(context: context))
         acpError = msg
         acpErrorHint = cls?.hint
         // Hermes's full text first (the banner shows only its lead), then
@@ -789,7 +789,7 @@ public final class RichChatViewModel {
         let stderrTail = await client?.recentStderr ?? ""
         let cls = ACPErrorHint.classify(
             errorMessage: msg, stderrTail: stderrTail,
-            copilotOffered: HermesCopilotPlugin.knownOffered(context: context))
+            missingPlugins: HermesLeftCorePlugin.knownMissing(context: context))
         acpError = msg
         acpErrorHint = cls?.hint ?? Self.fallbackHint(for: stopReason)
         acpErrorDetails = stderrTail.isEmpty ? nil : stderrTail
@@ -805,7 +805,7 @@ public final class RichChatViewModel {
         let stderrTail = await acpStderrProvider?() ?? ""
         let cls = ACPErrorHint.classify(
             errorMessage: msg, stderrTail: stderrTail,
-            copilotOffered: HermesCopilotPlugin.knownOffered(context: context))
+            missingPlugins: HermesLeftCorePlugin.knownMissing(context: context))
         acpError = msg
         acpErrorHint = cls?.hint ?? Self.fallbackHint(for: stopReason)
         acpErrorDetails = stderrTail.isEmpty ? nil : stderrTail

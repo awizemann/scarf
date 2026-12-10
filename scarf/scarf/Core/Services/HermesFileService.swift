@@ -3609,22 +3609,23 @@ struct HermesFileService: Sendable {
         let config = configText.map { HermesConfig(yaml: $0) }
         let provider = config?.provider
         // From v0.22.6 only the `github-copilot` plugin reads Copilot's
-        // credentials (``HermesCopilotPlugin``); without it they count for
-        // nothing. One stat, made only on those hosts.
+        // credentials, from v1.0.0 only the `google` plugin Google's
+        // (``HermesLeftCorePlugin``); without the plugin they count for
+        // nothing. One stat per such plugin, made only on those hosts.
         let caps = HermesVersionCache.shared.capabilitiesSync(for: context)
-        let copilotOffered = HermesCopilotPlugin.isOffered(
+        let missingPlugins = HermesLeftCorePlugin.missing(
             capabilities: caps,
-            pluginInstalled: HermesCopilotPlugin.isInstalled(context: context, capabilities: caps))
+            installed: HermesLeftCorePlugin.installed(context: context, capabilities: caps))
         if let environment,
            HermesProviderCredentials.environmentHasProviderKey(
-               environment, provider: provider, copilotOffered: copilotOffered) {
+               environment, provider: provider, missingPlugins: missingPlugins) {
             return true
         }
         // `.env` via the transport (local file or scp), parsed with Hermes'
         // own `_dotenv_has_provider_key` rule.
         if let envText = readFile(context.paths.envFile),
            HermesProviderCredentials.dotEnvHasProviderKey(
-               envText, provider: provider, copilotOffered: copilotOffered) {
+               envText, provider: provider, missingPlugins: missingPlugins) {
             return true
         }
         // Scan auth.json. Two shapes need to count as "credential present":
@@ -3692,7 +3693,7 @@ struct HermesFileService: Sendable {
             // must not tell that user to go add ANTHROPIC_API_KEY.
             if HermesProviderCredentials.modelUsesKeylessEndpoint(
                 provider: config.provider, baseURL: config.modelBaseURL,
-                copilotOffered: copilotOffered) {
+                missingPlugins: missingPlugins) {
                 return true
             }
             for line in text.split(separator: "\n") {
