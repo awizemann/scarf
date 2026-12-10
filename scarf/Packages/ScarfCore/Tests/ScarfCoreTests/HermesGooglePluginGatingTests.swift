@@ -132,4 +132,34 @@ import Foundation
         #expect(google.knownOffered(context: ctx, capabilities: Self.v100))
         #expect(!HermesCopilotPlugin.knownOffered(context: ctx, capabilities: Self.v100))
     }
+
+    /// The `plugins:` block exactly as a fresh Hermes v1.0.0 install writes it
+    /// (read off a real host, 2026-12-09): comments and `clone_timeout_seconds`
+    /// sit above `enabled:`, and Google is one of four default plugins.
+    @Test func realV100ConfigShapeCountsGoogleAsInstalled() throws {
+        let home = FileManager.default.temporaryDirectory
+            .appendingPathComponent("scarf-google-real-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(
+            at: home.appendingPathComponent("plugins/google"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: home) }
+        try """
+            plugins:
+              # Deadline for each Git clone, fetch or checkout during plugin install. Default: 300
+              # seconds. Subdirectory installs download only that folder.
+              # Raise this for large repositories or slow connections. Maximum: 3600.
+              clone_timeout_seconds: 300
+
+              enabled:
+                - google
+                - hermes-mobile-app-connector
+                - qqbot
+                - weixin
+              disabled: []
+            model:
+              default: gemini-2.5-pro
+            """.write(to: home.appendingPathComponent("config.yaml"), atomically: true, encoding: .utf8)
+        let ctx = ServerContext.local(home: home)
+        #expect(HermesLeftCorePlugin.google.isInstalled(context: ctx, capabilities: Self.v100))
+        #expect(!HermesLeftCorePlugin.copilot.isInstalled(context: ctx, capabilities: Self.v100))
+    }
 }
