@@ -76,7 +76,8 @@ struct MCPServerAddCustomView: View {
                 // config-side `tools.exclude` consumer Scarf writes to
                 // already existed at v0.20.4 — see OptionalMCPCatalog.swift.)
                 if capabilitiesStore?.capabilities.isV0204OrLater ?? false {
-                    Button("Browse Catalog…") { showCatalog = true }
+                    Button((capabilitiesStore?.capabilities.hasMCPCatalogRemoved ?? false)
+                           ? "Browse Presets…" : "Browse Catalog…") { showCatalog = true }
                 }
                 Button("Cancel") { dismiss() }
                 Button("Add") {
@@ -130,7 +131,8 @@ struct MCPServerAddCustomView: View {
         .frame(minWidth: 560, minHeight: 500)
         .sheet(isPresented: $showCatalog) {
             OptionalMCPCatalogPickerView(
-                entries: OptionalMCPCatalog.entries(for: capabilitiesStore?.capabilities ?? .empty)
+                entries: OptionalMCPCatalog.entries(for: capabilitiesStore?.capabilities ?? .empty),
+                catalogRemoved: capabilitiesStore?.capabilities.hasMCPCatalogRemoved ?? false
             ) { entry in
                 applyCatalogEntry(entry)
                 showCatalog = false

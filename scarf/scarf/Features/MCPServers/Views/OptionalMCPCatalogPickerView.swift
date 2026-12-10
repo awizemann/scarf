@@ -10,13 +10,16 @@ import ScarfDesign
 struct OptionalMCPCatalogPickerView: View {
     /// The roster for the connected host (`OptionalMCPCatalog.entries(for:)`).
     let entries: [OptionalMCPCatalogEntry]
+    /// Hermes v1.0.0 removed its catalog (`hermes_cli/subcommands/mcp.py:19-67`
+    /// @ v1.0.0); what is listed there is Scarf's own preset list.
+    var catalogRemoved = false
     let onSelect: (OptionalMCPCatalogEntry) -> Void
     let onCancel: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Optional MCP Catalog")
+                Text(catalogRemoved ? "MCP Presets" : "Optional MCP Catalog")
                     .scarfStyle(.headline)
                 Spacer()
                 Button("Cancel") { onCancel() }
