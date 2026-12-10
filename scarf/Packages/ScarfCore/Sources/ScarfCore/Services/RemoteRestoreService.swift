@@ -200,8 +200,14 @@ public final class RemoteRestoreService: @unchecked Sendable {
     /// Unzip + manifest-validate + hash-verify in a temp dir. Cheap
     /// enough to call from a sheet's appearance handler so the user
     /// sees a populated preview before committing.
-    public func inspect(archiveURL: URL) async throws -> InspectionResult {
-        let workDir = FileManager.default.temporaryDirectory
+    ///
+    /// `workRoot` is where the `scarf-restore-<uuid>` work directory goes;
+    /// tests pass a private one so they can see exactly what one call left.
+    public func inspect(
+        archiveURL: URL,
+        workRoot: URL = FileManager.default.temporaryDirectory
+    ) async throws -> InspectionResult {
+        let workDir = workRoot
             .appendingPathComponent("scarf-restore-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: workDir, withIntermediateDirectories: true)
         // The caller owns `workDir` only on the SUCCESS path — it is handed

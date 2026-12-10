@@ -247,21 +247,21 @@ struct ProcessDrainP43Tests {
         let notAnArchive = dir.appendingPathComponent("nope.scarfbackup")
         try Data("this is not a zip".utf8).write(to: notAnArchive)
 
-        func restoreTempDirs() -> Set<String> {
-            let temp = FileManager.default.temporaryDirectory.path
-            let all = (try? FileManager.default.contentsOfDirectory(atPath: temp)) ?? []
-            return Set(all.filter { $0.hasPrefix("scarf-restore-") })
-        }
+        // A work root of this test's own. The shared temp directory holds the
+        // `scarf-restore-*` folders of every other restore test running at the
+        // same moment, which made a before/after listing of it fail at random.
+        let workRoot = dir.appendingPathComponent("work")
+        try FileManager.default.createDirectory(at: workRoot, withIntermediateDirectories: true)
 
-        let before = restoreTempDirs()
         var thrown: Error?
         do {
-            _ = try await RemoteRestoreService(context: .local).inspect(archiveURL: notAnArchive)
+            _ = try await RemoteRestoreService(context: .local)
+                .inspect(archiveURL: notAnArchive, workRoot: workRoot)
         } catch {
             thrown = error
         }
         _ = try #require(thrown, "a file that is not a zip cannot be inspected")
-        #expect(restoreTempDirs().subtracting(before).isEmpty,
+        #expect(try FileManager.default.contentsOfDirectory(atPath: workRoot.path).isEmpty,
                 "inspect() left its work directory behind on a throwing path")
     }
 
