@@ -508,7 +508,8 @@ public extension HermesConfig {
             apiKey: str("delegation.api_key"),
             // Sentinel 0 = absent; the v0.20.4 migrations raised both
             // defaults (50→250, 3→10), so resolve via
-            // `HermesConfig.displayDelegationMax*`.
+            // `HermesConfig.displayDelegationMax*`. `null` / `unlimited`
+            // also land on 0 — unlimited on v1.0.0+, like `agent.max_turns`.
             maxIterations: int("delegation.max_iterations", default: 0),
             maxConcurrentChildren: int("delegation.max_concurrent_children", default: 0),
             // v0.21.1 keys. Here Hermes's own default (0 = no subagent cap)

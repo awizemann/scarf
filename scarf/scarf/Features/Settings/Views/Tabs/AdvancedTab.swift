@@ -128,7 +128,21 @@ struct AdvancedTab: View {
                     // Absent keys resolve against the host: v0.20.2 raised the
                     // server-side defaults 50→250 and 3→10 (tag v2026.8.16,
                     // hermes_cli/config_defaults.py:1821 / :1846).
-                    StepperRow(label: "Max Iterations", value: viewModel.config.displayDelegationMaxIterations(capabilities: capabilities), range: 1...500, step: 5) { viewModel.setDelegationMaxIterations($0) }
+                    //
+                    // v1.0.0 made max_iterations unlimited by default and
+                    // parses it like agent.max_turns (0 = unlimited;
+                    // agent/subagents/config.py:79 @ v1.0.0), so the low end
+                    // opens to 0 ("Unlimited") there only — same control as
+                    // Max Turns. Older hosts keep 1...500 unchanged.
+                    // Older hosts never display 0 (the absent key resolves
+                    // to 250/50), so the label override is inert there.
+                    StepperRow(
+                        label: "Max Iterations",
+                        value: viewModel.config.displayDelegationMaxIterations(capabilities: capabilities),
+                        range: capabilities.hasDelegationUnlimitedDefault ? 0...500 : 1...500,
+                        step: 5,
+                        valueLabel: { $0 == HermesConfig.maxTurnsUnlimited ? String(localized: "Unlimited") : $0.formatted() }
+                    ) { viewModel.setDelegationMaxIterations($0) }
                     // v0.20.4+ — server default 10, floor 1, no ceiling.
                     if capabilitiesStore?.capabilities.isV0204OrLater ?? false {
                         StepperRow(label: "Max Concurrent Children", value: viewModel.config.displayDelegationMaxConcurrentChildren(capabilities: capabilities), range: 1...500, step: 1) { viewModel.setDelegationMaxConcurrentChildren($0) }

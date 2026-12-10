@@ -783,7 +783,9 @@ public struct DelegationSettings: Sendable, Equatable {
     /// `delegation.max_iterations` — max tool-calling turns per child.
     /// Hermes v0.20.4 (migration 36) raised the server-side default 50→250.
     /// `0` = key absent (parse sentinel); resolve through
-    /// `HermesConfig.displayDelegationMaxIterations(capabilities:)`.
+    /// `HermesConfig.displayDelegationMaxIterations(capabilities:)`. On
+    /// Hermes v1.0.0+ the default is unlimited and `0` is also the
+    /// unlimited value Scarf writes (same shape as `HermesConfig.maxTurns`).
     public var maxIterations: Int
     /// `delegation.max_concurrent_children` — max parallel child agents per
     /// batch. Hermes v0.20.4 (migration 37) raised the server-side default
@@ -1514,8 +1516,19 @@ public struct HermesConfig: Sendable {
     /// tag v2026.8.13 (v0.20.1) `config_defaults.py:1764` still reads 50 and
     /// has no `_migrate_to_36`. The migration therefore ships in v0.20.2,
     /// not v0.20.4. Display-only.
+    ///
+    /// v1.0.0+ (`hasDelegationUnlimitedDefault`) — **unlimited**, reported as
+    /// `maxTurnsUnlimited` (0) exactly like `displayMaxTurns`: the default is
+    /// `None` (`hermes_cli/config_defaults.py:1308 @ v1.0.0`), migration
+    /// 56→57 drops a stored 250 (`config_migrations.py:1050 @ v1.0.0`), and
+    /// the key is parsed by `resolve_turn_limit`
+    /// (`agent/subagents/config.py:79 @ v1.0.0`), where missing / null /
+    /// `<= 0` / "unlimited" all mean no cap. Scarf's parse leaves 0 for all
+    /// of those, so `<= 0` is unlimited there and `0` is what Scarf writes
+    /// for an explicit unlimited pin.
     public func displayDelegationMaxIterations(capabilities: HermesCapabilities) -> Int {
         if delegation.maxIterations > 0 { return delegation.maxIterations }
+        if capabilities.hasDelegationUnlimitedDefault { return Self.maxTurnsUnlimited }
         return capabilities.isV0202OrLater ? 250 : 50
     }
 

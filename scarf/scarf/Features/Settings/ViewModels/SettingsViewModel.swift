@@ -1493,6 +1493,9 @@ final class SettingsViewModel {
     func setDelegationModel(_ value: String) { setSetting("delegation.model", value: value) }
     func setDelegationProvider(_ value: String) { setSetting("delegation.provider", value: value) }
     func setDelegationBaseURL(_ value: String) { setSetting("delegation.base_url", value: value) }
+    /// `0` (only reachable on v1.0.0+) is the unlimited pin, like `setMaxTurns`:
+    /// `config set` stores int 0 (`hermes_cli/config.py:2912 @ v1.0.0`) and
+    /// `resolve_turn_limit` reads `<= 0` as no cap (`hermes_cli/config.py:1579`).
     func setDelegationMaxIterations(_ value: Int) { setSetting("delegation.max_iterations", value: String(value)) }
     /// v0.20.4+ (isV0204OrLater) — server-side default 10, floor 1, no ceiling.
     func setDelegationMaxConcurrentChildren(_ value: Int) { setSetting("delegation.max_concurrent_children", value: String(value)) }
