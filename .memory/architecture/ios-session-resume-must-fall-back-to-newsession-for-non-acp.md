@@ -4,10 +4,10 @@ type: note
 permalink: scarf/architecture/ios-session-resume-must-fall-back-to-newsession-for-non-acp
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/ACP/SessionResume.swift, scarf/scarf/Features/Chat/ViewModels/ChatViewModel.swift, scarf/Scarf iOS/Chat/ChatView.swift]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-08-19
 updated: 2026-09-29
-reviewed: 2026-11-24
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 

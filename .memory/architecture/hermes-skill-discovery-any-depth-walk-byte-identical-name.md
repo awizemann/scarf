@@ -5,10 +5,10 @@ permalink: scarf/architecture/hermes-skill-discovery-any-depth-walk-byte-identic
 tags: [skills, hermes, bootstrap, remote, r06]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/SkillsScanner.swift, scarf/scarf/Core/Services/SkillBootstrapService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/SkillsViewModel.swift, scarf/scarf/Resources/BuiltinSkills.bundle, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/ServerTransport.swift]
 source_paths_inferred: false
-source_sha: 0083b12fee5bcf6729fb661bcc185f569991e120
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-09-26
 updated: 2026-09-27
-reviewed: 2026-11-24
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 

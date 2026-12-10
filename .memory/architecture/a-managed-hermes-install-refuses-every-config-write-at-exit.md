@@ -5,10 +5,10 @@ permalink: scarf/architecture/a-managed-hermes-install-refuses-every-config-writ
 tags: [hermes-cli, verification, capability-gating]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesManagedInstall.swift, scarf/scarf/Features/Settings/ViewModels/SettingsViewModel.swift]
 source_paths_inferred: false
-source_sha: 715d1990fc5a6dda09da81f8db215204c834f01d
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-09-11
 updated: 2026-09-27
-reviewed: 2026-10-27
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 

@@ -3,12 +3,12 @@ title: Mac scarfTests run green only serially, and an unsigned test host can sta
 type: note
 permalink: scarf/operations/mac-scarftests-run-green-only-serially-and-an-unsigned-test
 tags: [testing, xcodebuild, keychain, gotcha]
-source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/MiniAppGrantSigner.swift, scarf/scarfTests/ProjectTemplateTests.swift, scarf/scarfTests/SpawnDisciplineP43Tests.swift, scarf/Full.xctestplan]
+source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/MiniAppGrantSigner.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ProjectConfigKeychain.swift, scarf/scarfTests/ProjectTemplateTests.swift, scarf/scarfTests/SpawnDisciplineP43Tests.swift, scarf/Full.xctestplan]
 source_paths_inferred: false
-source_sha: ebfef32ea30937a78516be06e7bba5bbf07f0ac3
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-09-18
 updated: 2026-10-26
-reviewed: 2026-09-29
+reviewed: 2026-12-07
 reviewed_by: audit:claude-code (background)
 ---
 

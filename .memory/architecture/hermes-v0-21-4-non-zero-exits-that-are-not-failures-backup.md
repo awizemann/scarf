@@ -3,12 +3,12 @@ title: Hermes v0.21.4 non-zero exits that are NOT failures (backup, profile dele
 type: note
 permalink: scarf/architecture/hermes-v0-21-4-non-zero-exits-that-are-not-failures-backup
 tags: [hermes-cli, hermes-v0-21-4, capability-gating, verdicts]
-source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesProfileDeleteVerdict.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesPeerCLI.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesCronJob.swift, scarf/scarf/Features/Health/ViewModels/HealthViewModel.swift, scarf/scarf/Features/Profiles/ViewModels/ProfilesViewModel.swift]
+source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesProfileDeleteVerdict.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesPeerCLI.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesCronJob.swift]
 source_paths_inferred: false
-source_sha: 0083b12fee5bcf6729fb661bcc185f569991e120
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-09-26
 updated: 2026-09-26
-reviewed: 2026-11-24
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 

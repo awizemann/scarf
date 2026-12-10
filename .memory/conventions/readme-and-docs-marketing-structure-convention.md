@@ -4,10 +4,10 @@ type: note
 permalink: scarf/conventions/readme-and-docs-marketing-structure-convention
 source_paths: [README.md, wiki/Home.md, site/landing/index.html]
 source_paths_inferred: false
-source_sha: daa40485a10bcf22688d5e4b8f16e43de182a70c
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-08-13
 updated: 2026-10-05
-reviewed: 2026-11-01
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 

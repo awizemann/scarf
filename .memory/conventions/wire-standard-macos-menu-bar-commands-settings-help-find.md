@@ -5,10 +5,10 @@ permalink: scarf/conventions/wire-standard-macos-menu-bar-commands-settings-help
 tags: [hig, macos, conventions, audit-2026-06-13]
 source_paths: [scarf/scarf/scarfApp.swift, scarf/scarf/Features/Sessions/Views/SessionsView.swift]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-06-13
 updated: 2026-06-15
-reviewed: 2026-11-24
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 

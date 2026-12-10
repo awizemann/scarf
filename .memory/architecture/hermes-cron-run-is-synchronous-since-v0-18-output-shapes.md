@@ -5,10 +5,10 @@ permalink: scarf/architecture/hermes-cron-run-is-synchronous-since-v0-18-output-
 tags: [hermes, cron, cli-contract]
 source_paths: [scarf/scarf/Features/Cron/ViewModels/CronViewModel.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-09-26
 updated: 2026-09-27
-reviewed: 2026-11-24
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 

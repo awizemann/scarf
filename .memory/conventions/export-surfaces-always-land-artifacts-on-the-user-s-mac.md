@@ -14,7 +14,7 @@ reviewed_by: audit:claude-code (background)
 ## Observations
 - [convention] Stdout-capable exports (sessions jsonl/trace, profile exports) land on **this Mac** regardless of Hermes host. On a remote context Sessions offers only the stdout formats (jsonl/trace); html/md/qmd are local-only (`SessionsViewModel.availableExportFormats` filters `usesStdout` when `context.isRemote`), so every export lands on this Mac (gh#129/#130 sessions jsonl/trace, gh#132 profiles) #export
 - [pattern] Stdout-capable → pipe payload as raw Data; remote profile export → host `/tmp` scratch + `streamRawBytes` download + atomic move + cleanup via `RemoteProfileExport` #remote #profile
-- [gotcha] Sessions html/md/qmd formats are path-only (no stdout), so they must never be offered on a remote context — handing the Mac panel path to a remote CLI would land the file on the host (SessionsViewModel.swift ~757-775 documents this bug class) #sessions #transport
+- [gotcha] Sessions html/md/qmd formats are path-only (no stdout), so they must never be offered on a remote context — handing the Mac panel path to a remote CLI would land the file on the host (SessionsViewModel.swift ~812-822 documents this bug class) #sessions #transport
 - [gotcha] `transport.readFile` is a buffered `cat` for <1 MB files only — never for payload downloads; writable remote-path sheets retired in gh#132 after gh#131 proved verification unreliable #transport
 - [ux] CLI failure banners show the traceback's last non-empty line; success banners name the byte count (profiles) or destination path (sessions) #errors
 

@@ -5,9 +5,11 @@ permalink: scarf/decisions/hermes-v0-23-4-compatibility-decisions
 tags: [hermes-v0.23, compatibility]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesWebhookSubscribe.swift, scripts/check-hermes-tables.py]
 source_paths_inferred: false
-source_sha: 2da6771e73dea8b429b364964a4eba7f850975e7
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-11-24
 updated: 2026-11-24
+reviewed: 2026-12-07
+reviewed_by: audit:claude-code (background)
 ---
 
 Audit of v0.23.0 → v0.23.4 (2026-11-24), branch feat/hermes-v0234-parity. Full report: documents/reports/hermes-v0.23.4-audit.md. No state.db or ACP change; patch-level floors in HermesCapabilities `MARK: v0.23.1–v0.23.4 flags`.

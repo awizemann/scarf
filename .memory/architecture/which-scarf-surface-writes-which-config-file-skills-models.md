@@ -5,7 +5,7 @@ permalink: scarf/architecture/which-scarf-surface-writes-which-config-file-skill
 tags: [settings, models, skills, config, testing]
 source_paths: [scarf/scarf/Features/Settings/ViewModels/SettingsViewModel.swift, scarf/scarf/Features/Models/Views/ModelPresetsView.swift, scarf/scarf/Features/Skills/Views/SkillsView.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/SkillsScanner.swift]
 source_paths_inferred: false
-source_sha: fa6bc426c2cedade2ae1b43b16c7f4448e547996
+source_sha: 116381916cc724ef00c76c816d17644a3de4c2dc
 created: 2026-09-08
 updated: 2026-09-27
 reviewed: 2026-11-24

@@ -5,10 +5,10 @@ permalink: scarf/conventions/ui-gate-section-root-identifiers-and-the-smoke-full
 tags: [testing, xcuitest, a11y, release, test-plans]
 source_paths: [scarf/scarf/ContentView.swift, scarf/scarfUITests/UITestIsolation.swift]
 source_paths_inferred: false
-source_sha: 066664901806e40290fd1d630d87d06f20d97157
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-09-08
 updated: 2026-09-08
-reviewed: 2026-10-28
+reviewed: 2026-12-06
 reviewed_by: audit:claude-code (background)
 ---
 

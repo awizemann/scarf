@@ -4,11 +4,11 @@ type: note
 permalink: scarf/operations/seeding-a-hermes-home-through-the-cli-v0-21-verbs-that-work
 tags: [hermes, cli, testing, fixture, hermes-v0-21]
 source_paths: [scripts/ui-fixture/make-ui-fixture.sh, scripts/ui-fixture/VERBS.md]
-source_paths_inferred: true
-source_sha: 6ec7e92a3340153ed472a7bdf07d61e0f77bab42
+source_paths_inferred: false
+source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
 created: 2026-09-08
 updated: 2026-09-08
-reviewed: 2026-11-07
+reviewed: 2026-12-07
 reviewed_by: audit:claude-code (background)
 ---
 

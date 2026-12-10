@@ -5,17 +5,17 @@ permalink: scarf/architecture/guardedtextfile-is-the-one-guard-for-scarf-s-non-j
 tags: [guarded-write, dataloss, config, architecture]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/GuardedTextFile.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/GuardedJSONStore.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/SkillsViewModel.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/KanbanToolsetEnabler.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/TransportPrivateMode.swift, scarf/scarf/Core/Services/HermesEnvService.swift, scarf/scarf/Features/Settings/ViewModels/SettingsViewModel.swift]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: 116381916cc724ef00c76c816d17644a3de4c2dc
 created: 2026-09-04
 updated: 2026-09-27
-reviewed: 2026-11-24
+reviewed: 2026-12-07
 reviewed_by: audit:claude-code (background)
 ---
 
 ## Observations
 
 - [convention] (GW-E2c) An EDITOR over a guarded text file must hold the `Loaded` token, not re-check in the writer: SkillsViewModel keeps `loadedContent: GuardedTextFile.Loaded?`, and a refused load leaves it nil so Save has no path at all. The old `?? ""` loader's empty buffer became unsavable by construction rather than by a check someone could remove #guarded-write
-- [gotcha] (GW-F6) `Loaded.init` is `internal` (not `public`) to prevent forging proof tokens from outside ScarfCore. Within the same module, only `load()` and successful-write re-stamping (like SkillsViewModel does at `SkillsViewModel.swift:1281`) may construct it; a public init would let any code forge a blank-buffer token and bypass the guard entirely #guarded-write
+- [gotcha] (GW-F6) `Loaded.init` is `internal` (not `public`) to prevent forging proof tokens from outside ScarfCore. Within the same module, only `load()` and successful-write re-stamping (like SkillsViewModel does at `SkillsViewModel.swift:1521`) may construct it; a public init would let any code forge a blank-buffer token and bypass the guard entirely #guarded-write
 - [gotcha] (GW-E2c) After a successful guarded write, REFRESH the token with the bytes just published (`Loaded(text:exists:inspection:)` is available in-module only). A stale token makes the second save in one sitting back up the version from two saves ago #guarded-write
 
 - [architecture] GuardedTextFile wraps GuardedJSONStore.inspect for hand-authored text (config.yaml, .env, MEMORY.md, USER.md): stat+retry proof, one-deep .bak, and write() reachable only via a Loaded returned by load() #guarded-write
