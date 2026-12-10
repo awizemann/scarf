@@ -741,7 +741,19 @@ public enum OptionalMCPCatalog {
     /// The roster a host's `hermes mcp install` knows (C1): the current
     /// snapshot on v0.22.3+, the v0.21.4 one up to v0.22.2, the v0.21.0
     /// one below that.
+    ///
+    /// v1.0.0 deleted the catalog and `mcp install` with it
+    /// (`hermes_cli/subcommands/mcp.py:19-67` @ v1.0.0), so there Scarf
+    /// writes every entry itself and offers only the ones that can be
+    /// written without the manifest's install step: a fixed URL and no
+    /// install prompts (asana's OAuth client block and n8n-official's URL
+    /// both come from those prompts).
     public static func entries(for capabilities: HermesCapabilities) -> [OptionalMCPCatalogEntry] {
+        if capabilities.hasMCPCatalogRemoved {
+            return entries.filter {
+                !($0.url ?? "").trimmingCharacters(in: .whitespaces).isEmpty && $0.installPrompts.isEmpty
+            }
+        }
         if capabilities.isV0223OrLater { return entries }
         return capabilities.isV0214OrLater ? preV0223Entries : preV0214Entries
     }

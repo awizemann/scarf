@@ -230,8 +230,8 @@ public enum HermesMCPAdd {
     /// **And no `--` before the `name` positional either.** The F2/F3 rule
     /// ("guard a user-supplied positional with `--`") does NOT generalise to
     /// this subparser, and F9 checked rather than assumed. Scarf always emits
-    /// `name` BEFORE the options it carries (see ``stdioPlan(name:command:args:env:connectTimeout:state:)``
-    /// and ``urlPlan(name:url:auth:connectTimeout:state:)``), and argparse
+    /// `name` BEFORE the options it carries (see ``stdioPlan(name:command:args:env:connectTimeout:state:capabilities:)``
+    /// and ``urlPlan(name:url:auth:connectTimeout:state:capabilities:)``), and argparse
     /// treats everything after the first `--` as positional, so
     /// `mcp add -- srv --command npx` fails with
     /// `unrecognized arguments: --command npx`.
@@ -266,13 +266,12 @@ public enum HermesMCPAdd {
         args: [String],
         env: [String: String] = [:],
         connectTimeout: Int? = nil,
-        state: HostState = .fresh
+        state: HostState = .fresh,
+        capabilities: HermesCapabilities = .empty
     ) throws -> Plan {
         let overwrite = try overwritePrefix(name: name, state: state)
         var argv = ["mcp", "add", name, "--command", command]
-        if let connectTimeout {
-            argv += ["--connect-timeout", String(connectTimeout)]
-        }
+        argv += connectTimeoutArgs(connectTimeout, capabilities: capabilities)
         if !env.isEmpty {
             // `--env` is nargs="*", so it must not be the last option
             // before `--args` REMAINDER swallows the rest.
@@ -296,7 +295,8 @@ public enum HermesMCPAdd {
         url: String,
         auth: HermesMCPAddAuthMode,
         connectTimeout: Int? = nil,
-        state: HostState = .fresh
+        state: HostState = .fresh,
+        capabilities: HermesCapabilities = .empty
     ) throws -> Plan {
         var argv = ["mcp", "add", name, "--url", url]
         var stdin = try overwritePrefix(name: name, state: state)
@@ -343,14 +343,27 @@ public enum HermesMCPAdd {
             break
         }
 
-        if let connectTimeout {
-            argv += ["--connect-timeout", String(connectTimeout)]
-        }
+        argv += connectTimeoutArgs(connectTimeout, capabilities: capabilities)
         return Plan(
             arguments: argv,
             stdin: stdin + defaultsTail,
             discardedSuppliedToken: discardedToken
         )
+    }
+
+    /// `--connect-timeout <seconds>`, or nothing when there is no value or
+    /// the host's `mcp add` no longer has the flag.
+    ///
+    /// The flag is an `mcp add` option through v0.23.6
+    /// (`hermes_cli/subcommands/mcp.py:30-32` @ v0.23.6) and gone at v1.0.0
+    /// (`mcp add` is `:21-30` @ v1.0.0), where argparse would reject the
+    /// whole command. Gated on ``HermesCapabilities/hasMCPCatalogRemoved``,
+    /// the v1.0.0 floor. The `connect_timeout` config key itself is still
+    /// read at v1.0.0 (`tools/mcp/connection.py:1275`,
+    /// `hermes_cli/mcp_config.py:441-446`), so the editor keeps writing it.
+    static func connectTimeoutArgs(_ seconds: Int?, capabilities: HermesCapabilities) -> [String] {
+        guard let seconds, !capabilities.hasMCPCatalogRemoved else { return [] }
+        return ["--connect-timeout", String(seconds)]
     }
 
     /// Reads the real outcome out of `hermes mcp add` stdout.

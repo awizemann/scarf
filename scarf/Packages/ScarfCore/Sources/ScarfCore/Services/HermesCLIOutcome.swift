@@ -2315,6 +2315,22 @@ public enum HermesMCPInstallVerdict {
         ["mcp", "install", "--", identifier]
     }
 
+    /// The catalog identifier an OAuth add should hand `hermes mcp install`,
+    /// or `nil` to write the entry directly instead.
+    ///
+    /// `install` is not a subparser at v1.0.0 (`hermes_cli/subcommands/mcp.py:19-67`
+    /// @ v1.0.0; `:66-68` @ v0.23.6), so a catalog-removed host always takes
+    /// the direct write, which is what an OAuth entry not in the host's
+    /// catalog already got. SSE entries never went through `install`.
+    public static func installIdentifier(
+        catalogIdentifier: String?,
+        sse: Bool,
+        capabilities: HermesCapabilities
+    ) -> String? {
+        guard !sse, !capabilities.hasMCPCatalogRemoved else { return nil }
+        return catalogIdentifier
+    }
+
     public static func judge(output: String, exitCode: Int32, identifier: String) -> Result {
         let notInCatalog = "'\(identifier)' is not in the catalog"
         let outcome = HermesCLIVerdict.judge(

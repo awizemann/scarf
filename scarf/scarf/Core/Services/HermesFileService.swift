@@ -621,7 +621,8 @@ struct HermesFileService: Sendable {
         let state = mcpAddHostState(name: name, overwriteConfirmed: overwriteConfirmed)
         do {
             let plan = try HermesMCPAdd.stdioPlan(
-                name: name, command: command, args: args, env: env, state: state
+                name: name, command: command, args: args, env: env, state: state,
+                capabilities: HermesVersionCache.shared.cached(for: context) ?? .empty
             )
             let run = runMCPAdd(plan, name: name)
             return (run.outcome.isLive ? 0 : 1, run.output)
@@ -648,7 +649,10 @@ struct HermesFileService: Sendable {
         }
         let state = mcpAddHostState(name: name, overwriteConfirmed: overwriteConfirmed)
         do {
-            let plan = try HermesMCPAdd.urlPlan(name: name, url: url, auth: mode, state: state)
+            let plan = try HermesMCPAdd.urlPlan(
+                name: name, url: url, auth: mode, state: state,
+                capabilities: HermesVersionCache.shared.cached(for: context) ?? .empty
+            )
             let run = runMCPAdd(plan, name: name)
             return (run.outcome.isLive ? 0 : 1, Self.annotate(run.output, plan: plan, name: name))
         } catch {
@@ -684,7 +688,10 @@ struct HermesFileService: Sendable {
         let run: (outcome: HermesMCPAddOutcome, output: String)
         var tokenWasDiscarded = false
         do {
-            let plan = try HermesMCPAdd.urlPlan(name: name, url: url, auth: mode, state: state)
+            let plan = try HermesMCPAdd.urlPlan(
+                name: name, url: url, auth: mode, state: state,
+                capabilities: HermesVersionCache.shared.cached(for: context) ?? .empty
+            )
             run = runMCPAdd(plan, name: name)
             tokenWasDiscarded = plan.discardedSuppliedToken
         } catch {
@@ -732,8 +739,9 @@ struct HermesFileService: Sendable {
     ///    entry the user picked, over HTTP): `hermes mcp install <id>`,
     ///    which writes the entry with the manifest's own `oauth:` client
     ///    block and tool defaults before it probes.
-    /// 2. Otherwise, or when the host's catalog does not carry that entry:
-    ///    the entry is written directly (``writeMCPServerOAuthEntry``).
+    /// 2. Otherwise, when the host's catalog does not carry that entry, or
+    ///    on v1.0.0+ where the catalog is gone: the entry is written
+    ///    directly (``writeMCPServerOAuthEntry``).
     ///
     /// Either way the server has no token yet; the caller offers
     /// `hermes mcp login` next. `installedViaCatalog` tells the caller the
@@ -754,7 +762,11 @@ struct HermesFileService: Sendable {
             let refusal = Self.describe(HermesMCPAdd.PlanError.serverAlreadyExists(name: name), name: name)
             return (refusal.exitCode, refusal.output, false)
         }
-        if let identifier = catalogIdentifier, !sse {
+        // v1.0.0 deleted `mcp install`, so there the entry is always
+        // written directly (`hermes_cli/subcommands/mcp.py:19-67` @ v1.0.0).
+        if let identifier = HermesMCPInstallVerdict.installIdentifier(
+            catalogIdentifier: catalogIdentifier, sse: sse, capabilities: capabilities
+        ) {
             // `install_entry` writes the entry BEFORE it probes, and on
             // 0.17-0.20.x a stale cached token can send that probe into the
             // browser-callback wait, bounded only by `oauth.timeout`
