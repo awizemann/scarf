@@ -120,9 +120,14 @@
 - [ ] Fix env-dependent ScarfCore test failures (ProjectDoctor, RealPyYAML) (id: t-3eed315b) (added: 2026-11-06)
 - [ ] Fix two pre-existing Bot scarfTests failures (id: t-0922ddb6) (added: 2026-11-06)
 - [ ] v0.23.6 follow-ups: real-host checks and deferred audit items (id: t-e49a63bf) (added: 2026-12-05)
+- [ ] v3.9.2 cut follow-ups: stdin-pipe tests, Skills reload, notary keychain (id: t-15dec274) (added: 2026-12-08)
+- [ ] Post gh#150 retest comment once ScarfGo clears Apple review (id: t-ca64c1b9) (added: 2026-12-08)
+- [ ] Hermes v1.0.0: deferred audit items (sections B and C) (id: t-62c13a1d) (added: 2026-12-10)
+- [ ] Verify a cancelled permission card on Hermes v1.0.0 (id: t-8e3a1bc3) (added: 2026-12-10) (priority: low)
 
 ## Doing
 
+- [ ] Release prep for Hermes v1.0.0 parity (id: t-2b908660) (added: 2026-12-10) (priority: high)
 - [ ] Voice: post review reply to @danmarauda on PR #143 (id: t-d39996c7) (added: 2026-09-18)
 - [ ] GW-E3: GuardedSidecarStore conformance protocol + adoption docs (id: t-ecaccef5) (added: 2026-09-04)
 - [ ] Chat activity-bubble UX (P1–P4) (id: t-43c8f3de) (added: 2026-09-02)
@@ -131,6 +136,13 @@
 
 ## Done
 
+- [x] v1.0.0 S5: memory, wiki and hand-off to release prep (id: t-1a0a06c0) (added: 2026-12-09)
+- [x] v1.0.0 S4: live test on a real Hermes 1.0.0 host (id: t-231e764a) (added: 2026-12-09) (priority: high)
+- [x] Fix flaky restore temp-folder test (ProcessDrainP43) (id: t-5ad48330) (added: 2026-12-09)
+- [x] v1.0.0 S3: Google/Gemini left core + table checker (id: t-51800679) (added: 2026-12-09) (priority: high)
+- [x] v1.0.0 S2: sub-agent step limit defaults to Unlimited (id: t-ee5df9f4) (added: 2026-12-09) (priority: high)
+- [x] v1.0.0 S1: MCP catalog removed at Hermes 1.0.0 (id: t-bb479c92) (added: 2026-12-09) (priority: high)
+- [x] v1.0.0 S0: capability flags for Hermes 1.0.0 + tests (id: t-95351161) (added: 2026-12-09) (priority: high)
 - [x] v0.23.6 S6: retired slash names — /subgoal notice and Skills help text (id: t-dd257e73) (added: 2026-12-05)
 - [x] v0.23.6 S4: Tools tab explains a platform with no plugin (id: t-62293d70) (added: 2026-12-05)
 - [x] v0.23.6 S7: profile create limit 60 → 150 s (id: t-713db145) (added: 2026-12-05) (priority: low)
