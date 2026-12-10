@@ -2,7 +2,7 @@
 title: Release-Notes-Index
 type: note
 permalink: scarf-wiki/release-notes-index
-updated: 2026-12-05
+updated: 2026-12-10
 created: 2026-05-29
 ---
 
@@ -12,6 +12,7 @@ Every Scarf release in chronological order. The notes themselves live in `releas
 
 | Version | Date | GitHub release | Notes file |
 |---|---|---|---|
+| **v3.10.0** | 2026-12-10 | [v3.10.0](https://github.com/awizemann/scarf/releases/tag/v3.10.0) | [`releases/v3.10.0/RELEASE_NOTES.md`](https://github.com/awizemann/scarf/blob/main/releases/v3.10.0/RELEASE_NOTES.md) |
 | **v3.9.2** | 2026-12-05 | [v3.9.2](https://github.com/awizemann/scarf/releases/tag/v3.9.2) | [`releases/v3.9.2/RELEASE_NOTES.md`](https://github.com/awizemann/scarf/blob/main/releases/v3.9.2/RELEASE_NOTES.md) |
 | **v3.9.1** | 2026-11-24 | [v3.9.1](https://github.com/awizemann/scarf/releases/tag/v3.9.1) | [`releases/v3.9.1/RELEASE_NOTES.md`](https://github.com/awizemann/scarf/blob/main/releases/v3.9.1/RELEASE_NOTES.md) |
 | **v3.9.0** | 2026-11-09 | [v3.9.0](https://github.com/awizemann/scarf/releases/tag/v3.9.0) | [`releases/v3.9.0/RELEASE_NOTES.md`](https://github.com/awizemann/scarf/blob/main/releases/v3.9.0/RELEASE_NOTES.md) |
