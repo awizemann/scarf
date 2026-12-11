@@ -300,7 +300,9 @@ RESULT="$OUT/results/$STAMP"
 mkdir -p "$RESULT"
 if [[ $KEEP_RESULTS -eq 0 ]]; then
   ls -1dt "$OUT/results"/*/ 2>/dev/null | tail -n +11 | while IFS= read -r old; do
-    case "$old" in "$OUT/results/"?*) rm -rf "$old" ;; esac
+    # Housekeeping never stops a run: Finder re-creating .DS_Store in a folder
+    # it has open makes rm -rf fail "Directory not empty" (2026-12-11).
+    case "$old" in "$OUT/results/"?*) rm -rf "$old" 2>/dev/null || warn "could not remove the old results folder $old; continuing" ;; esac
   done
 fi
 # Private host scratch: the sanitized credentials, the Hermes clone, the askpass.
@@ -907,7 +909,13 @@ gbash "for d in ~/work/scarf-*; do [ -d \"\$d\" ] || continue; pkill -f \"\$d/\"
 # whose visible frame is under that fails every test on the environment: check
 # before anything is copied in. (A 1920x1200 display leaves 1920 × 1080.)
 MIN_VIS_W=1500; MIN_VIS_H=1200
-SCREEN="$(gssh "osascript -l JavaScript -e 'ObjC.import(\"AppKit\"); var s = \$.NSScreen.mainScreen; [s.frame.size.width, s.frame.size.height, s.visibleFrame.size.width, s.visibleFrame.size.height].join(\" \")'" 2>/dev/null || true)"
+# Bounded at 20 s (perl's alarm outlives the exec and kills osascript, which
+# the guest shell reports as 142): a guest whose graphical session has stopped
+# answering never returns from this, and every UI test after it would hang the
+# same way (2026-12-10). The guest echoes the status because ssh itself reports
+# a signal-killed remote command as 255, the same as a failed connection.
+SCREEN="$(gssh "perl -e 'alarm 20; exec @ARGV' osascript -l JavaScript -e 'ObjC.import(\"AppKit\"); var s = \$.NSScreen.mainScreen; [s.frame.size.width, s.frame.size.height, s.visibleFrame.size.width, s.visibleFrame.size.height].join(\" \")' || echo screen-query-rc=\$?" 2>/dev/null || true)"
+[[ "$SCREEN" != *screen-query-rc=142* ]] || die "$REUSE's graphical session did not answer a screen-size query within 20 s, so every UI test would hang. Restart the VM (tart stop $REUSE, then boot it again) and re-run."
 if [[ "$SCREEN" =~ ^[0-9.]+\ [0-9.]+\ [0-9.]+\ [0-9.]+$ ]]; then
   read -r SCREEN_W SCREEN_H VIS_W VIS_H <<<"$SCREEN"
   SCREEN_W=${SCREEN_W%.*}; SCREEN_H=${SCREEN_H%.*}; VIS_W=${VIS_W%.*}; VIS_H=${VIS_H%.*}
