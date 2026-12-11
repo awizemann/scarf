@@ -5,10 +5,10 @@ permalink: scarf/conventions/argparse-protects-positionals-only-user-text-needs-
 tags: [cli, argv, hermes, verification, cron, kanban]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesCLIOption.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/KanbanService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/KanbanCreateRequest.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/KanbanFilters.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/FleetApplyPlan.swift, scarf/scarf/Features/Cron/ViewModels/CronViewModel.swift]
 source_paths_inferred: false
-source_sha: 0083b12fee5bcf6729fb661bcc185f569991e120
+source_sha: d2290e258067c2e1f5a133ec8ba5eedcf668323b
 created: 2026-09-11
 updated: 2026-09-11
-reviewed: 2026-11-24
+reviewed: 2026-12-11
 reviewed_by: audit:claude-code (background)
 ---
 
