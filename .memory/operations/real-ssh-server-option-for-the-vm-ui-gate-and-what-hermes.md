@@ -4,10 +4,10 @@ type: note
 permalink: scarf/operations/real-ssh-server-option-for-the-vm-ui-gate-and-what-hermes
 source_paths: [scripts/ui-gate-vm.sh, scripts/ui-fixture/real-remote-server.py]
 source_paths_inferred: false
-source_sha: 0083b12fee5bcf6729fb661bcc185f569991e120
+source_sha: 9c84b36d7b8a1f3d92a3671083b708d0dbd493c6
 created: 2026-11-01
 updated: 2026-11-01
-reviewed: 2026-11-24
+reviewed: 2026-12-11
 reviewed_by: audit:claude-code (background)
 ---
 
