@@ -124,6 +124,7 @@
 - [ ] Post gh#150 retest comment once ScarfGo clears Apple review (id: t-ca64c1b9) (added: 2026-12-08)
 - [ ] Hermes v1.0.0: deferred audit items (sections B and C) (id: t-62c13a1d) (added: 2026-12-10)
 - [ ] Verify a cancelled permission card on Hermes v1.0.0 (id: t-8e3a1bc3) (added: 2026-12-10) (priority: low)
+- [ ] Fix UI gate's remote hermes acp count on a cold Hermes 1.0.0 start (id: t-c70c2f21) (added: 2026-12-11)
 
 ## Doing
 
