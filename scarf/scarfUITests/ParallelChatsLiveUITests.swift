@@ -626,7 +626,10 @@ final class ParallelChatsLiveUITests: ScarfUITestCase {
     /// no tool call), and then "still replying" would be false for no fault of
     /// the app's. Such a chat is asked again under a new token, so its early
     /// answer can't pass for the reply a test waits on. No such luck three
-    /// times, or no answer at all, is a failure.
+    /// times, or no answer at all, is a failure. A turn that ends in any
+    /// reply without the tool counts as that early answer: on 2026-12-11 the
+    /// model declined outright ("I'm not going to run a 240-second sleep"),
+    /// which names no token.
     private func sendLongTurn(_ app: XCUIApplication, _ seconds: Int, _ stem: String, knownIds: [String],
                               prompt: ((String) -> String)? = nil,
                               file: StaticString = #filePath, line: UInt = #line) -> (id: String, token: String) {
@@ -636,19 +639,21 @@ final class ParallelChatsLiveUITests: ScarfUITestCase {
         let chip = app.windows.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@",
                                   "Tool call", "sleep \(seconds)")).firstMatch
+        let replies = app.windows.descendants(matching: .group)
+            .matching(NSPredicate(format: "label == %@", "Assistant"))
         for attempt in 1...3 {
             token = Self.token(stem)
             let text = prompt?(token) ?? Self.sleepPrompt(seconds, token)
+            let repliesBefore = replies.count
             id = sendInCurrentChat(app, text, knownIds: knownIds, expecting: id)
-            let answered = bubbleText(app, "Assistant", token)
             let settled = waitUntil(timeout: 90, "the model to start its sleep") {
-                // A model may name the token before running the tool: an answer
-                // counts only once the turn is over.
-                chip.exists || (answered.exists && !self.rowIsReplying(app, id ?? ""))
+                // A model may reply before running the tool: a reply counts
+                // only once the turn is over.
+                chip.exists || (replies.count > repliesBefore && !self.rowIsReplying(app, id ?? ""))
             }
             if chip.exists { return (id ?? "", token) }
             failWithEvidence(settled, app, "The model neither started its sleep nor answered.", file: file, line: line)
-            print("[ParallelChats] attempt \(attempt): the model answered without running the tool; asking again.")
+            print("[ParallelChats] attempt \(attempt): the model replied without running the tool; asking again.")
         }
         failWithEvidence(false, app, "The model never ran its sleep in three tries.", file: file, line: line)
         return (id ?? "", token)
