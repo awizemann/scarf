@@ -6,6 +6,114 @@
     <description>Scarf macOS app updates</description>
     <language>en</language>
     <item>
+      <title>Version 3.10.0</title>
+      <sparkle:version>82</sparkle:version>
+      <sparkle:shortVersionString>3.10.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Fri, 11 Dec 2026 19:01:57 +0000</pubDate>
+      <description><![CDATA[
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1d1d1f;
+  margin: 0;
+  padding: 0 4px;
+}
+h2 {
+  font-size: 17px;
+  margin: 16px 0 6px 0;
+  border-bottom: 1px solid #e5e5e7;
+  padding-bottom: 3px;
+}
+h3 {
+  font-size: 14px;
+  margin: 14px 0 4px 0;
+  color: #424245;
+}
+h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 10px 0 2px 0;
+}
+p { margin: 6px 0; }
+ul { margin: 6px 0; padding-left: 20px; }
+li { margin: 3px 0; }
+code {
+  background: #f5f5f7;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+pre {
+  background: #f5f5f7;
+  border-radius: 5px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+pre code { background: transparent; padding: 0; }
+a { color: #0066cc; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr {
+  border: none;
+  border-top: 1px solid #e5e5e7;
+  margin: 16px 0;
+}
+strong { color: #1d1d1f; }
+@media (prefers-color-scheme: dark) {
+  body { color: #f5f5f7; background: #1c1c1e; }
+  h2 { border-bottom-color: #38383a; }
+  h3 { color: #c7c7cc; }
+  code, pre { background: #2c2c2e; }
+  hr { border-top-color: #38383a; }
+  a { color: #4499ff; }
+  strong { color: #f5f5f7; }
+}
+</style></head><body>
+<p># Scarf v3.10.0</p>
+<p><strong>Scarf now supports Hermes v1.0.0.</strong> Hermes v1.0.0 removed its built-in MCP catalog, lifted the default limit on how many steps a sub-agent may take, and moved Google / Gemini out of its core into a plugin. Scarf follows all three. Every change below is checked against the Hermes v1.0.0 release itself and against a real v1.0.0 install, and each appears only on a Hermes that has it. On an older host, Scarf looks and behaves exactly as 3.9.2 did.</p>
+<h2>MCP presets replace the removed catalog (Hermes v1.0.0)</h2>
+<p>Hermes v1.0.0 deleted its MCP catalog and the commands that listed and installed from it. On a v1.0.0 host:</p>
+<ul>
+  <li><strong>&quot;Browse catalog&quot; is gone from the MCP Servers screen.</strong> It ran a command Hermes no longer has.</li>
+  <li><strong>Add Custom → &quot;Browse Presets…&quot;</strong> opens Scarf&#x27;s own list of well-known servers, titled &quot;MCP Presets&quot;. Picking one fills in its name and address, and Scarf adds it directly. Before this release, adding one of these on v1.0.0 failed, because Scarf first asked Hermes to install it from the catalog.</li>
+  <li><strong>The list is shorter than the old catalog.</strong> It keeps the servers that need only a web address. Servers that Hermes used to set up with install questions, or that run as a local command, are left out, since Scarf can&#x27;t complete those steps for you.</li>
+</ul>
+<p>Hosts older than v1.0.0 keep &quot;Browse catalog&quot; and the full list.</p>
+<h2>Sub-agent step limit shows Unlimited (Hermes v1.0.0)</h2>
+<p>From Hermes v1.0.0, a sub-agent has no step limit unless you set one; before, the default was 250. In Settings → Advanced, <strong>Max Iterations</strong> now shows <strong>Unlimited</strong> on a v1.0.0 host when no limit is set, and you can step down to Unlimited to remove one. Before this release Scarf showed 250 there while Hermes was in fact running without a limit, and the first tap wrote a limit you hadn&#x27;t asked for.</p>
+<p>Older hosts still show 250 and the 1–500 range.</p>
+<h2>Google / Gemini is a plugin (Hermes v1.0.0)</h2>
+<p>Hermes v1.0.0 moved its Google providers (Gemini, Google AI Studio, Google AI Ultra) into a <code>google</code> plugin, which it installs and turns on by default. So on most hosts nothing changes. Where the plugin has been removed or turned off:</p>
+<ul>
+  <li><strong>Chat</strong> tells you the provider needs the Google Gemini plugin and points you to the Plugins tab, instead of a generic &quot;can&#x27;t use this provider&quot; warning.</li>
+  <li><strong>The model picker</strong> leaves the Google providers out, since Hermes can&#x27;t route to them.</li>
+  <li><strong>The &quot;no model credentials&quot; check</strong> no longer counts a Gemini or Google API key that Hermes would ignore.</li>
+</ul>
+<p>GitHub Copilot, which became a plugin in Hermes v0.22.6, behaves exactly as before.</p>
+<h2>Under the hood</h2>
+<ul>
+  <li>The provider-table check script understands providers that left Hermes&#x27;s core for a plugin as one list (Copilot and Google), and treats the MCP catalog&#x27;s removal at v1.0.0 as a checked result. It passes against both v1.0.0 and v0.23.6.</li>
+  <li>New tests cover the v1.0.0 version floors, the MCP command lines sent to v1.0.0 and to older hosts, the step-limit display and write, and the Google plugin check against the settings a real v1.0.0 install writes.</li>
+  <li>A backup-restore test that failed at random about half the time now watches its own work folder.</li>
+</ul>
+<h2>Upgrade notes</h2>
+<ul>
+  <li>Updates arrive via Sparkle&#x27;s built-in updater; or grab the zip from this release.</li>
+  <li>macOS 15.0+ (Apple Silicon and Intel).</li>
+  <li>Compatible with Hermes v0.6.0 through v1.0.0. Features named above need the Hermes version given next to them.</li>
+  <li>The Google plugin handling in chat reaches iPhone with the next ScarfGo TestFlight build.</li>
+</ul>
+</body></html>
+      ]]></description>
+      <enclosure url="https://github.com/awizemann/scarf/releases/download/v3.10.0/Scarf-v3.10.0-Universal.zip"
+                 sparkle:edSignature="m4JO7xXuFU4m8g0UWNnCmnno77TTLYpFaLjUwqNhPG0HSCQxBujn0ri/rGyUk21MPQiOhSyHXbPm3bNDzZAbCg=="
+                 length="37633254"
+                 type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 3.9.2</title>
       <sparkle:version>81</sparkle:version>
       <sparkle:shortVersionString>3.9.2</sparkle:shortVersionString>
