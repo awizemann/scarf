@@ -12,8 +12,6 @@ reviewed: 2026-11-24
 reviewed_by: audit:claude-code (background)
 ---
 
-Written in P37 of the round-3 whole-surface audit, after the first draft of `MainActorSpawnDisciplineP22Tests.noNewSynchronousWaitRunsOnTheMainActor` passed while `HealthViewModel.dashboardListenerPID` sat right there doing an `lsof` wait on the main actor. The failure was not in the rule being checked but in the test's model of the language, and the same four mistakes are available to any future scan test.
-
 ## Observations
 - [gotcha] Scarf's app targets build with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` (`scarf.xcodeproj/project.pbxproj:606,649,910,947`), so in `scarf/scarf` and `Scarf iOS` EVERY declaration is main-actor-isolated unless it says `nonisolated` - and almost nothing says `@MainActor` anywhere. A C10 scan that looks FOR an `@MainActor` line therefore finds nothing and passes while real violations sit in plain sight. The gate is per-root: default-isolated target means a hit unless the declaration chain opts out; ScarfCore (no default isolation) means a hit only when the type carries `@MainActor` #concurrency #testing
 - [convention] A scan test must assert the HIT COUNT equals the allowlist size, not only that the offender list is empty. `#expect(offenders.isEmpty)` passes identically when the scan is correct and when its matcher has quietly stopped matching; `#expect(hits == allowed.count)` fails loudly in the second case and is the only thing that proves the test is still a test #testing #verification

@@ -5,10 +5,10 @@ permalink: scarf/features/model-presets-feature
 tags: [models, presets, acp]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ModelPresetService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ProjectModelPresetReader.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ACP/ACPClient.swift, scarf/scarf/Core/Services/ProjectModelPresetBinding.swift, scarf/scarf/Core/Models/ProjectTemplate.swift, scarf/scarf/Features/Chat/Views/ChatModelBadge.swift, scarf/scarf/Features/Chat/Views/SessionInfoBar.swift, scarf/Scarf iOS/Projects/ProjectDetailView.swift, scarf/scarf/Features/Projects/ViewModels/FleetApplyViewModel.swift]
 source_paths_inferred: false
-source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-05-29
 updated: 2026-09-12
-reviewed: 2026-12-06
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

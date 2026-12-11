@@ -5,10 +5,10 @@ permalink: scarf/decisions/registry-writes-take-a-reentrant-cross-process-file-l
 tags: [projects, registry, concurrency, mcp, dataloss, locking]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/RegistryWriteLock.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ProjectDashboardService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ProjectStore.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/MiniAppGrantStore.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/SessionAttributionService.swift, scarf/scarf/Core/Services/HermesFileWatcher.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/GuardedTextFile.swift, scarf/scarf/Features/Settings/ViewModels/SettingsViewModel.swift]
 source_paths_inferred: false
-source_sha: 715d1990fc5a6dda09da81f8db215204c834f01d
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-09-04
 updated: 2026-09-26
-reviewed: 2026-10-28
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

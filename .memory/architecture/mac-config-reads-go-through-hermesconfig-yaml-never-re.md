@@ -5,10 +5,10 @@ permalink: scarf/architecture/mac-config-reads-go-through-hermesconfig-yaml-neve
 tags: [settings, config-parsing, drift]
 source_paths: [scarf/scarf/Core/Services/HermesFileService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesConfig+YAML.swift]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-07-14
 updated: 2026-07-14
-reviewed: 2026-11-24
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

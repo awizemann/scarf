@@ -5,10 +5,10 @@ permalink: scarf/conventions/no-raw-print-always-os-logger
 tags: [logging, conventions, rule, audit-2026-06-13]
 source_paths: [scarf/scarf/Core/Services/HermesFileService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesProfileResolver.swift, scarf/scarf/Features/Projects/Views/Widgets/WebviewWidgetView.swift]
 source_paths_inferred: false
-source_sha: 0083b12fee5bcf6729fb661bcc185f569991e120
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-06-13
 updated: 2026-06-13
-reviewed: 2026-11-24
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

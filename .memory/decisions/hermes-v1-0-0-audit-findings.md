@@ -5,9 +5,11 @@ permalink: scarf/decisions/hermes-v1-0-0-audit-findings
 tags: [hermes-v1.0, audit, release-notes]
 source_paths: [scripts/check-hermes-tables.py, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/OptionalMCPCatalog.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesConfig.swift]
 source_paths_inferred: false
-source_sha: 3a18aa4dc3a86a8f4ad4812d688250fd25decfdc
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-12-09
 updated: 2026-12-09
+reviewed: 2026-12-10
+reviewed_by: audit:claude-code (background)
 ---
 
 Source-grounded findings from the v0.23.6 → v1.0.0 audit (2026-12-09). No tag sits between the two, so every change lands exactly at v1.0.0. Scarf code was not changed in this pass; scope is awaiting Alan's decision. Full list with file:line and every verified no-op: documents/reports/hermes-v1.0.0-audit.md.

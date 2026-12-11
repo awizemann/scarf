@@ -5,10 +5,10 @@ permalink: scarf/architecture/gateway-restart-drains-in-flight-work-scarf-follow
 tags: [hermes, gateway, restart, c10]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/scarf/Features/Gateway/ViewModels/GatewayViewModel.swift, scarf/scarf/Core/Services/HermesFileService.swift]
 source_paths_inferred: false
-source_sha: 0083b12fee5bcf6729fb661bcc185f569991e120
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-09-27
 updated: 2026-09-27
-reviewed: 2026-11-24
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

@@ -6,10 +6,10 @@ tags: [architecture, rules]
 aliases: [Core Engineering Constraints, scarf/architecture/core-engineering-constraints]
 source_paths: [scarf/scarf.xcodeproj/project.pbxproj, scarf/Packages/ScarfCore/Package.swift]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-05-29
 updated: 2026-10-05
-reviewed: 2026-11-24
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

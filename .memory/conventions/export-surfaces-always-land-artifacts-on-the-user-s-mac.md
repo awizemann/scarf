@@ -4,10 +4,10 @@ type: note
 permalink: scarf/conventions/export-surfaces-always-land-artifacts-on-the-user-s-mac
 source_paths: [scarf/scarf/Features/Profiles/RemoteProfileExport.swift, scarf/scarf/Features/Sessions/ViewModels/SessionsViewModel.swift, scarf/scarf/Features/Profiles/ViewModels/ProfilesViewModel.swift]
 source_paths_inferred: false
-source_sha: 0083b12fee5bcf6729fb661bcc185f569991e120
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-07-17
 updated: 2026-07-17
-reviewed: 2026-11-24
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

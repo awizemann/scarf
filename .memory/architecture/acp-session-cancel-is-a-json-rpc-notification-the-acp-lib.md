@@ -5,10 +5,10 @@ permalink: scarf/architecture/acp-session-cancel-is-a-json-rpc-notification-the-
 tags: [acp, hermes, cancel]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/ACP/ACPClient.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/ACPMessages.swift]
 source_paths_inferred: false
-source_sha: 0083b12fee5bcf6729fb661bcc185f569991e120
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-09-26
 updated: 2026-09-28
-reviewed: 2026-11-24
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

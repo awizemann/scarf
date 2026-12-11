@@ -5,10 +5,10 @@ permalink: scarf/architecture/proving-a-read-means-proving-every-file-the-surfac
 tags: [platforms, config, guarded-write, resilience, dataloss]
 source_paths: [scarf/scarf/Core/Services/HermesFileService.swift, scarf/scarf/Features/Platforms/ViewModels/PlatformSetup/PlatformSetupHelpers.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/GuardedTextFile.swift]
 source_paths_inferred: false
-source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-09-10
 updated: 2026-09-26
-reviewed: 2026-12-06
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 

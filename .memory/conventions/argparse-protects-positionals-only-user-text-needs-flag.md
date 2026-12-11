@@ -12,10 +12,6 @@ reviewed: 2026-11-24
 reviewed_by: audit:claude-code (background)
 ---
 
-Found in the round-4 whole-surface audit, fixed in P42. Scarf had spent several phases carefully placing `--` before the positionals of `cron create`, `kanban create`, `kanban comment` and friends — correct work that protected only half the argv. Every free-text OPTION value was still a separate token, and still aborted the verb.
-
-`HermesCLIOption` (ScarfCore/Parsing) is now the single place the spelling is decided, with `contains`/`index`/`value`/`values` to read an argv back in either form, so tests assert what an option CARRIES rather than its neighbour's index.
-
 ## Observations
 - [gotcha] `--` ends the OPTIONS, so it protects positionals and nothing else. `parse_args(["--name", "-nightly", "--", sched])` is still `error: argument --name: expected one argument`, exit 2 — argparse tests `-nightly` for option-ness before `--name` is ever given a value. Any free-text field a user types into is a live exit-2 whenever its value starts with a dash #cli #argv
 - [convention] The fix is the single-token `--flag=value` form: argparse's `_parse_optional` splits on the FIRST `=` and hands the remainder over WITHOUT testing it for option-ness, so any value round-trips — including the empty string, which several `cron edit` flags use as their documented clear gesture. Scarf spells every user-text option this way via `HermesCLIOption.joined` #cli

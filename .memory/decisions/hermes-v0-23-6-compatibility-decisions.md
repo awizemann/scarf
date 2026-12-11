@@ -5,9 +5,11 @@ permalink: scarf/decisions/hermes-v0-23-6-compatibility-decisions
 tags: [hermes-v0.23, compatibility, capability-gating]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesToolsList.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/RichChatViewModel.swift, scarf/scarf/Features/Platforms/ViewModels/PlatformSetup/PlatformSetupHelpers.swift, scarf/scarf/Features/Profiles/ViewModels/ProfilesViewModel.swift, scripts/check-hermes-tables.py]
 source_paths_inferred: false
-source_sha: 248f10d6a4c5316d6a2116363a24b0e0a738efc0
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-12-05
 updated: 2026-12-05
+reviewed: 2026-12-10
+reviewed_by: audit:claude-code (background)
 ---
 
 Audit of v0.23.4 → v0.23.5 → v0.23.6 (2026-12-05), branch feat/hermes-v0236-parity, seven slices. Full report: documents/reports/hermes-v0.23.6-audit.md; plan: documents/plans/hermes-v0.23.6-parity-plan.md. No state.db or ACP wire change. Source-audited only: no v0.23.6 host was exercised, follow-ups in task t-e49a63bf.

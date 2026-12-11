@@ -5,10 +5,10 @@ permalink: scarf/architecture/multi-server-architecture-scarf-2.0
 tags: [architecture, transport, ssh]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/SSHTransport.swift, scarf/scarf/Features/Servers/Views/RemoteDiagnostics.swift, scarf/scarf/Features/Servers/ViewModels/RemoteDiagnosticsViewModel.swift, scarf/scarf/Features/Servers/ViewModels/TestConnectionProbe.swift, README.md]
 source_paths_inferred: false
-source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
+source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
 created: 2026-05-29
 updated: 2026-05-29
-reviewed: 2026-12-07
+reviewed: 2026-12-10
 reviewed_by: audit:claude-code (background)
 ---
 
