@@ -128,7 +128,6 @@
 
 ## Doing
 
-- [ ] Release prep for Hermes v1.0.0 parity (id: t-2b908660) (added: 2026-12-10) (priority: high)
 - [ ] Voice: post review reply to @danmarauda on PR #143 (id: t-d39996c7) (added: 2026-09-18)
 - [ ] GW-E3: GuardedSidecarStore conformance protocol + adoption docs (id: t-ecaccef5) (added: 2026-09-04)
 - [ ] Chat activity-bubble UX (P1–P4) (id: t-43c8f3de) (added: 2026-09-02)
@@ -137,6 +136,7 @@
 
 ## Done
 
+- [x] Release prep for Hermes v1.0.0 parity (id: t-2b908660) (added: 2026-12-10) (priority: high)
 - [x] v1.0.0 S5: memory, wiki and hand-off to release prep (id: t-1a0a06c0) (added: 2026-12-09)
 - [x] v1.0.0 S4: live test on a real Hermes 1.0.0 host (id: t-231e764a) (added: 2026-12-09) (priority: high)
 - [x] Fix flaky restore temp-folder test (ProcessDrainP43) (id: t-5ad48330) (added: 2026-12-09)
