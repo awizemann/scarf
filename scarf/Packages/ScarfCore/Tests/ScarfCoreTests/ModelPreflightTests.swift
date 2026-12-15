@@ -54,6 +54,38 @@ import Foundation
         #expect(ModelPreflight.check(cfg) == .missingBoth)
     }
 
+    // MARK: - check(_:) — flow-style config.yaml (#158)
+
+    @Test func flowStyleModelSectionReportsConfigured() {
+        // `hermes config set` keeps a hand-written flow map in flow style,
+        // so a config written this way must read as configured, or the
+        // preflight sheet reopens on every chat start.
+        let cfg = HermesConfig(yaml: "model: {default: gpt-6.2-sol, provider: openai-codex}\n")
+        #expect(cfg.model == "gpt-6.2-sol")
+        #expect(cfg.provider == "openai-codex")
+        #expect(ModelPreflight.check(cfg) == .configured)
+    }
+
+    @Test func flowStyleQuotedValuesReadLikeBlockStyle() {
+        let flow = HermesConfig(yaml: "model: {default: 'gpt-6.2-sol', provider: \"openai-codex\"}  # note\n")
+        #expect(flow.model == "gpt-6.2-sol")
+        #expect(flow.provider == "openai-codex")
+        #expect(ModelPreflight.check(flow) == .configured)
+    }
+
+    @Test func flowStyleScalarsElsewhereReadTheirRealValues() {
+        let cfg = HermesConfig(yaml: """
+            model:
+              default: claude-sonnet-4.6
+              provider: anthropic
+            display: {streaming: true}
+            memory: {memory_char_limit: 3000, user_char_limit: 900}
+            """)
+        #expect(cfg.streaming == true)
+        #expect(cfg.memoryCharLimit == 3000)
+        #expect(cfg.userCharLimit == 900)
+    }
+
     // MARK: - check(_:) — custom-endpoint empty-model auto-detect (T4)
 
     @Test func customProviderWithEmptyModelOnLoopbackIsConfigured() {
