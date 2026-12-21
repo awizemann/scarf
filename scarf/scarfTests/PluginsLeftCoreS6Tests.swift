@@ -133,6 +133,9 @@ struct PluginDependencyConsentS6Tests {
         #expect(vm.isPluginReady("honcho", activatesByConfig: true))
         #expect(!vm.isPluginReady("mem0", activatesByConfig: true))
         #expect(vm.pluginActivation("mem0") == nil)
+        vm.plugins = [plugin("spotify", .invalidManifest)]
+        #expect(!vm.isPluginReady("spotify"))
+        #expect(!vm.isPluginReady("spotify", activatesByConfig: true))
     }
 
     /// The loader checks `plugins.disabled` before the exclusive arm

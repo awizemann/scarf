@@ -41,17 +41,20 @@ struct PluginRequiredNote: View {
         let viewModel = coordinator.featureViewModel(for: .plugins) { PluginsViewModel(context: serverContext) }
         let loaded = viewModel.rosterLoaded
         let installed = viewModel.pluginActivation(pluginID) != nil
+        let broken = viewModel.pluginActivation(pluginID) == .invalidManifest
         let ready = viewModel.isPluginReady(pluginID, activatesByConfig: activatesByConfig)
         let missing = loaded && !installed
-        let needsEnable = loaded && installed && !ready
+        let needsEnable = loaded && installed && !ready && !broken
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: ScarfSpace.s2) {
                 Image(systemName: "puzzlepiece.extension")
-                    .foregroundStyle(missing || needsEnable ? ScarfColor.warning : ScarfColor.foregroundMuted)
+                    .foregroundStyle(missing || needsEnable || broken ? ScarfColor.warning : ScarfColor.foregroundMuted)
                 Text(missing
                      ? "\(feature) is now the Hermes plugin “\(pluginID)”, which isn't installed on this host. It has no effect until it is."
                      : needsEnable
                      ? "\(feature) is provided by the Hermes plugin “\(pluginID)”, which is installed but not enabled, so Hermes doesn't load it."
+                     : broken
+                     ? "\(feature) is provided by the Hermes plugin “\(pluginID)”, which is enabled but not loading: Hermes can't read its manifest."
                      : "\(feature) is provided by the Hermes plugin “\(pluginID)”.")
                     .scarfStyle(.caption)
                     .foregroundStyle(ScarfColor.foregroundMuted)
