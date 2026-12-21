@@ -80,13 +80,13 @@ Connecting takes about a minute: add a server (same details as `ssh user@host`),
 
 Scarf for macOS collects **usage statistics** (event names + fixed-vocabulary properties, never content, paths, or hostnames) to guide development. A random per-install identifier is stored on your Mac and sent only as a hash, so active installs can be counted and followed over time without knowing who you are. Opt out any time in **Settings → Advanced → Usage Analytics**. ScarfGo for iOS collects nothing. Details in the [Privacy Policy](https://awizemann.github.io/scarf/privacy/). The one voice feature that sends data to a third party is [Live Voice (GPT-Live mode)](https://github.com/awizemann/scarf/wiki/Chat#voice-conversation-mac-and-scarfgo), and only when you start it: your voice streams directly from your Mac or phone to OpenAI, with recent chat messages as context and Hermes's replies so the voice can speak them, and both apps ask before the first session.
 
-## What's New in 3.10.0
+## What's New in 3.10.1
 
-- **Ready for Hermes v1.0.0** — checked against the v1.0.0 release and a real v1.0.0 install; older hosts keep their current UI.
-- **MCP presets replace the removed catalog** — Hermes v1.0.0 deleted its MCP catalog; Scarf offers its own presets under Add Custom → Browse Presets… and adds them directly.
-- **Sub-agent step limit shows Unlimited** — the v1.0.0 default, where Scarf used to show 250.
-- **Google / Gemini is a plugin** — installed by default in v1.0.0; if it is missing, chat names the plugin to install.
-- Full notes: [releases/v3.10.0/RELEASE_NOTES.md](releases/v3.10.0/RELEASE_NOTES.md).
+- **GPT-Live calls start again** — Hermes v0.23.6 moved its voice code, so calls from Scarf could not start on that version or later.
+- **Ready for Hermes v1.0.8** — settings saves share Hermes's locks, the proxy's own API key can be copied, and the dashboard opens through its one-use sign-in link; older hosts keep their current UI.
+- **Kanban cards show Markdown** — descriptions and comments appear formatted instead of as raw text.
+- **The model picker no longer reopens on every chat** — one-line `model:` settings in `config.yaml` are now read, and provider search matches each word.
+- Full notes: [releases/v3.10.1/RELEASE_NOTES.md](releases/v3.10.1/RELEASE_NOTES.md).
 
 All previous releases: [Release Notes Index](https://github.com/awizemann/scarf/wiki/Release-Notes-Index).
 
