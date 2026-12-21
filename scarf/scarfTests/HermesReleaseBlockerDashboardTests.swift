@@ -111,6 +111,36 @@ struct WebDashboardGateTests {
             """)
     }
 
+    // MARK: - v1.0.1 one-use launch link
+
+    @Test("Hermes opens the browser from v1.0.1; before it Scarf does")
+    func launchArgvFollowsTheGate() {
+        #expect(HealthViewModel.dashboardLaunchArguments(
+            port: 9119, launchLink: Self.caps(1, 0, 0).hasDashboardLaunchLink)
+            == ["dashboard", "--no-open", "--port", "9119"])
+        #expect(HealthViewModel.dashboardLaunchArguments(
+            port: 9119, launchLink: Self.caps(1, 0, 1).hasDashboardLaunchLink)
+            == ["dashboard", "--port", "9119"])
+    }
+
+    /// Outputs captured from v1.0.8 run with no terminal attached.
+    @Test("the attach run falls back unless Hermes opened a page")
+    func attachOutcome() {
+        #expect(HealthViewModel.dashboardAttachArguments(port: 9119)
+                == ["dashboard", "--skip-build", "--port", "9119"])
+        let running = "Hermes dashboard already running on this host: PID 1, port 9119.\n"
+        #expect(HealthViewModel.dashboardAttachOpened(
+            exitCode: 0, output: running + "  Opened it in your browser.\n"
+                + "  If no browser opened, run `hermes dashboard --no-open` for a link.\n"))
+        #expect(!HealthViewModel.dashboardAttachOpened(
+            exitCode: 0, output: running
+                + "  Run `hermes dashboard` in a terminal on this computer for a one-use link that opens it.\n"))
+        // 75: port taken by an unrecorded server. 78: refused. -1: timeout.
+        for code: Int32 in [75, 78, -1] {
+            #expect(!HealthViewModel.dashboardAttachOpened(exitCode: code, output: ""))
+        }
+    }
+
     // MARK: - Helpers
 
     private static var repoRoot: URL {

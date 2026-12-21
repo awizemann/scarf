@@ -1663,9 +1663,31 @@ final class HealthViewModel {
         dashboardProbeTask = nil
     }
 
-    /// Launch `hermes dashboard --no-open --port 9119` detached. We pass
-    /// `--no-open` so Hermes doesn't try to open its own browser tab — Scarf
-    /// opens the URL after the probe confirms the server is listening, which
+    /// argv that starts the dashboard server. Before v1.0.1 Scarf passes
+    /// `--no-open` and opens the address itself; from v1.0.1 only Hermes can
+    /// open a signed-in page (a one-use link), so it opens the browser.
+    nonisolated static func dashboardLaunchArguments(port: Int, launchLink: Bool) -> [String] {
+        ["dashboard"] + (launchLink ? [] : ["--no-open"]) + ["--port", String(port)]
+    }
+
+    /// argv that opens a RUNNING dashboard (v1.0.1+): Hermes finds the host's
+    /// one dashboard, whichever profile started it, opens a fresh one-use link
+    /// and exits (`hermes_cli/main_dashboard.py:1068-1176` @ v1.0.8). When it
+    /// finds none it tries to serve and stops at the taken port;
+    /// `--skip-build` keeps that path from building the web UI first.
+    nonisolated static func dashboardAttachArguments(port: Int) -> [String] {
+        ["dashboard", "--skip-build", "--port", String(port)]
+    }
+
+    /// Whether the attach run opened a page. Exit 0 alone does not say so:
+    /// with no usable browser Hermes only prints the hint matched here
+    /// (`main_dashboard.py:1172` @ v1.0.8).
+    nonisolated static func dashboardAttachOpened(exitCode: Int32, output: String) -> Bool {
+        exitCode == 0 && !output.contains("for a one-use link that opens it")
+    }
+
+    /// Launch `hermes dashboard` detached. On a host before v1.0.1 Scarf opens
+    /// the URL after the probe confirms the server is listening, which
     /// avoids the "Safari tab loads faster than uvicorn binds the port" race.
     func launchDashboard() {
         guard !context.isRemote else { return }
@@ -1686,13 +1708,14 @@ final class HealthViewModel {
         actionMessage = "Starting dashboard…"
 
         let port = dashboardStatus.port
+        let launchLink = capabilities.hasDashboardLaunchLink
         // No timeout on THIS process, deliberately: it is the dashboard
         // server, meant to outlive the click. C10's "every subprocess has a
         // timeout" is about waits — nothing here waits on it; liveness comes
         // from the HTTP probe below and the stop path signals it by PID.
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: binary)
-        proc.arguments = ["dashboard", "--no-open", "--port", String(port)]
+        proc.arguments = Self.dashboardLaunchArguments(port: port, launchLink: launchLink)
         // Discard stdout/stderr — we rely on the HTTP probe for liveness and
         // don't want a growing pipe buffer to block the subprocess.
         proc.standardOutput = FileHandle.nullDevice
@@ -1736,10 +1759,11 @@ final class HealthViewModel {
             }
             self.dashboardProcess = proc
             // Give uvicorn up to ~6 seconds to bind the port, probing every
-            // 300ms. First 200 response opens the browser.
+            // 300ms. First 200 response opens the browser, unless Hermes
+            // opens it itself.
             for _ in 0..<20 {
                 if await Self.probeDashboard(port: port) {
-                    if let url = URL(string: "http://127.0.0.1:\(port)") {
+                    if !launchLink, let url = URL(string: "http://127.0.0.1:\(port)") {
                         _ = NSWorkspace.shared.open(url)
                     }
                     break
@@ -1889,6 +1913,27 @@ final class HealthViewModel {
     /// Open the dashboard in the default browser. Safe to call only when the
     /// probe reports `running: true` — UI gates the button on that.
     func openDashboardInBrowser() {
+        guard capabilities.hasDashboardLaunchLink else {
+            openDashboardAddress()
+            return
+        }
+        guard !dashboardStatus.busy else { return }
+        dashboardStatus = WebDashboardStatus(
+            running: dashboardStatus.running, port: dashboardStatus.port, busy: true)
+        let service = fileService
+        let args = Self.dashboardAttachArguments(port: dashboardStatus.port)
+        Task { [weak self] in
+            let result = await OffPool.run { service.runHermesCLI(args: args, timeout: 30) }
+            guard let self else { return }
+            self.dashboardStatus = WebDashboardStatus(
+                running: self.dashboardStatus.running, port: self.dashboardStatus.port, busy: false)
+            if !Self.dashboardAttachOpened(exitCode: result.exitCode, output: result.output) {
+                self.openDashboardAddress()
+            }
+        }
+    }
+
+    private func openDashboardAddress() {
         guard let url = URL(string: "http://127.0.0.1:\(dashboardStatus.port)") else { return }
         NSWorkspace.shared.open(url)
     }
