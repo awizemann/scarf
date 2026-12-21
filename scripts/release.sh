@@ -219,13 +219,17 @@ ensure_vm_running() {
     "") die "no Tart VM named $VM_NAME — set it up (scripts/ui-fixture/README.md, \"Setting up scarf-ui\") or pass --host-ui-gate" ;;
     *) die "$VM_NAME is $state, not running or stopped — sort it out or pass --host-ui-gate" ;;
   esac
-  [[ -f "$VM_WORK_DISK" ]] || die "$VM_NAME's work disk is missing at $VM_WORK_DISK (set SCARF_VM_WORK_DISK) — see scripts/ui-fixture/README.md"
+  # The work disk is optional: a VM with a large boot disk doesn't need one.
+  local disk_arg=()
+  if [[ -f "$VM_WORK_DISK" ]]; then disk_arg=("--disk=$VM_WORK_DISK")
+  elif [[ -n "${SCARF_VM_WORK_DISK:-}" ]]; then die "no work disk at $VM_WORK_DISK (SCARF_VM_WORK_DISK)"; fi
+  mkdir -p "$(dirname "$VM_WORK_DISK")"
   local boot_log; boot_log="$(dirname "$VM_WORK_DISK")/boot-$(date +%Y%m%d-%H%M%S).log"
   log "Booting $VM_NAME headless (Xcode: $xcode_app; log: $boot_log); it stays running after the release"
   # In its own session (setsid via perl), so a Ctrl-C of this release doesn't stop the VM.
   nohup perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV or die "exec: $!"' \
     tart run "$VM_NAME" --no-graphics --no-audio \
-    "--dir=xcode:$xcode_app:ro" "--disk=$VM_WORK_DISK" </dev/null >"$boot_log" 2>&1 &
+    "--dir=xcode:$xcode_app:ro" ${disk_arg[@]+"${disk_arg[@]}"} </dev/null >"$boot_log" 2>&1 &
   local tart_pid=$! i
   for i in $(seq 1 60); do
     [[ "$(vm_state)" == running ]] && { log "$VM_NAME booted (ui-gate-vm.sh waits for SSH)"; return 0; }
