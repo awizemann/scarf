@@ -71,6 +71,7 @@ final class PluginsViewModel: OutcomeMessageHosting {
     /// ready is installed and not disabled.
     func isPluginReady(_ id: String, activatesByConfig: Bool = false) -> Bool {
         guard let activation = pluginActivation(id) else { return false }
+        guard activation != .invalidManifest else { return false }
         return activatesByConfig ? activation != .disabled : activation == .enabled
     }
 
@@ -183,11 +184,12 @@ final class PluginsViewModel: OutcomeMessageHosting {
             let caps = HermesVersionCache.shared.capabilitiesSync(for: ctx)
             let result: [HermesPlugin] = {
                 if caps.hasPluginsListJSON {
-                    let cli = svc.runHermesCLI(args: ["plugins", "list", "--json"], timeout: 45)
+                    // Split: v1.0.8 warns about broken manifests on stderr.
+                    let cli = svc.runHermesCLISplit(args: ["plugins", "list", "--json"], timeout: 45)
                     // `parseJSON` returns nil (not []) when it cannot read
                     // the payload, so a broken host falls through to the
                     // directory walk instead of rendering "no plugins".
-                    if let entries = HermesPluginList.parseJSON(cli.output) {
+                    if let entries = HermesPluginList.parseJSON(cli.stdout) {
                         return entries.map { entry in
                             HermesPlugin(
                                 name: entry.name,

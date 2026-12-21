@@ -122,4 +122,18 @@ import Foundation
         #expect(copy.extra["wrap_response"] == nil)
         #expect(!HermesCronJob.authoredExtraKeys.contains("wrap_response"))
     }
+
+    // MARK: - jitter_seconds (cron/job_definition.py:26 @ v1.0.8)
+
+    @Test func duplicateCarriesJitterOnlyFromV108() throws {
+        let job = try Self.job(#", "jitter_seconds": 90"#)
+        #expect(job.jitterSeconds == 90)
+        func copy(_ line: String) -> HermesCronJob {
+            job.duplicatedAsNewJob(id: "j2", existingNames: ["Nightly"],
+                                   capabilities: HermesCapabilities.parseLine(line))
+        }
+        #expect(copy("Hermes Agent v1.0.8").jitterSeconds == 90)
+        #expect(copy("Hermes Agent v1.0.7").extra["jitter_seconds"] == nil)
+        #expect(try Self.job("").jitterSeconds == nil)
+    }
 }

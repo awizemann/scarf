@@ -957,8 +957,16 @@ public struct ModelCatalogService: Sendable {
     /// (`plugins/image_gen/xai/__init__.py:3,146`), never the top-level key.
     /// OpenRouter reads the top-level key but sends any id verbatim, so its
     /// models are reachable through the custom-ID field as before.
-    public static func imageGenModels(capabilities: HermesCapabilities) -> [HermesImageGenModel] {
+    ///
+    /// Removed: GPT Image 1.5 from v1.0.5, where Hermes runs GPT Image 2 for
+    /// it. It stays while it is `current`, the user's saved value.
+    public static func imageGenModels(
+        capabilities: HermesCapabilities, current: String = ""
+    ) -> [HermesImageGenModel] {
         var models = imageGenModels
+        if capabilities.hasFALGPTImage15Retired, current != "fal-ai/gpt-image-1.5" {
+            models.removeAll { $0.modelID == "fal-ai/gpt-image-1.5" }
+        }
         if capabilities.isV0212OrLater,
            let at = models.firstIndex(where: { $0.modelID == "fal-ai/gpt-image-2" }) {
             models.insert(contentsOf: [
@@ -1522,7 +1530,8 @@ public struct ModelCatalogService: Sendable {
     /// ("ChatGPT or Codex Subscription"), and "claude" finds `anthropic`.
     /// Matching the whole query as one substring of the name or ID missed
     /// `openai-codex` for "openai codex" and steered users to `openai`
-    /// (#158).
+    /// (#158). The `openai` → `openrouter` alias is a routing rule, not a
+    /// name for OpenRouter, so it is not searched.
     public static func providerMatchesSearch(
         _ query: String, providerID: String, providerName: String
     ) -> Bool {
@@ -1530,7 +1539,7 @@ public struct ModelCatalogService: Sendable {
         guard !words.isEmpty else { return true }
         let id = providerID.lowercased()
         var haystack = [providerName.lowercased(), id]
-        haystack += providerAliases.filter { $0.value == id }.map(\.key)
+        haystack += providerAliases.filter { $0.value == id && $0.key != "openai" }.map(\.key)
         return words.allSatisfy { word in haystack.contains { $0.contains(word) } }
     }
 }

@@ -83,6 +83,7 @@ import Foundation
         (#"{"ok": false, "kind": "no_key", "status": null, "detail": "GPT-Live needs an OpenAI API key"}"#, VoiceLiveHostError.noKey),
         (#"{"ok": false, "kind": "vendor", "status": 403, "detail": "no access"}"#, VoiceLiveHostError.vendor(status: 403, detail: "no access")),
         (#"{"ok": false, "kind": "vendor", "status": null, "detail": "response carried no SDP answer"}"#, VoiceLiveHostError.vendor(status: nil, detail: "response carried no SDP answer")),
+        (#"{"ok": false, "kind": "not_api_key", "status": null, "detail": "frameless_bidi"}"#, VoiceLiveHostError.notOnAPIKey(detail: "frameless_bidi")),
         (#"{"ok": false, "kind": "network", "status": null, "detail": "URLError: timed out"}"#, VoiceLiveHostError.network(detail: "URLError: timed out")),
         (#"{"ok": false, "kind": "bad_request", "status": null, "detail": "An SDP offer is required"}"#, VoiceLiveHostError.badRequest(detail: "An SDP offer is required")),
         (#"{"ok": false, "kind": "internal", "status": null, "detail": "KeyError"}"#, VoiceLiveHostError.hostInternal(detail: "KeyError")),
@@ -224,7 +225,7 @@ import Foundation
         }
     }
 
-    // MARK: the real script, run by /bin/sh against a fake tools.voice_live
+    // MARK: the real script, run by /bin/sh against a fake Hermes voice module
 
     #if os(macOS)
     @Test func realScriptDeliversTheOfferByteExactAndReturnsTheAnswer() async throws {
@@ -236,8 +237,68 @@ import Foundation
         #expect(try String(contentsOf: env.seenHome, encoding: .utf8) == env.home.path)
     }
 
+    /// v0.23.6 moved the module and a bare `python -c` has no alias for the
+    /// old name, so each fake host has ONLY its own path.
+    @Test(arguments: [FakeHermes.oldModule, FakeHermes.newModule])
+    fileprivate func realScriptFindsTheVoiceModuleAtEitherPath(_ module: String) async throws {
+        let answer = try await FakeHermes(mode: "ok", module: module).run(offer: Self.offer)
+        #expect(answer.sessionID == "sess_fake")
+    }
+
+    /// A broken import INSIDE the new module is reported as itself: neither
+    /// retried under the old name nor called an outdated Hermes.
+    @Test func aBrokenImportInsideTheNewModuleIsNotHidden() async throws {
+        do {
+            _ = try await FakeHermes(mode: "broken_import").run(offer: Self.offer)
+            Issue.record("expected a throw")
+        } catch VoiceLiveHostError.hostInternal(let detail) {
+            #expect(detail.contains("scarf_missing_dependency"))
+        }
+    }
+
     @Test func realScriptMapsNoKey() async throws {
         await #expect(throws: VoiceLiveHostError.noKey) { try await FakeHermes(mode: "no_key").run(offer: Self.offer) }
+    }
+
+    /// v1.0.3+ (`voice_section` in the module): a ChatGPT sign-in comes first
+    /// under `auto`, so the script overlays `voice.gpt_live.auth: api_key`
+    /// and keeps the user's other settings.
+    @Test func realScriptForcesTheAPIKeyWhereHermesHasAnAuthOrder() async throws {
+        let answer = try await FakeHermes(mode: "auth_with_key").run(offer: Self.offer)
+        #expect(answer.sessionID == "sess_key_marin")
+    }
+
+    /// A ChatGPT sign-in alone is still "no OpenAI key" for Scarf. The
+    /// message is v1.0.8's (`live_auth.access_status`).
+    @Test func realScriptMapsASignInOnlyHostToNoKey() async throws {
+        await #expect(throws: VoiceLiveHostError.noKey) {
+            try await FakeHermes(mode: "auth_sign_in_only").run(offer: Self.offer)
+        }
+    }
+
+    /// The safety net: a session Scarf can't speak never goes live, and one
+    /// Hermes can close (`release_id`) is closed.
+    @Test func realScriptRefusesASessionThatIsNotOnTheKey() async throws {
+        await #expect(throws: VoiceLiveHostError.notOnAPIKey(detail: "frameless_bidi")) {
+            try await FakeHermes(mode: "protocol").run(offer: Self.offer)
+        }
+        let nous = try await FakeHermes(mode: "nous")
+        await #expect(throws: VoiceLiveHostError.notOnAPIKey(detail: "nous")) { try await nous.run(offer: Self.offer) }
+        #expect(try String(contentsOf: nous.released, encoding: .utf8) == "rel_1")
+    }
+
+    /// v1.0.3+ words a rejected key `(401: …)`, and v1.0.4+ wraps "no
+    /// answer" in a RuntimeError; the kinds stay what they were.
+    @Test func realScriptMapsTheNewerErrorShapes() async throws {
+        do {
+            _ = try await FakeHermes(mode: "key_rejected").run(offer: Self.offer)
+            Issue.record("expected a throw")
+        } catch VoiceLiveHostError.vendor(let status, _) {
+            #expect(status == 401)
+        }
+        await #expect(throws: VoiceLiveHostError.network(detail: "GPT-Live: could not reach OpenAI (dns).")) {
+            try await FakeHermes(mode: "unreachable").run(offer: Self.offer)
+        }
     }
 
     @Test func realScriptMapsVendorRejectionAndRedactsTheEcho() async throws {
@@ -281,7 +342,7 @@ import Foundation
     /// working directory first on `sys.path`: a `~/tools/voice_live.py`
     /// must not shadow Hermes's. The script `cd /`s first.
     @Test func aToolsPackageInTheWorkingDirectoryCannotShadowHermes() async throws {
-        let env = try await FakeHermes(mode: "ok")
+        let env = try await FakeHermes(mode: "ok", module: FakeHermes.oldModule)
         let cwd = env.root.appendingPathComponent("home-with-tools")
         let tools = cwd.appendingPathComponent("tools")
         try FileManager.default.createDirectory(at: tools, withIntermediateDirectories: true)
@@ -299,22 +360,29 @@ import Foundation
     }
 
     /// A fake Hermes install: `venv/bin/hermes` (`#!/bin/sh`), a sibling
-    /// `python` that runs the system python3 with a fake `tools.voice_live`
-    /// on PYTHONPATH.
-    private final class FakeHermes {
+    /// `python` that runs the system python3 with a fake voice module, at
+    /// one path only, on PYTHONPATH.
+    fileprivate final class FakeHermes {
+        /// Up to v0.23.5, and from v0.23.6.
+        static let oldModule = "tools/voice_live.py"
+        static let newModule = "speech/voice/live.py"
+
         let root: URL
         let home: URL
         let seenOffer: URL
         let seenHome: URL
+        let released: URL
 
-        init(mode: String) throws {
+        init(mode: String, module: String = FakeHermes.newModule) throws {
             root = FileManager.default.temporaryDirectory.appendingPathComponent("scarf-vl-\(UUID().uuidString)")
             home = root.appendingPathComponent("home dir")
             seenOffer = root.appendingPathComponent("offer.sdp")
             seenHome = root.appendingPathComponent("home.txt")
+            released = root.appendingPathComponent("released.txt")
             let fm = FileManager.default
             let bin = root.appendingPathComponent("venv/bin")
-            let pkg = root.appendingPathComponent("site/tools")
+            let site = root.appendingPathComponent("site")
+            let file = site.appendingPathComponent(module)
             try fm.createDirectory(at: bin, withIntermediateDirectories: true)
             try fm.createDirectory(at: home, withIntermediateDirectories: true)
             try Self.write(bin.appendingPathComponent("hermes"), "#!/bin/sh\nexit 0\n")
@@ -323,16 +391,44 @@ import Foundation
             PYTHONPATH='\(root.appendingPathComponent("site").path)' exec python3 "$@"
             """)
             if mode != "missing" {
-                try fm.createDirectory(at: pkg, withIntermediateDirectories: true)
-                try Self.write(pkg.appendingPathComponent("__init__.py"), "")
-                try Self.write(pkg.appendingPathComponent("voice_live.py"), """
+                try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                var package = site
+                for part in module.split(separator: "/").dropLast() {
+                    package.appendPathComponent(String(part))
+                    try Self.write(package.appendingPathComponent("__init__.py"), "")
+                }
+                try Self.write(file, """
                 import json, os, urllib.error
+                if \(pyString(mode)) == "broken_import":
+                    import scarf_missing_dependency
+                class VendorUnreachable(Exception):
+                    pass
+                if \(pyString(mode)).startswith("auth_"):
+                    def voice_section():
+                        return {"gpt_live": {"auth": "auto", "voice": "marin"}}
+                def release_session(release_id):
+                    open(\(pyString(released.path)), "w").write(release_id)
                 def create_webrtc_session(sdp_offer, history=None):
                     open(\(pyString(seenOffer.path)), "w", newline="").write(sdp_offer)
                     open(\(pyString(seenHome.path)), "w").write(os.environ.get("HERMES_HOME", ""))
                     mode = \(pyString(mode))
                     if mode == "no_key":
                         raise ValueError("GPT-Live needs an OpenAI API key (OPENAI_API_KEY or voice.gpt_live.api_key)")
+                    if mode.startswith("auth_"):
+                        live = voice_section()["gpt_live"]
+                        if live["auth"] != "api_key":
+                            return {"session": {"id": "rtc_chatgpt"}, "transport": {"type": "webrtc", "sdp": "v=0"}}
+                        if mode == "auth_sign_in_only":
+                            raise ValueError("GPT-Live needs a credential: GPT-Live is set to use an OpenAI API key: add one")
+                        return {"session": {"id": "sess_key_" + live["voice"]}, "transport": {"type": "webrtc", "sdp": "v=0"}}
+                    if mode == "protocol":
+                        return {"session": {"id": "rtc"}, "transport": {"type": "webrtc", "sdp": "v=0"}, "protocol": "frameless_bidi"}
+                    if mode == "nous":
+                        return {"session": {"id": "n"}, "transport": {"type": "webrtc", "sdp": "v=0"}, "release_id": "rel_1"}
+                    if mode == "key_rejected":
+                        raise RuntimeError("GPT-Live: OpenAI rejected the API key (401: Incorrect API key provided).")
+                    if mode == "unreachable":
+                        raise RuntimeError("GPT-Live: could not reach OpenAI (dns).") from VendorUnreachable("dns")
                     if mode == "vendor":
                         raise RuntimeError("GPT-Live session creation failed (401): Incorrect API key provided: sk-proj-abcd****wxyz")
                     if mode == "network":

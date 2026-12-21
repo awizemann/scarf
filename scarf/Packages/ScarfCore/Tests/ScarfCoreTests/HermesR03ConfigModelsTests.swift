@@ -328,6 +328,21 @@ import Testing
         #expect(ids(HermesHost.v021) == base)
     }
 
+    /// v1.0.5 runs GPT Image 2 for the 1.5 id, so its row goes unless saved.
+    @Test func gptImage15LeavesAtV105UnlessItIsTheSavedValue() throws {
+        let retired = "fal-ai/gpt-image-1.5"
+        let v105 = HermesHost.caps("Hermes Agent v1.0.5")
+        #expect(ids(HermesHost.caps("Hermes Agent v1.0.4")).contains(retired))
+        let rows = ids(v105)
+        #expect(!rows.contains(retired))
+        let gpt2 = try #require(rows.firstIndex(of: "fal-ai/gpt-image-2"))
+        #expect(rows[gpt2 + 1] == "openai/gpt-image-2.5/flare/text-to-image")
+        #expect(ModelCatalogService.imageGenModels(capabilities: v105, current: retired)
+            .contains { $0.modelID == retired })
+        #expect(!ModelCatalogService.imageGenModels(capabilities: v105, current: "krea-3")
+            .contains { $0.modelID == retired })
+    }
+
     @Test func eachAdditionArrivesAtItsFloor() throws {
         let v0211 = ids(HermesHost.v0211)
         #expect(v0211.contains("muse-image-1.0"))

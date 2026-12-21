@@ -119,6 +119,24 @@ final class SettingsViewModel {
         if !current.isEmpty, !out.contains(current) { out.append(current) }
         return out
     }
+
+    /// `tts.openai.voice` options. From v1.0.3 (`hasAutoVoiceDefaults`) the
+    /// key's own default is empty (Hermes picks by model and endpoint), and
+    /// `marin`/`cedar` join, only for the `gpt-…-tts` models that have them
+    /// (`default_openai_voice`, `speech/synthesis/openai_compatible.py:105-109`
+    /// @ v1.0.8). A stored voice outside the list is appended there, never
+    /// dropped. Older hosts keep the list they had (C1).
+    static func openAIVoices(capabilities: HermesCapabilities, model: String, current: String) -> [String] {
+        let base = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"]
+        guard capabilities.hasAutoVoiceDefaults else { return base }
+        var out = [""] + base
+        if model.range(of: "^gpt-.*tts", options: [.regularExpression, .caseInsensitive]) != nil {
+            out += ["marin", "cedar"]
+        }
+        if !out.contains(current) { out.append(current) }
+        return out
+    }
+
     /// `stt.provider` options. The leading empty row means "key absent —
     /// Hermes decides".
     ///

@@ -145,13 +145,15 @@ public struct RegistryWriteLock: Sendable {
 
     private let lockURL: URL
 
-    /// Hermes's OWN lock file for the target, when the target is a Hermes
-    /// memory file on this Mac. Held with `flock(LOCK_EX)` for the length
+    /// Hermes's OWN lock file for the target, when the target is one of
+    /// ``hermesLockedFileNames`` on this Mac. Held with `flock(LOCK_EX)` for the length
     /// of the outermost hold, alongside Scarf's lock, and never created
     /// exclusively or deleted: that is Hermes's protocol for it
     /// (`tools/memory_tool_store.py:168-205` @ v2026.9.24), and every
     /// Hermes memory write holds it because a bare write from an earlier
-    /// snapshot drops concurrent entries (`:514-517`). `nil` for every other
+    /// snapshot drops concurrent entries (`:514-517`). config.yaml and .env
+    /// follow the same protocol (`path_write_lock`,
+    /// `hermes_cli/config_backend.py:252` @ v1.0.8). `nil` for every other
     /// file, and for a remote target (a local `flock` cannot reach it).
     private let hermesFlockURL: URL?
 
@@ -191,27 +193,47 @@ public struct RegistryWriteLock: Sendable {
         self.acquireTimeout = acquireTimeout
     }
 
-    /// The memory files whose `<name>.lock` belongs to Hermes. Hermes
+    /// Memory files, whose lock Hermes keeps at mode 0600.
+    private static let hermesMemoryFileNames: Set<String> = ["MEMORY.md", "USER.md"]
+
+    /// The files whose `<name>.lock` belongs to Hermes. Hermes
     /// `flock`s that path and never removes it, so Scarf's create-exclusive
     /// lock must not use it: it used to find Hermes's persistent file, wait,
     /// break it as "stale" (deleting the inode a Hermes writer might be
     /// holding) and refuse the save as "Another Scarf process" (S14-F5).
-    static let hermesLockedFileNames: Set<String> = ["MEMORY.md", "USER.md"]
+    ///
+    /// Hermes takes config.yaml's lock before .env's. No Scarf frame may
+    /// nest them the other way round, or run a `hermes` command that writes
+    /// either file while holding its lock.
+    static let hermesLockedFileNames = hermesMemoryFileNames.union(["config.yaml", ".env"])
 
     static func isHermesLockedFile(_ path: String) -> Bool {
         hermesLockedFileNames.contains((path as NSString).lastPathComponent)
     }
 
     /// Hermes's own lock file for `path` when Scarf must take it too (a
-    /// Hermes memory file on this Mac), else `nil`.
+    /// file in ``hermesLockedFileNames`` on this Mac), else `nil`.
+    ///
+    /// A symlinked config.yaml or .env locks beside the link's target, as
+    /// Hermes does, unless no lock exists there and none can be created
+    /// (`store_lock_path`, `hermes_cli/auth_store_paths.py:34` @ v1.0.8).
     static func hermesFlockURL(for context: ServerContext, path: String?) -> URL? {
         guard !context.isRemote, let path, isHermesLockedFile(path) else { return nil }
-        return URL(fileURLWithPath: path + ".lock")
+        let beside = URL(fileURLWithPath: path + ".lock")
+        let fm = FileManager.default
+        guard !hermesMemoryFileNames.contains((path as NSString).lastPathComponent),
+              (try? fm.destinationOfSymbolicLink(atPath: path)) != nil
+        else { return beside }
+        let target = URL(fileURLWithPath: path).resolvingSymlinksInPath().path
+        let shared = target + ".lock"
+        let usable = fm.fileExists(atPath: shared)
+            || fm.isWritableFile(atPath: (target as NSString).deletingLastPathComponent)
+        return usable ? URL(fileURLWithPath: shared) : beside
     }
 
     /// Where this context's lock lives. LOCAL → beside the target file, so
     /// a second process resolving the same home lands on the same file
-    /// (for a Hermes memory file, a hidden Scarf-only name, because
+    /// (for a file Hermes locks, a hidden Scarf-only name, because
     /// `<name>.lock` is Hermes's). REMOTE → a local stand-in named for the
     /// remote identity.
     static func lockURL(for context: ServerContext, path: String? = nil) -> URL? {
@@ -220,7 +242,8 @@ public struct RegistryWriteLock: Sendable {
             if isHermesLockedFile(registry) {
                 let dir = (registry as NSString).deletingLastPathComponent
                 let name = (registry as NSString).lastPathComponent
-                return URL(fileURLWithPath: dir).appendingPathComponent(".\(name).scarf-lock")
+                let hidden = name.hasPrefix(".") ? name : ".\(name)"
+                return URL(fileURLWithPath: dir).appendingPathComponent("\(hidden).scarf-lock")
             }
             return URL(fileURLWithPath: registry + ".lock")
         }
@@ -326,23 +349,28 @@ public struct RegistryWriteLock: Sendable {
         return try body()
     }
 
-    /// Take Hermes's `flock` on its memory-file lock, opened exactly as
-    /// Hermes opens it: `O_RDWR | O_CREAT | O_NOFOLLOW`, mode 0600
-    /// (tightened with `fchmod`, as Hermes does), then an exclusive
-    /// `flock`. Never `O_EXCL`, never unlinked. Polled non-blocking up to
+    /// Take Hermes's `flock` on its lock file, opened as Hermes opens it:
+    /// `O_RDWR | O_CREAT`, then an exclusive `flock`. A memory lock is
+    /// tightened to 0600, as Hermes does. A config.yaml or .env lock keeps
+    /// the umask's mode, because accounts sharing a home share that lock,
+    /// and one this account can't write is opened read-only. Never `O_EXCL`, never unlinked. Polled non-blocking up to
     /// ``acquireTimeout`` so a wedged holder is a refusal, not a hang.
     ///
     /// Returns the open descriptor, or `nil` when there is no Hermes lock
-    /// to take (not a memory file, or the file can't be opened here: the
+    /// to take (not a file Hermes locks, or the file can't be opened here: the
     /// same proceed-unlocked policy as ``withLock(path:label:_:)``).
     private nonisolated func acquireHermesFlock(describing path: String, label: String?) throws -> Int32? {
         guard let hermesFlockURL else { return nil }
+        let isMemory = Self.hermesMemoryFileNames.contains(
+            hermesFlockURL.deletingPathExtension().lastPathComponent)
         let fd = hermesFlockURL.withUnsafeFileSystemRepresentation { rep -> Int32 in
             guard let rep else { return -1 }
             // O_CLOEXEC: a process Scarf spawns during the hold must not
             // inherit the descriptor, or the flock would outlive the hold
-            // and leave Hermes's next memory write blocked on it.
-            return open(rep, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o600)
+            // and leave Hermes's next write blocked on it.
+            let fd = open(rep, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, isMemory ? 0o600 : 0o666)
+            guard fd < 0, errno == EACCES, !isMemory else { return fd }
+            return open(rep, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
         }
         guard fd >= 0 else {
             #if canImport(os)
@@ -352,7 +380,7 @@ public struct RegistryWriteLock: Sendable {
             #endif
             return nil
         }
-        _ = fchmod(fd, 0o600)
+        if isMemory { _ = fchmod(fd, 0o600) }
         let deadline = Date().addingTimeInterval(acquireTimeout)
         while flock(fd, LOCK_EX | LOCK_NB) != 0 {
             let err = errno

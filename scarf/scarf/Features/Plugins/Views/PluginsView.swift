@@ -466,6 +466,9 @@ struct PluginsView: View {
                     case .enabled: EmptyView()
                     case .disabled: ScarfBadge("disabled", kind: .danger)
                     case .notEnabled: ScarfBadge("not enabled", kind: .warning)
+                    case .invalidManifest:
+                        ScarfBadge("enabled, not loading", kind: .danger)
+                            .help("Hermes can't read this plugin's manifest, so it doesn't load it.")
                     }
                     // v0.14 — surface plugins that replace a built-in
                     // tool with a visible badge so users notice
@@ -503,8 +506,8 @@ struct PluginsView: View {
             // as one announcement; the action buttons stay outside it.
             .accessibilityElement(children: .combine)
             Spacer()
-            Button(plugin.activation.isActive ? "Disable" : "Enable") {
-                if plugin.activation.isActive {
+            Button(plugin.activation.isEnabledInConfig ? "Disable" : "Enable") {
+                if plugin.activation.isEnabledInConfig {
                     viewModel.disable(plugin)
                 } else if plugin.toolOverride && viewModel.supportsToolOverrideFlags {
                     // The grant is a real privilege escalation, so it goes
@@ -524,7 +527,7 @@ struct PluginsView: View {
             // Every row repeats these three verbs; the plugin name is what
             // makes them distinguishable to Voice Control and VoiceOver.
             .accessibilityLabel(
-                plugin.activation.isActive
+                plugin.activation.isEnabledInConfig
                     ? Text("Disable \(plugin.name)")
                     : Text("Enable \(plugin.name)")
             )

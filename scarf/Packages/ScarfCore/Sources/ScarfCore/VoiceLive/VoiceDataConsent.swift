@@ -56,7 +56,8 @@ extension VoiceChatMode {
     public var externalRecipient: VoiceDataRecipient? {
         switch self {
         case .gptLive: return GPTLiveEngine.externalRecipient
-        case .chained: return ChainedVoiceEngine.externalRecipient   // nil: on-device STT
+        case .chained, .auto, .grokLive, .geminiLive, .elevenLabsLive:
+            return ChainedVoiceEngine.externalRecipient   // nil: on-device STT, and what Scarf runs for these
         }
     }
 }

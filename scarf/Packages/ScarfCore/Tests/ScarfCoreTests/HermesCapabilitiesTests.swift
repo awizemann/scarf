@@ -1687,6 +1687,27 @@ import Foundation
         #expect(HermesCapabilities.parseLine("Hermes Agent v0.20.3").detected)
     }
 
+    // MARK: - v1.0.x patch flags
+
+    /// Each flag turns on at the tag that introduced it and stays on at
+    /// v1.0.8; the tag just below must not see it.
+    @Test func v10PatchFlagsTurnOnAtTheirOwnTag() {
+        func caps(_ v: String) -> HermesCapabilities { HermesCapabilities.parseLine("Hermes Agent v\(v)") }
+        let floors: [(KeyPath<HermesCapabilities, Bool>, below: String, at: String)] = [
+            (\.hasProxyCallerToken, "1.0.0", "1.0.1"),
+            (\.hasDashboardLaunchLink, "1.0.0", "1.0.1"),
+            (\.hasAutoVoiceDefaults, "1.0.2", "1.0.3"),
+            (\.hasFALGPTImage15Retired, "1.0.4", "1.0.5"),
+            (\.hasCronJitter, "1.0.7", "1.0.8"),
+        ]
+        for (flag, below, at) in floors {
+            #expect(!caps(below)[keyPath: flag])
+            #expect(caps(at)[keyPath: flag])
+            #expect(caps("1.0.8")[keyPath: flag])
+            #expect(!HermesCapabilities.empty[keyPath: flag])
+        }
+    }
+
     // MARK: - v0.21.4 capability flags
 
     @Test func v0214FlagsOnAtFloor() {

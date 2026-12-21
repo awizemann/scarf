@@ -507,6 +507,8 @@ struct HealthView: View {
                 if viewModel.dashboardStatus.running {
                     Button("Open in Browser") { viewModel.openDashboardInBrowser() }
                         .buttonStyle(ScarfPrimaryButton())
+                        .disabled(viewModel.dashboardStatus.busy
+                                  && viewModel.capabilities.hasDashboardLaunchLink)
                     Button("Stop") { viewModel.stopDashboard() }
                         .buttonStyle(ScarfGhostButton())
                         .disabled(viewModel.dashboardStatus.busy)

@@ -57,6 +57,19 @@ struct SectionAuditF3CLIContractTests {
         #expect(entries[2].source == "bundled")
     }
 
+    /// v1.0.8: enabled in config, but the manifest doesn't parse.
+    @Test("invalid manifest reads as enabled but not loading")
+    func pluginsListInvalidManifest() throws {
+        let json = #"[{"name": "weather", "status": "invalid manifest", "version": "", "description": "", "source": "user", "removed": null}]"#
+        let status = try #require(HermesPluginList.parseJSON(json)?.first?.status)
+        #expect(status == .invalidManifest)
+        #expect(!status.isActive)
+        #expect(status.isEnabledInConfig)
+        #expect(!HermesPluginActivation.notEnabled.isEnabledInConfig)
+        // Why the app must pass stdout alone: the stderr line breaks the JSON.
+        #expect(HermesPluginList.parseJSON(json + "\nweather is enabled but does not load: bad YAML\n") == nil)
+    }
+
     @Test("unparseable plugin output yields nil, never an empty list")
     func pluginsListJSONFailsClosed() {
         // A pre-v0.16 host rejects `--json` at argparse time; the error

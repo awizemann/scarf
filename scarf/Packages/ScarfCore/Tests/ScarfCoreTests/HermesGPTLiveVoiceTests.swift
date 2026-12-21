@@ -65,6 +65,32 @@ import Foundation
         #expect(VoiceChatMode.parse(nil) == .chained)
     }
 
+    // MARK: v1.0.3 modes — speech/voice/live_engines.py @ v1.0.8
+
+    @Test(arguments: [
+        (nil, .auto), ("", .auto), ("  ", .auto), ("auto", .auto), ("Auto", .auto),
+        ("chained", .chained), ("something-else", .chained), ("gpt_live", .gptLive), ("openai", .gptLive),
+        ("grok-live", .grokLive), ("grok_voice", .grokLive), ("xai", .grokLive),
+        ("gemini", .geminiLive), ("gemini-live", .geminiLive),
+        ("elevenlabs-live", .elevenLabsLive), ("11labs", .elevenLabsLive),
+    ] as [(String?, VoiceChatMode)])
+    func v103ModesParseTheWayHermesReadsThem(_ raw: String?, _ expected: VoiceChatMode) {
+        let new = HermesCapabilities.parseLine("Hermes Agent v1.0.3 (2026.12.12)")
+        let old = HermesCapabilities.parseLine("Hermes Agent v1.0.2 (2026.12.5)")
+        #expect(VoiceChatMode.parse(raw, capabilities: new) == expected)
+        // v1.0.2 knows gpt-live by three spellings and reads the rest as chained.
+        #expect(VoiceChatMode.parse(raw, capabilities: old) == (raw == "gpt_live" ? .gptLive : .chained))
+    }
+
+    @Test func thePickerOffersAutoOnlyFromV103AndNeverHidesTheHostsMode() {
+        let new = HermesCapabilities.parseLine("Hermes Agent v1.0.3 (2026.12.12)")
+        let old = HermesCapabilities.parseLine("Hermes Agent v1.0.2 (2026.12.5)")
+        #expect(VoiceChatMode.pickerOptions(capabilities: old, current: .chained) == [.chained, .gptLive])
+        #expect(VoiceChatMode.pickerOptions(capabilities: new, current: .auto) == [.auto, .chained, .gptLive])
+        #expect(VoiceChatMode.pickerOptions(capabilities: new, current: .grokLive) == [.auto, .chained, .gptLive, .grokLive])
+        #expect(VoiceChatMode.allCases.filter(\.runsChainedOnlyInScarf) == [.auto, .grokLive, .geminiLive, .elevenLabsLive])
+    }
+
     /// The argv both settings writers issue (their keys are literals so the
     /// config-writer parity gate can read them): the shared builder with the
     /// canonical values Hermes's own constants spell.

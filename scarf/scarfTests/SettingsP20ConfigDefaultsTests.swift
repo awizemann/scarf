@@ -116,6 +116,27 @@ import ScarfCore
         #expect(!unknown.contains("gemini"))
     }
 
+    /// `marin` and `cedar` exist only from v1.0.3 and only on the
+    /// `gpt-…-tts` models; the "Hermes picks" row is v1.0.3's empty default.
+    @Test func openAIVoicesFollowTheHostAndTheModel() {
+        let base = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"]
+        #expect(SettingsViewModel.openAIVoices(
+            capabilities: Self.caps("1.0.2"), model: "gpt-4o-mini-tts", current: "alloy") == base)
+        #expect(SettingsViewModel.openAIVoices(
+            capabilities: Self.caps("1.0.3"), model: "gpt-4o-mini-tts", current: "") == [""] + base + ["marin", "cedar"])
+        #expect(SettingsViewModel.openAIVoices(
+            capabilities: Self.caps("1.0.3"), model: "tts-1", current: "") == [""] + base)
+        #expect(SettingsViewModel.openAIVoices(
+            capabilities: Self.caps("1.0.3"), model: "tts-1", current: "sage") == [""] + base + ["sage"])
+    }
+
+    @Test func voiceChatModeLabelsNameTheHostsDefault() {
+        #expect(VoiceTab.voiceChatModeLabel("chained", capabilities: Self.caps("1.0.2")) == "Chained (default)")
+        #expect(VoiceTab.voiceChatModeLabel("chained", capabilities: Self.caps("1.0.3")) == "Chained")
+        #expect(VoiceTab.voiceChatModeLabel("auto", capabilities: Self.caps("1.0.3")) == "Auto (default)")
+        #expect(VoiceTab.voiceChatModeLabel("grok-live", capabilities: Self.caps("1.0.3")) == "Grok Live")
+    }
+
     /// The existing picker convention: a stored value outside the roster is
     /// APPENDED rather than dropped, so a plugin-registered provider
     /// (`PluginContext.register_tts_provider`) renders as a real selection

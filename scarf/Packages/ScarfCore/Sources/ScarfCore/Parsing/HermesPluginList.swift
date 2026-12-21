@@ -31,6 +31,10 @@ public enum HermesPluginActivation: String, Sendable, Equatable, CaseIterable {
     case disabled
     /// Installed but in neither list — Hermes prints `not enabled`.
     case notEnabled
+    /// Enabled in config.yaml, but its manifest doesn't parse, so the runtime
+    /// can't load it. v1.0.8 prints `invalid manifest`
+    /// (`hermes_cli/plugins_cmd_listing.py:101-102`); older hosts never do.
+    case invalidManifest
 
     /// Maps the CLI's exact status strings. Unknown values fall back to
     /// `notEnabled` (fail closed: never claim a plugin is live).
@@ -38,12 +42,16 @@ public enum HermesPluginActivation: String, Sendable, Equatable, CaseIterable {
         switch cliStatus.trimmingCharacters(in: .whitespaces).lowercased() {
         case "enabled": return .enabled
         case "disabled": return .disabled
+        case "invalid manifest": return .invalidManifest
         default: return .notEnabled
         }
     }
 
     /// True only for the state where the plugin actually loads.
     public var isActive: Bool { self == .enabled }
+
+    /// True when config.yaml enables the plugin, whether or not it loads.
+    public var isEnabledInConfig: Bool { self == .enabled || self == .invalidManifest }
 }
 
 /// One row of `hermes plugins list --json`.

@@ -66,6 +66,18 @@ import Foundation
         #expect(VoiceLiveReadiness.availability(capabilities: Self.v0200, config: nil) == .hidden(.hermesTooOld))
     }
 
+    /// From v1.0.3 an unset key is `auto`. Scarf can't tell which credential
+    /// the host has, so `auto` and engines it lacks run the free chained one;
+    /// only gpt-live by name starts a billed call.
+    @Test func v103AutoAndForeignEnginesRunChained() {
+        let v103 = HermesCapabilities.parseLine("Hermes Agent v1.0.3 (2026.12.12)")
+        for mode: String? in [nil, "", "auto", "grok-live", "gemini-live", "elevenlabs-live", "chained"] {
+            #expect(VoiceLiveReadiness.availability(capabilities: v103, voiceChatMode: mode) == .chainedReady, "\(mode ?? "nil")")
+        }
+        #expect(VoiceLiveReadiness.availability(capabilities: v103, voiceChatMode: "gpt-live") == .ready)
+        #expect(VoiceDataRecipient.forMode(.auto) == nil)
+    }
+
     /// Chained never asks for consent: the audio is transcribed on-device.
     @Test func onlyGPTLiveDeclaresARecipient() {
         #expect(VoiceLiveAvailability.chainedReady.engineKind == .chained)

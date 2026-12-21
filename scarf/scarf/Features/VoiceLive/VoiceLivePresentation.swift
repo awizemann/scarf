@@ -249,6 +249,11 @@ enum VoiceLivePresentation {
                 message: String(localized: "Scarf couldn't reach the Hermes host."),
                 guidance: nil, offersMicrophoneSettings: false
             )
+        case .notOnAPIKey:
+            return FailureCopy(
+                message: String(localized: "Hermes didn't start this call on the host's OpenAI API key, so Scarf didn't connect it."),
+                guidance: nil, offersMicrophoneSettings: false
+            )
         case .badRequest, .hostInternal, .malformedOutput:
             return FailureCopy(
                 message: String(localized: "Live Voice couldn't start on the Hermes host."),

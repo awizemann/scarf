@@ -3104,6 +3104,37 @@ public struct HermesCapabilities: Sendable, Equatable {
     /// (`default: ">=1.0.0"`).
     public var hasGoogleLeftCore: Bool { isV100OrLater }
 
+    // MARK: v1.0.x patch (v1.0.1 – v1.0.8) flags
+
+    /// `hermes proxy start` answers 401 on every route without the proxy's
+    /// own bearer token, kept in `<HERMES_HOME>/proxy_token`
+    /// (`hermes_cli/proxy/server.py:268-271`, `proxy/cli.py:114` @ v1.0.8;
+    /// first tag v1.0.1). Before it, any bearer value was accepted.
+    public var hasProxyCallerToken: Bool { atLeastSemver(1, 0, 1) }
+
+    /// Dashboard pages no longer carry the session token; a browser gets in
+    /// through a one-use link that `hermes dashboard` opens itself
+    /// (`hermes_cli/web_server_surface.py:64-65`,
+    /// `hermes_cli/main_dashboard.py:1138-1165` @ v1.0.8; first tag v1.0.1).
+    public var hasDashboardLaunchLink: Bool { atLeastSemver(1, 0, 1) }
+
+    /// v1.0.3 voice defaults: an unset `voice.voice_chat_mode` is `auto`
+    /// (was `chained`) and an unset `tts.openai.voice` lets Hermes pick by
+    /// model (was `alloy`) (`hermes_cli/config_defaults_voice.py:21`,
+    /// `hermes_cli/config_defaults.py:1077` @ v1.0.8).
+    public var hasAutoVoiceDefaults: Bool { atLeastSemver(1, 0, 3) }
+
+    /// FAL's GPT Image 1.5 is retired: Hermes runs `openai/gpt-image-2` for
+    /// both `fal-ai/gpt-image-1.5` and `fal-ai/gpt-image-2`
+    /// (`RETIRED_FAL_MODELS`, `tools/image_generation_catalog.py:414-417` @
+    /// v1.0.5; absent at v1.0.4).
+    public var hasFALGPTImage15Retired: Bool { atLeastSemver(1, 0, 5) }
+
+    /// Per-job `jitter_seconds` and `cron create|edit --jitter-seconds`
+    /// (`cron/job_definition.py:26`, `hermes_cli/subcommands/cron.py:124` @
+    /// v1.0.8; absent at v1.0.7).
+    public var hasCronJitter: Bool { atLeastSemver(1, 0, 8) }
+
     // MARK: v0.23.6 flags
     //
     // Absent at v0.23.5, the tag before v0.23.6. v0.23.6 is the newest tag,

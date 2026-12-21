@@ -586,6 +586,10 @@ public struct HermesCronJob: Identifiable, Sendable, Codable, Equatable {
             if capabilities.hasCronWrapResponse {
                 authored.formUnion(Self.wrapResponseAuthoredKeys)
             }
+            // v1.0.8 `jitter_seconds` (`cron/job_definition.py:26`).
+            if capabilities.hasCronJitter {
+                authored.insert("jitter_seconds")
+            }
             carried = carried.filter { authored.contains($0.key) }
             if capabilities.hasCronWrapResponse, case .null? = carried["wrap_response"] {
                 carried.removeValue(forKey: "wrap_response")
@@ -702,6 +706,13 @@ public struct HermesCronJob: Identifiable, Sendable, Codable, Equatable {
     /// v0.23.4). `nil` = inherit the global `cron.wrap_response`.
     public nonisolated var wrapResponse: Bool? {
         if case .bool(let b)? = extra["wrap_response"] { return b }
+        return nil
+    }
+
+    /// v1.0.8 per-job start delay (`cron create --jitter-seconds`). Hermes
+    /// stores "no jitter" as an absent key (`cron/jobs_time.py:118-122`).
+    public nonisolated var jitterSeconds: Int? {
+        if case .int(let n)? = extra["jitter_seconds"] { return Int(n) }
         return nil
     }
 

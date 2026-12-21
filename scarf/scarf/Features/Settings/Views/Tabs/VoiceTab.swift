@@ -83,7 +83,16 @@ struct VoiceTab: View {
                 EditableTextField(label: "Model ID", value: viewModel.config.voice.ttsElevenLabsModelID) { viewModel.setTTSElevenLabsModelID($0) }
             case "openai":
                 EditableTextField(label: "Model", value: viewModel.config.voice.ttsOpenAIModel) { viewModel.setTTSOpenAIModel($0) }
-                PickerRow(label: "Voice", selection: viewModel.config.voice.ttsOpenAIVoice, options: ["alloy", "echo", "fable", "onyx", "nova", "shimmer"]) { viewModel.setTTSOpenAIVoice($0) }
+                PickerRow(
+                    label: "Voice",
+                    selection: viewModel.config.voice.ttsOpenAIVoice,
+                    options: SettingsViewModel.openAIVoices(
+                        capabilities: capabilities,
+                        model: viewModel.config.voice.ttsOpenAIModel,
+                        current: viewModel.config.voice.ttsOpenAIVoice
+                    ),
+                    optionLabel: { $0.isEmpty ? String(localized: "Auto (Hermes picks by model)") : $0 }
+                ) { viewModel.setTTSOpenAIVoice($0) }
             case "neutts":
                 EditableTextField(label: "Model", value: viewModel.config.voice.ttsNeuTTSModel) { viewModel.setTTSNeuTTSModel($0) }
                 PickerRow(label: "Device", selection: viewModel.config.voice.ttsNeuTTSDevice, options: ["cpu", "cuda"]) { viewModel.setTTSNeuTTSDevice($0) }
@@ -219,9 +228,11 @@ struct VoiceTab: View {
                 if capabilities.hasGPTLiveVoice {
                     PickerRow(
                         label: "Mode",
-                        selection: VoiceChatMode.parse(viewModel.config.voice.voiceChatMode).rawValue,
-                        options: VoiceChatMode.allCases.map(\.rawValue),
-                        optionLabel: { Self.voiceChatModeLabel($0) }
+                        selection: configuredVoiceMode.rawValue,
+                        options: VoiceChatMode.pickerOptions(
+                            capabilities: capabilities, current: configuredVoiceMode
+                        ).map(\.rawValue),
+                        optionLabel: { Self.voiceChatModeLabel($0, capabilities: capabilities) }
                     ) { raw in
                         guard let mode = VoiceChatMode(rawValue: raw) else { return }
                         viewModel.setVoiceChatMode(mode, capabilities: capabilities)
@@ -229,6 +240,9 @@ struct VoiceTab: View {
                     .help("Hermes's voice.voice_chat_mode, for the whole Hermes profile — it also switches voice in Hermes's own apps. Either mode turns on the voice button in the chat composer.")
                 }
                 voiceConversationNote
+                if configuredVoiceMode.runsChainedOnlyInScarf {
+                    voiceNote(Text("Scarf runs this mode as Chained. Hermes's own apps use a live voice engine when the host can start one."))
+                }
                 if resolvedVoiceMode == .gptLive {
                     liveVoiceNote
                     if let recipient = VoiceChatMode.gptLive.externalRecipient {
@@ -261,12 +275,16 @@ struct VoiceTab: View {
         capabilities.hasHermesSpeechSynthesis
     }
 
+    /// The mode the host's config names, as that host's Hermes reads it.
+    private var configuredVoiceMode: VoiceChatMode {
+        VoiceChatMode.parse(viewModel.config.voice.voiceChatMode, capabilities: capabilities)
+    }
+
     /// What the mode picker's value means for THIS host: a host that asks
     /// for gpt-live but is too old for it runs chained, exactly as Hermes
     /// itself falls back, so the rows must describe chained.
     private var resolvedVoiceMode: VoiceChatMode {
-        guard capabilities.hasGPTLiveVoice,
-              VoiceChatMode.parse(viewModel.config.voice.voiceChatMode) == .gptLive else { return .chained }
+        guard capabilities.hasGPTLiveVoice, configuredVoiceMode == .gptLive else { return .chained }
         return .gptLive
     }
 
@@ -376,7 +394,13 @@ struct VoiceTab: View {
 
     /// What the two modes are, above whichever one's rows are showing.
     private var voiceConversationNote: some View {
-        Text("Talk with Hermes from the chat composer. Chained, Hermes's default, is free: your voice is transcribed on this Mac, runs as a normal turn, and the reply is read aloud. GPT-Live hands the whole conversation to an OpenAI voice model.")
+        voiceNote(capabilities.hasAutoVoiceDefaults
+            ? Text("Talk with Hermes from the chat composer. Chained is free: your voice is transcribed on this Mac, runs as a normal turn, and the reply is read aloud. GPT-Live hands the whole conversation to an OpenAI voice model.")
+            : Text("Talk with Hermes from the chat composer. Chained, Hermes's default, is free: your voice is transcribed on this Mac, runs as a normal turn, and the reply is read aloud. GPT-Live hands the whole conversation to an OpenAI voice model."))
+    }
+
+    private func voiceNote(_ text: Text) -> some View {
+        text
             .scarfStyle(.caption)
             .foregroundStyle(ScarfColor.foregroundMuted)
             .fixedSize(horizontal: false, vertical: true)
@@ -387,11 +411,16 @@ struct VoiceTab: View {
     }
 
     /// Picker labels for `voice.voice_chat_mode`. The stored value is
-    /// Hermes's own (`chained` / `gpt-live`).
-    static func voiceChatModeLabel(_ raw: String) -> String {
+    /// Hermes's own (`chained` / `gpt-live`, and from v1.0.3 the rest).
+    static func voiceChatModeLabel(_ raw: String, capabilities: HermesCapabilities) -> String {
         switch VoiceChatMode(rawValue: raw) {
         case .gptLive: return String(localized: "GPT-Live")
-        case .chained, nil: return String(localized: "Chained (default)")
+        case .auto: return String(localized: "Auto (default)")
+        case .grokLive: return "Grok Live"
+        case .geminiLive: return "Gemini Live"
+        case .elevenLabsLive: return "ElevenLabs Live"
+        case .chained, nil:
+            return capabilities.hasAutoVoiceDefaults ? String(localized: "Chained") : String(localized: "Chained (default)")
         }
     }
 

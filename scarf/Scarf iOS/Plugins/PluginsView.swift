@@ -82,7 +82,7 @@ struct PluginsView: View {
         .task { await load() }
     }
 
-    /// Three states, as Hermes reports them. "Not enabled" is installed
+    /// The states Hermes reports. "Not enabled" is installed
     /// but in neither config list, so the runtime never loads it.
     @ViewBuilder
     private func statusBadge(_ activation: HermesPluginActivation) -> some View {
@@ -90,6 +90,7 @@ struct PluginsView: View {
         case .enabled: ScarfBadge("Enabled", kind: .success)
         case .disabled: ScarfBadge("Disabled", kind: .danger)
         case .notEnabled: ScarfBadge("Not enabled", kind: .warning)
+        case .invalidManifest: ScarfBadge("Enabled, not loading", kind: .danger)
         }
     }
 

@@ -251,7 +251,7 @@ struct OffPoolDisciplineP52Tests {
     /// (`runHermesCLISplit(`, `runHermesSync(`, `capabilitiesSync(`),
     /// converted the three sites that were the plain
     /// `await Task.detached { … }.value` shape and baselined eleven more:
-    /// **40 hits across 30 keys** (P5b moved one Cron and one Peers site to `OffPool.run`;
+    /// **40 hits across 29 keys** (P5b moved one Cron and one Peers site to `OffPool.run`;
     /// P7f moved two more Cron sites and one more Peers site; R17 moved the
     /// whole `ProjectCockpitViewModel` load body, which no longer awaits
     /// inside, to `OffPool.run`; C01 moved `PersonalitiesViewModel`'s load).
@@ -277,7 +277,6 @@ struct OffPoolDisciplineP52Tests {
         "HealthView.swift:runHermesCLI(": 1,
         "MCPLoginController.swift:runProcess(": 2,
         "MCPServersViewModel.swift:runHermesCLI(": 1,
-        "PluginsViewModel.swift:runHermesCLI(": 1,
         "ProfilesViewModel.swift:runHermesCLI(": 1,
         "ProfilesViewModel.swift:runProcess(": 1,
         "LogTailWidgetView.swift:runProcess(": 1,
@@ -344,7 +343,7 @@ struct OffPoolDisciplineP52Tests {
         //     own `DM_TIMEOUT_S` and must survive any conversion.
         "SettingsViewModel.swift:runHermesCLISplit(": 2,
         "SettingsViewModel.swift:capabilitiesSync(": 1,
-        "PluginsViewModel.swift:runHermesCLISplit(": 1,
+        "PluginsViewModel.swift:runHermesCLISplit(": 2,
         "PluginsViewModel.swift:capabilitiesSync(": 1,
         "CronViewModel.swift:runHermesCLISplit(": 3,
         "PeersViewModel.swift:runHermesCLISplit(": 1,  // P5b: sendDM → OffPool; P7f: startRun → OffPool
@@ -715,7 +714,7 @@ struct OffPoolDisciplineP52Tests {
 
     /// The baseline's own size, pinned (lesson 6: a number in a comment is a
     /// claim nobody executes). The doc above ``pendingOffPoolSites`` says 40
-    /// hits across 30 keys; this is what re-measures it, so a phase that
+    /// hits across 29 keys; this is what re-measures it, so a phase that
     /// adds or clears an entry must restate the prose. The needle set's own
     /// size is pinned for the same reason. The vocabulary has been widened
     /// four times and the count is now 15: 2 (P52) → 7 (P58) → 8 (P58b's
@@ -723,7 +722,7 @@ struct OffPoolDisciplineP52Tests {
     /// this assertion is the only place the number is executed.
     @Test("the pending-site baseline is the size its documentation claims")
     func baselineSizeIsPinned() {
-        #expect(Self.pendingOffPoolSites.count == 30)
+        #expect(Self.pendingOffPoolSites.count == 29)
         #expect(Self.pendingOffPoolSites.values.reduce(0, +) == 40)
         #expect(Self.blockingNeedles.count == 15)
         #expect(Set(Self.blockingNeedles).count == 15, "a needle is listed twice")

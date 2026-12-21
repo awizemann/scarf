@@ -133,7 +133,8 @@ struct CronView: View {
             failureDeliver: hasCronFailureDeliver, modelPin: hasCronModelPin,
             interpreter: capabilitiesStore?.capabilities.hasCronInterpreter ?? false,
             catchUp: hasCronCatchUp,
-            wrapResponse: capabilitiesStore?.capabilities.hasCronWrapResponse ?? false
+            wrapResponse: capabilitiesStore?.capabilities.hasCronWrapResponse ?? false,
+            jitter: capabilitiesStore?.capabilities.hasCronJitter ?? false
         )
     }
     /// v0.21.1 — `last_dispatch` / `last_delivery_unverified` read-only
@@ -1477,6 +1478,8 @@ struct CronJobEditor: View {
         /// v0.23.2 per-job `wrap_response` (nil = inherit). Seeded from
         /// `HermesCronJob.wrapResponse`; carried by a duplicate, no toggle.
         var wrapResponse: Bool? = nil
+        /// v1.0.8 `jitter_seconds`; carried by a duplicate, no widget.
+        var jitterSeconds: Int? = nil
     }
 
     let mode: Mode
@@ -1783,6 +1786,7 @@ struct CronJobEditor: View {
                 if case .duplicate = mode { form.interpreter = job.interpreter ?? "" }
                 form.catchUp = job.catchUp
                 form.wrapResponse = job.wrapResponse
+                form.jitterSeconds = job.jitterSeconds
             }
         }
     }

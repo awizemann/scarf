@@ -514,16 +514,9 @@ struct KanbanInspectorPane: View {
     @ViewBuilder
     private func bodySection(_ task: HermesKanbanTask) -> some View {
         if let body = task.body, !body.isEmpty {
-            // PLAIN text, deliberately. A card body is written by whatever
-            // worker touched the card, and `AttributedString(markdown:)`
-            // renders links with no scheme allowlist — a worker could plant
-            // `[Approve](javascript:…)`-shaped bait in the inspector. Comment
-            // bodies right below render as plain `Text` for the same reason,
-            // and so does the iOS twin (`ScarfGoKanbanDetailSheet`'s body
-            // block) — the three must not diverge. Rendered markdown goes
-            // through `MarkdownContentView`, which carries the allowlist.
-            Text(body)
-                .scarfStyle(.body)
+            // Card text is written by AI workers, so it is untrusted:
+            // `MarkdownContentView` only opens http, https and mailto links.
+            MarkdownContentView(content: body)
                 .foregroundStyle(ScarfColor.foregroundPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .textSelection(.enabled)
@@ -542,6 +535,7 @@ struct KanbanInspectorPane: View {
                     .foregroundStyle(ScarfColor.foregroundFaint)
             } else {
                 ForEach(comments) { comment in
+                    if comment.id != comments.first?.id { Divider() }
                     commentRow(comment)
                 }
             }
@@ -559,10 +553,10 @@ struct KanbanInspectorPane: View {
                     .scarfStyle(.caption)
                     .foregroundStyle(ScarfColor.foregroundFaint)
             }
-            Text(comment.body)
-                .scarfStyle(.body)
+            MarkdownContentView(content: comment.body)
                 .foregroundStyle(ScarfColor.foregroundMuted)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .textSelection(.enabled)
         }
         .padding(ScarfSpace.s2)
         .background(

@@ -1060,6 +1060,8 @@ final class CronViewModel {
         var catchUp = false
         /// v0.23.2 `--wrap-response` / `--no-wrap-response` (`hasCronWrapResponse`).
         var wrapResponse = false
+        /// v1.0.8 `--jitter-seconds` (`hasCronJitter`).
+        var jitter = false
     }
 
     /// The editor's Create and Duplicate save. The capability stripping lives
@@ -1086,7 +1088,8 @@ final class CronViewModel {
             // v0.21.6 `--interpreter`, carried by a duplicate only.
             interpreter: support.interpreter ? form.interpreter : "",
             catchUp: support.catchUp ? form.catchUp : nil,
-            wrapResponse: support.wrapResponse ? form.wrapResponse : nil
+            wrapResponse: support.wrapResponse ? form.wrapResponse : nil,
+            jitterSeconds: support.jitter ? form.jitterSeconds : nil
         )
     }
 
@@ -1134,7 +1137,7 @@ final class CronViewModel {
         )
     }
 
-    func createJob(schedule: String, prompt: String, name: String, deliver: String, skills: [String], script: String, repeatCount: String, workdir: String = "", noAgent: Bool = false, failureDeliver: String = "", pinModel: Bool = false, interpreter: String = "", catchUp: Bool? = nil, wrapResponse: Bool? = nil, onOutcome: (@MainActor @Sendable (Bool) -> Void)? = nil) {
+    func createJob(schedule: String, prompt: String, name: String, deliver: String, skills: [String], script: String, repeatCount: String, workdir: String = "", noAgent: Bool = false, failureDeliver: String = "", pinModel: Bool = false, interpreter: String = "", catchUp: Bool? = nil, wrapResponse: Bool? = nil, jitterSeconds: Int? = nil, onOutcome: (@MainActor @Sendable (Bool) -> Void)? = nil) {
         // A8 (v0.21.1): Hermes rejects a one-shot whose `run_at` is past the
         // grace window with a non-zero exit. Say so before the round-trip —
         // and only on a host that would actually refuse (see `isV0211OrLater`).
@@ -1152,7 +1155,7 @@ final class CronViewModel {
                 skills: skills, script: script, repeatCount: repeatCount,
                 workdir: workdir, noAgent: noAgent, failureDeliver: failureDeliver,
                 pinModel: pinModel, interpreter: interpreter, catchUp: catchUp,
-                wrapResponse: wrapResponse
+                wrapResponse: wrapResponse, jitterSeconds: jitterSeconds
             ),
             success: "Job created",
             analytics: .created,
@@ -1174,7 +1177,7 @@ final class CronViewModel {
     /// that compose a create — and the tests that pin their composition —
     /// assert the PRODUCTION command line rather than a parallel builder that
     /// can drift from it.
-    nonisolated static func createJobArguments(schedule: String, prompt: String, name: String, deliver: String, skills: [String], script: String, repeatCount: String, workdir: String = "", noAgent: Bool = false, failureDeliver: String = "", pinModel: Bool = false, interpreter: String = "", catchUp: Bool? = nil, wrapResponse: Bool? = nil) -> [String] {
+    nonisolated static func createJobArguments(schedule: String, prompt: String, name: String, deliver: String, skills: [String], script: String, repeatCount: String, workdir: String = "", noAgent: Bool = false, failureDeliver: String = "", pinModel: Bool = false, interpreter: String = "", catchUp: Bool? = nil, wrapResponse: Bool? = nil, jitterSeconds: Int? = nil) -> [String] {
         var args = ["cron", "create"]
         if !name.isEmpty { args.append(HermesCLIOption.joined("--name", name)) }
         if !deliver.isEmpty { args.append(HermesCLIOption.joined("--deliver", deliver)) }
@@ -1213,6 +1216,9 @@ final class CronViewModel {
         // inherit `cron.wrap_response`; the caller passes `nil` on a host
         // without `hasCronWrapResponse`.
         if let wrapResponse { args.append(wrapResponse ? "--wrap-response" : "--no-wrap-response") }
+        // v1.0.8 `--jitter-seconds` (`hermes_cli/subcommands/cron.py:124`).
+        // Only a duplicate fills it, on a `hasCronJitter` host.
+        if let jitterSeconds { args.append(HermesCLIOption.joined("--jitter-seconds", String(jitterSeconds))) }
         // End-of-options before the positionals (`schedule`, optional
         // `prompt`). A prompt that legitimately opens with a dash —
         // "--deliver isn't working, investigate" — is otherwise claimed by
