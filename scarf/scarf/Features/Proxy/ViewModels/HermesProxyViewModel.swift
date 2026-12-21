@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import ScarfCore
 import os
@@ -68,6 +69,7 @@ final class HermesProxyViewModel {
     /// what awaits it.
     func start() async {
         guard let port = Int(portText.trimmingCharacters(in: .whitespaces)) else { return }
+        copyKeyMessage = nil
         await service.start(
             provider: providerSelection,
             host: HermesProxyService.defaultHost,
@@ -77,4 +79,23 @@ final class HermesProxyViewModel {
 
     func stop() { service.stop() }
     func clearLog() { service.clearLog() }
+
+    /// Short result line for "Copy API key". Never holds the key itself.
+    private(set) var copyKeyMessage: String?
+
+    /// Copy the running proxy's caller key (`hasProxyCallerToken`) to the
+    /// clipboard. Read at click time and handed over without being kept.
+    func copyAPIKey(to pasteboard: NSPasteboard = .general) async {
+        await copyAPIKey(home: service.startedHome ?? context.paths.home, to: pasteboard)
+    }
+
+    func copyAPIKey(home: String, to pasteboard: NSPasteboard) async {
+        guard let token = await OffPool.run({ HermesProxyService.readCallerToken(home: home) }) else {
+            copyKeyMessage = String(localized: "No API key yet. Hermes writes it once the proxy is listening.")
+            return
+        }
+        pasteboard.clearContents()
+        pasteboard.setString(token, forType: .string)
+        copyKeyMessage = String(localized: "API key copied.")
+    }
 }

@@ -59,6 +59,10 @@ final class HermesProxyService {
     /// Provider currently routed by the running proxy. nil when stopped.
     private(set) var routedProvider: String?
 
+    /// Hermes home the running child was started for. Captured at start, so a
+    /// later profile switch can't point "Copy API key" at another key.
+    private(set) var startedHome: String?
+
     /// Last error surfaced during launch (e.g. "port already in use").
     /// Cleared on the next successful start.
     private(set) var lastError: String?
@@ -85,6 +89,7 @@ final class HermesProxyService {
             return
         }
 
+        let home = context.paths.home
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: context.paths.hermesBinary)
         proc.arguments = ["proxy", "start", "--provider", provider, "--host", host, "--port", String(port)]
@@ -154,6 +159,7 @@ final class HermesProxyService {
             child = proc
             isRunning = true
             routedProvider = provider
+            startedHome = home
             endpoint = URL(string: "http://\(host):\(port)/v1")
             lastError = nil
             logger.info("hermes proxy started on \(host, privacy: .public):\(port, privacy: .public) with provider \(provider, privacy: .public)")
@@ -228,6 +234,18 @@ final class HermesProxyService {
     /// only thing reading it, and a clean exit is immediate.
     nonisolated static let stopCeiling: TimeInterval = 3
 
+    /// The key `hermes proxy` wrote to `<home>/proxy_token` (v1.0.1+,
+    /// `hermes_cli/proxy/cli.py:114-123` @ v1.0.8), or nil when the file is
+    /// missing or empty: it is written only once the port is bound. Blocking
+    /// file read; call it off the main actor and never log the result.
+    nonisolated static func readCallerToken(home: String) -> String? {
+        guard let data = try? LocalTransport().readFile(home + "/proxy_token"),
+              let token = String(data: data, encoding: .utf8)?
+                  .trimmingCharacters(in: .whitespacesAndNewlines),
+              !token.isEmpty else { return nil }
+        return token
+    }
+
     /// Clear the log buffer. Useful when the user wants to start
     /// fresh after a failed launch.
     func clearLog() {
@@ -248,6 +266,7 @@ final class HermesProxyService {
         isRunning = false
         endpoint = nil
         routedProvider = nil
+        startedHome = nil
         if status != 0 && lastError == nil {
             lastError = "hermes proxy exited with status \(status). See log."
         }

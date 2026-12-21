@@ -9,6 +9,12 @@ import ScarfDesign
 /// flag so the route is never reached on pre-v0.14 hosts.
 struct HermesProxyView: View {
     @State private var viewModel: HermesProxyViewModel
+    @Environment(\.hermesCapabilities) private var capabilitiesStore
+
+    /// v1.0.1+: the proxy answers 401 without its own key.
+    private var needsCallerToken: Bool {
+        capabilitiesStore?.capabilities.hasProxyCallerToken ?? false
+    }
 
     init(context: ServerContext) {
         _viewModel = State(initialValue: HermesProxyViewModel(context: context))
@@ -127,9 +133,22 @@ struct HermesProxyView: View {
                         .help("Copy endpoint URL")
                     }
                     if let provider = viewModel.service.routedProvider {
-                        Text("Forwarding via \(provider). Use any bearer token in your client — the proxy attaches your real credential.")
+                        Text(needsCallerToken
+                             ? "Forwarding via \(provider). Clients must send this proxy's API key as the bearer token. The proxy attaches your real credential."
+                             : "Forwarding via \(provider). Use any bearer token in your client — the proxy attaches your real credential.")
                             .scarfStyle(.footnote)
                             .foregroundStyle(ScarfColor.foregroundMuted)
+                    }
+                    if needsCallerToken {
+                        HStack(spacing: ScarfSpace.s2) {
+                            Button("Copy API key") { Task { await viewModel.copyAPIKey() } }
+                                .controlSize(.small)
+                            if let message = viewModel.copyKeyMessage {
+                                Text(message)
+                                    .scarfStyle(.caption)
+                                    .foregroundStyle(ScarfColor.foregroundMuted)
+                            }
+                        }
                     }
                 }
             }
@@ -196,7 +215,9 @@ struct HermesProxyView: View {
                 Text("Using the proxy")
                     .scarfStyle(.captionUppercase)
                     .foregroundStyle(ScarfColor.foregroundMuted)
-                Text("Point any OpenAI-compatible client (Codex CLI, Aider, Cline, VS Code Continue) at the endpoint above. The proxy attaches your Hermes-managed credentials, so any bearer token in the client is accepted.")
+                Text(needsCallerToken
+                     ? "Point any OpenAI-compatible client (Codex CLI, Aider, Cline, VS Code Continue) at the endpoint above, with the proxy's API key as its key. Requests without it are refused. The proxy attaches your Hermes-managed credentials."
+                     : "Point any OpenAI-compatible client (Codex CLI, Aider, Cline, VS Code Continue) at the endpoint above. The proxy attaches your Hermes-managed credentials, so any bearer token in the client is accepted.")
                     .scarfStyle(.body)
                 Text("Sign in first with `\(Self.signInCommand(for: viewModel.providerSelection))` if the adapter reports not authenticated.")
                     .scarfStyle(.caption)
