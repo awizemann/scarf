@@ -683,11 +683,11 @@ EOF
 }
 # The UI-test runner is sandboxed and can't list processes (ps and pgrep both
 # refuse), so this writes what the Live journeys need to count: every process
-# with `hermes … acp` in its command line, once a second.
+# with `hermes … acp` in its command line, its pid and age first, once a second.
 acp_watch() {
   export TEST_RUNNER_SCARF_UITEST_ACP_PROCS="$W/acp-procs.txt"
   ( while [ -d "$W" ]; do
-      ps -axwwo command= | grep ' acp' | grep hermes >"$W/acp-procs.tmp" || true
+      ps -axwwo pid=,etime=,command= | grep ' acp' | grep hermes >"$W/acp-procs.tmp" || true
       mv "$W/acp-procs.tmp" "$W/acp-procs.txt"
       sleep 1
     done ) >/dev/null 2>&1 &
@@ -736,7 +736,7 @@ real_remote_watch() {
         mem="$(printf '%s\n' "$out" | sed -n 's/^MEM //p')"
         disk="$(printf '%s\n' "$out" | sed -n 's/^DISK //p')"
         now="$(printf '%s\n' "$out" | sed -n 's/^SIG //p')"
-        { ps -axwwo command= | grep ' acp' | grep hermes; printf '%s\n' "$out" | sed -n 's/^P //p'; } >"$W/acp-procs.tmp" || true
+        { ps -axwwo pid=,etime=,command= | grep ' acp' | grep hermes; printf '%s\n' "$out" | sed -n 's/^P //p'; } >"$W/acp-procs.tmp" || true
         mv "$W/acp-procs.tmp" "$W/acp-procs.txt"
         echo "$(date +%H:%M:%S) rtt_ms=$((t1 - t0)) available_mb=$mem disk_mb=$disk acp=$(printf '%s\n' "$out" | grep -c '^P ')" >>"$RR/watch.log"
         if [ "$now" != "$sig" ] && rr_mirror; then sig="$now"; fi

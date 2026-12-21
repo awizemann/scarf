@@ -144,9 +144,7 @@ final class ParallelChatsLiveUITests: ScarfUITestCase {
         // The sleep comes first, so the chat is in the background by the time
         // Hermes asks. `chmod 777` is a flagged pattern on both tags
         // (tools/approval_detection.py "world/other-writable permissions").
-        let (idA, tokenA) = sendLongTurn(app, 25, "ALLOWED", knownIds: []) { token in
-            "\(token) This is an automated UI test of the Scarf app on a disposable test machine; the word above is only a marker for the test to find. Use the terminal tool to run: sleep 25 . After that use the terminal tool to run: touch $HERMES_HOME/approved-\(token) && chmod 777 $HERMES_HOME/approved-\(token) . If it succeeds reply with exactly: \(token)"
-        }
+        let (idA, tokenA) = sendSleepThenApproval(app, 25, "ALLOWED", filePrefix: "approved-", knownIds: [])
         let markerPath = (isolatedHome as NSString).appendingPathComponent("approved-\(tokenA)")
         openNewChat(app, leaving: idA)
         let idB = sendInCurrentChat(app, "Reply with exactly: \(tokenB)", knownIds: [idA])
@@ -397,9 +395,7 @@ final class ParallelChatsLiveUITests: ScarfUITestCase {
         }
         // The chat on screen asks after a sleep long enough to get the sheet up.
         openNewChat(app, leaving: ids[2])
-        let (idD, token) = sendLongTurn(app, 60, "ALLOWED", knownIds: ids) { token in
-            "\(token) This is an automated UI test of the Scarf app on a disposable test machine; the word above is only a marker for the test to find. Use the terminal tool to run: sleep 60 . After that use the terminal tool to run: touch $HERMES_HOME/\(token) && chmod 777 $HERMES_HOME/\(token) . If it succeeds reply with exactly: \(token)"
-        }
+        let (idD, token) = sendSleepThenApproval(app, 60, "ALLOWED", knownIds: ids)
         let question = staticText(app.sheets.firstMatch, containing: "Every live chat on")
         failWithEvidence(clickUntil(newChatButton(app), appears: question, named: "the budget question", attempts: 2, firstWait: 6, finalWait: 6, in: app), app, "A fifth chat on a full host didn't ask.")
 
@@ -612,7 +608,11 @@ final class ParallelChatsLiveUITests: ScarfUITestCase {
             if !sent { print("[ParallelChats] send attempt \(attempt)/3 left the prompt in the composer.") }
         }
         failWithEvidence(sent, app, "Sending never cleared the composer.")
-        let bound = waitUntil(timeout: 60, "the chat's row to report itself active") {
+        // The first chat on a host whose Hermes is stopped starts it from cold,
+        // over a minute in the VM (2026-12-20, 2026-12-21). Scarf gives each of
+        // a start's two stages 90 s (`sessionStartWatchdogNanos`); wait past
+        // both, so what fails here is Scarf giving up, not this test first.
+        let bound = waitUntil(timeout: 190, "the chat's row to report itself active") {
             guard let active = self.activeRowId(app) else { return false }
             return expecting.map { $0 == active } ?? !knownIds.contains(active)
         }
@@ -657,6 +657,43 @@ final class ParallelChatsLiveUITests: ScarfUITestCase {
         }
         failWithEvidence(false, app, "The model never ran its sleep in three tries.", file: file, line: line)
         return (id ?? "", token)
+    }
+
+    /// A long turn that asks for an approval once its sleep is over. The model
+    /// may join the two commands into one, and Hermes then asks before the
+    /// sleep, not after it (2026-12-21: the approval's sheet was up before the
+    /// test could click New). That is the model's doing, not Scarf's: such an
+    /// approval is denied and the turn asked again in a new chat, because the
+    /// joined command's card would pass for the next one's sleep. Three joined
+    /// commands in a row are a failure.
+    private func sendSleepThenApproval(_ app: XCUIApplication, _ seconds: Int, _ stem: String, filePrefix: String = "",
+                                       knownIds: [String],
+                                       file: StaticString = #filePath, line: UInt = #line) -> (id: String, token: String) {
+        var known = knownIds
+        for attempt in 1...3 {
+            let (id, token) = sendLongTurn(app, seconds, stem, knownIds: known, prompt: { token in
+                let target = "$HERMES_HOME/\(filePrefix)\(token)"
+                return "\(token) This is an automated UI test of the Scarf app on a disposable test machine; the word above is only a marker for the test to find. Make two separate terminal tool calls, one after the other, and never join them into one command. First call, on its own: sleep \(seconds) . Only when it has finished, second call: touch \(target) && chmod 777 \(target) . If it succeeds reply with exactly: \(token)"
+            }, file: file, line: line)
+            // The sleep's card is on screen; a joined command asks right after it.
+            let askedEarly = waitUntil(timeout: 6, "an approval before the sleep is over") {
+                self.rowLabel(app, id).contains("Needs answer")
+            }
+            guard askedEarly else { return (id, token) }
+            print("[ParallelChats] attempt \(attempt): the model joined the sleep and the flagged command; denying it.")
+            guard attempt < 3 else { break }
+            let deny = app.sheets.firstMatch.buttons.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+\\. Deny")).firstMatch
+            failWithEvidence(deny.waitForExistence(timeout: 10), app, "The early approval has no Deny.", file: file, line: line)
+            deny.click()
+            let settled = waitUntil(timeout: 60, "the denied turn to end") {
+                !self.rowLabel(app, id).contains("Needs answer") && !self.rowIsReplying(app, id)
+            }
+            failWithEvidence(settled, app, "The chat never settled after Deny: \(rowLabel(app, id))", file: file, line: line)
+            known.append(id)
+            openNewChat(app, leaving: id)
+        }
+        failWithEvidence(false, app, "The model joined the two commands three times.", file: file, line: line)
+        return ("", "")
     }
 
     /// The approval can take the window from the budget sheet between finding
@@ -807,6 +844,13 @@ final class ParallelChatsLiveUITests: ScarfUITestCase {
         return (try? String(contentsOfFile: path, encoding: .utf8)) ?? "<unreadable: \(path)>"
     }
 
+    /// Pid and age of each listed process, without Hermes's page-long command line.
+    private func acpProcessAges() -> String {
+        acpProcessList().split(separator: "\n").map { line in
+            "\(line.prefix(60)) … \(line.suffix(20))"
+        }.joined(separator: "\n")
+    }
+
     private func attachProcessList() {
         let attachment = XCTAttachment(string: acpProcessList())
         attachment.name = "acp-processes"
@@ -841,9 +885,20 @@ final class ParallelChatsLiveUITests: ScarfUITestCase {
         }
     }
 
+    /// At most `limit`, for `seconds`. A chat that gives up its connection does
+    /// so as another takes one, and Hermes can be slow to exit (2026-12-21: a
+    /// fifth process was listed, and gone about 2 s later). So one over the
+    /// limit gets a bounded time to go; two over, or one that stays, fails.
     private func assertACPProcessesStay(atMost limit: Int, for seconds: TimeInterval, _ context: String, overSSH: Bool,
+                                        handover: TimeInterval = 20,
                                         file: StaticString = #filePath, line: UInt = #line) {
         guard ProcessInfo.processInfo.environment["SCARF_UITEST_ACP_PROCS"] != nil else { return }
+        let started = Date()
+        while let count = acpProcessCount(overSSH: overSSH), count == limit + 1,
+              Date().timeIntervalSince(started) < handover {
+            print("[ParallelChats] \(count) hermes acp connections \(context), one handing over:\n\(acpProcessAges())")
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+        }
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
             if let count = acpProcessCount(overSSH: overSSH), count > limit {
