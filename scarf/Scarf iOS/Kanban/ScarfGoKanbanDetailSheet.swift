@@ -79,14 +79,7 @@ struct ScarfGoKanbanDetailSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     headerCard(detail.task)
                     if let body = detail.task.body, !body.isEmpty {
-                        // PLAIN text, deliberately — parity with the Mac
-                        // inspector's `bodySection`. A card body is written by
-                        // whatever worker touched the card, and
-                        // `AttributedString(markdown:)` renders links with no
-                        // scheme allowlist, so a worker could plant
-                        // `[Approve](javascript:…)`-shaped bait here.
-                        Text(body)
-                            .font(.body)
+                        KanbanMarkdownText(content: body)
                     }
                     let taskDiags = diagnostics.filter { $0.runId == nil }
                     if !taskDiags.isEmpty {
@@ -180,6 +173,7 @@ struct ScarfGoKanbanDetailSheet: View {
                     .foregroundStyle(.tertiary)
             } else {
                 ForEach(comments) { comment in
+                    if comment.id != comments.first?.id { Divider() }
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(comment.author)
@@ -189,8 +183,7 @@ struct ScarfGoKanbanDetailSheet: View {
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
                         }
-                        Text(comment.body)
-                            .font(.body)
+                        KanbanMarkdownText(content: comment.body)
                             .foregroundStyle(.secondary)
                     }
                     .padding(8)
@@ -312,5 +305,31 @@ struct ScarfGoKanbanDetailSheet: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+}
+
+/// Card text as chat renders it: fenced code goes to `CodeBlockView`, the rest
+/// is inline Markdown with newlines kept. Headings, lists and tables stay raw.
+private struct KanbanMarkdownText: View {
+    let content: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(ChatContentFormatter.segments(for: content).enumerated()), id: \.offset) { _, segment in
+                switch segment {
+                case .text(let text):
+                    let opts = AttributedString.MarkdownParsingOptions(
+                        interpretedSyntax: .inlineOnlyPreservingWhitespace)
+                    Text((try? AttributedString(markdown: text, options: opts)) ?? AttributedString(text))
+                        .font(.body)
+                        .textSelection(.enabled)
+                case .code(let lang, let code):
+                    CodeBlockView(language: lang, body: code)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Card text is untrusted (AI workers): only http, https, mailto links.
+        .scarfSafeLinks()
     }
 }

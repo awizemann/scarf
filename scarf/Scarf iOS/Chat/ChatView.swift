@@ -4199,7 +4199,7 @@ private struct MessageBubble: View, Equatable {
 /// .footnote font keeps the bubble narrow enough to still show
 /// adjacent text on the same screen. Language label is a tiny
 /// header when present.
-private struct CodeBlockView: View {
+struct CodeBlockView: View {
     let language: String?
     let code: String
     @State private var expanded = false
