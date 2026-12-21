@@ -4,7 +4,9 @@ import Foundation
 /// vendored because ACP has no voice-live surface to ask Hermes for it.
 ///
 /// Source: `VOICE_LIVE_TURN_NOTE` and `voice_live_turn_note(context)` at
-/// `tools/voice_live.py:73-90` @ v2026.9.14. In Hermes's own clients
+/// `speech/voice/live_policy.py:93-112` @ v1.0.8 (reworded in v1.0.3 and
+/// again in v1.0.4). Scarf only SENDS it and never looks for it in stored
+/// history, so one wording serves every host. In Hermes's own clients
 /// (tui_gateway, `prompt.submit {surface: "voice-live"}`,
 /// `tui_gateway/methods_prompt.py:541, 582-588`) the note is prepended to
 /// the MODEL input only. Scarf gets the same effect over ACP by sending it
@@ -13,21 +15,23 @@ import Foundation
 /// **Refresh this text in every Hermes release audit** — a contract test
 /// pins it byte-for-byte to the tag.
 public enum VoiceLiveTurnNote {
-    /// `VOICE_LIVE_TURN_NOTE` — `tools/voice_live.py:73-81` @ v2026.9.14.
+    /// `VOICE_LIVE_TURN_NOTE` — `speech/voice/live_policy.py:93-103` @ v1.0.8.
     public static let note =
         "[Note: this message is a delegation from a live spoken conversation. The text is a voice "
         + "transcript (it may contain mis-hearings, hesitations and later corrections; use the latest "
-        + "intent). Your reply will be spoken aloud by a voice model that paraphrases it: answer in plain "
-        + "conversational sentences, keep it short (a few sentences unless the user asked for detail), no "
-        + "markdown, no lists, no code blocks, no URLs read out character by character. Do the work with "
-        + "your tools as usual; only the final facts need to be spoken. Do not claim an action succeeded "
+        + "intent). Your reply will be spoken aloud: answer in plain conversational sentences, start with "
+        + "the answer itself, keep it short (a few sentences unless the user asked for detail), no "
+        + "markdown, no lists, no code blocks, no URLs or file paths read out. Say each number once with "
+        + "one unit system (\"about 8 degrees\", not both Celsius and Fahrenheit). Do the work with "
+        + "your tools as usual (a question you can answer from what you know needs none); only the final "
+        + "facts need to be spoken. Do not claim an action succeeded "
         + "before it actually did.]"
 
     /// The embedded resource's URI. Hermes shows its last path segment in
     /// the "[Attached file: voice-live-turn-note]" header of the model input.
     public static let uri = "scarf://voice-live/voice-live-turn-note"
 
-    /// `voice_live_turn_note(context)` — `tools/voice_live.py:84-90`.
+    /// `voice_live_turn_note(context)` — `speech/voice/live_policy.py:106-112`.
     public static func text(context: String) -> String {
         let trimmed = context.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return note }
@@ -44,9 +48,9 @@ public enum VoiceLiveTurnNote {
 ///
 /// Scarf's own wording, NOT vendored from Hermes: Hermes has no note for its
 /// chained mode (the desktop's chained loop sends the transcript as a plain
-/// prompt), and `VOICE_LIVE_TURN_NOTE` would be wrong here — it tells the
-/// model "a voice model paraphrases your reply", while in the chained path a
-/// text-to-speech voice reads the reply out VERBATIM. What stays the same is
+/// prompt), and `VOICE_LIVE_TURN_NOTE` is about a delegation from a live
+/// voice model, while in the chained path a text-to-speech voice reads the
+/// reply out VERBATIM. What stays the same is
 /// the useful half: the prompt is a transcript that may contain mis-hearings,
 /// and the answer must be short, plain, spoken prose with no markdown.
 ///

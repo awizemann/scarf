@@ -10,6 +10,10 @@ import Foundation
 /// same spellings Hermes does, or a host Hermes treats as gpt-live would hide
 /// the entry point (or the reverse).
 ///
+/// From v1.0.3 (`hasAutoVoiceDefaults`) an unset key is `auto`, and there are
+/// more engines and spellings (`speech/voice/live_engines.py` `LIVE_ENGINES`,
+/// `voice_chat_mode()`); an unknown word is still chained.
+///
 /// Both settings writers spell the key as a LITERAL at the call site
 /// (`setSetting("voice.voice_chat_mode", …)` on the Mac,
 /// `saveValue(key: "voice.voice_chat_mode", …)` on iOS), so the config-writer
@@ -26,19 +30,47 @@ public enum VoiceChatMode: String, Sendable, CaseIterable, Equatable {
     case chained
     /// One full-duplex OpenAI voice model that delegates to Hermes.
     case gptLive = "gpt-live"
+    /// v1.0.3+: Hermes's own apps use the first of gpt-live, grok-live and
+    /// gemini-live the host has a credential for, else chained.
+    case auto
+    /// v1.0.3+ engines Scarf names but cannot run.
+    case grokLive = "grok-live"
+    case geminiLive = "gemini-live"
+    case elevenLabsLive = "elevenlabs-live"
 
     /// The canonical value Scarf writes — Hermes's own `GPT_LIVE_MODE` /
     /// `CHAINED_MODE` constants (`tools/voice_live.py:33-34`).
     public var configValue: String { rawValue }
 
-    /// Parse a raw config value the way Hermes does.
-    public static func parse(_ raw: String?) -> VoiceChatMode {
-        let trimmed = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let normalized = (trimmed.isEmpty ? VoiceChatMode.chained.rawValue : trimmed)
+    /// Parse a raw config value the way the host's Hermes does. The default
+    /// `capabilities` (`.empty`) is the pre-v1.0.3 reading.
+    public static func parse(_ raw: String?, capabilities: HermesCapabilities = .empty) -> VoiceChatMode {
+        let normalized = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
             .replacingOccurrences(of: "_", with: "-")
-        return ["gpt-live", "gptlive", "live"].contains(normalized) ? .gptLive : .chained
+        if ["gpt-live", "gptlive", "live"].contains(normalized) { return .gptLive }
+        guard capabilities.hasAutoVoiceDefaults else { return .chained }
+        switch normalized {
+        case "", "auto": return .auto
+        case "openai": return .gptLive
+        case "grok-live", "grok", "groklive", "grok-voice", "xai": return .grokLive
+        case "gemini-live", "geminilive", "gemini": return .geminiLive
+        case "elevenlabs-live", "elevenlabs", "elevenlabslive", "eleven-live", "11labs": return .elevenLabsLive
+        default: return .chained
+        }
     }
+
+    /// What a settings picker offers: the modes Scarf can explain and run,
+    /// plus the host's `current` one when it is an engine Scarf doesn't have,
+    /// so the picker never shows a mode the host isn't in.
+    public static func pickerOptions(capabilities: HermesCapabilities, current: VoiceChatMode) -> [VoiceChatMode] {
+        let base: [VoiceChatMode] = capabilities.hasAutoVoiceDefaults ? [.auto, .chained, .gptLive] : [.chained, .gptLive]
+        return base.contains(current) ? base : base + [current]
+    }
+
+    /// Hermes's own apps may run a live engine in this mode, but Scarf's
+    /// voice button runs chained (see ``VoiceLiveReadiness``).
+    public var runsChainedOnlyInScarf: Bool { self != .chained && self != .gptLive }
 }
 
 /// Which voice engine a window's server resolves to.
@@ -95,7 +127,14 @@ public enum VoiceLiveAvailability: Sendable, Equatable {
 ///    ``VoiceLiveAvailability/chainedReady``. This covers chained mode (the
 ///    default, and an absent key) AND a host asking for gpt-live that is too
 ///    old for it — the Hermes desktop falls back to chained in exactly that
-///    case (`use-composer-voice.ts:214-219` @ v2026.9.14).
+///    case (`use-composer-voice.ts:214-219` @ v2026.9.14). It also covers
+///    `auto` (the v1.0.3 default) and the engines Scarf doesn't have.
+///    Hermes resolves `auto` to gpt-live when any GPT-Live credential exists,
+///    a ChatGPT or Nous sign-in included (`_resolved_mode`,
+///    `speech/voice/live_engines.py` @ v1.0.8). Scarf's GPT-Live needs the
+///    OpenAI key and it can't see from here which credential the host has, so
+///    `auto` takes the free engine that always works; picking gpt-live by
+///    name is what starts a billed call.
 /// 3. Otherwise ``VoiceLiveAvailability/HiddenReason/hermesTooOld``.
 ///
 /// No host status probe either way: whether an OpenAI key resolves is
@@ -107,14 +146,14 @@ public enum VoiceLiveReadiness {
         capabilities: HermesCapabilities,
         voiceChatMode rawMode: String?
     ) -> VoiceLiveAvailability {
-        if VoiceChatMode.parse(rawMode) == .gptLive, capabilities.hasGPTLiveVoice { return .ready }
+        if VoiceChatMode.parse(rawMode, capabilities: capabilities) == .gptLive, capabilities.hasGPTLiveVoice { return .ready }
         guard capabilities.hasHermesSpeechSynthesis else { return .hidden(.hermesTooOld) }
         return .chainedReady
     }
 
     /// Convenience over a parsed config. `nil` (config not loaded yet, or
-    /// unreadable) reads as Hermes's default — chained — which now has an
-    /// engine, so a capable host shows the entry point even before the
+    /// unreadable) reads as Hermes's default, which runs the chained engine
+    /// here, so a capable host shows the entry point even before the
     /// config is known.
     public static func availability(
         capabilities: HermesCapabilities,

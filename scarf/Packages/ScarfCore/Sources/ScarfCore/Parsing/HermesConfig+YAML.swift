@@ -24,7 +24,8 @@ public extension HermesConfig {
     /// surfaces the raw file on top of this so users can spot a
     /// broken key even when the struct came back defaulted.
     ///
-    /// `capabilities` decides the two things the v0.21.6 strict loader
+    /// `capabilities` decides the v1.0.3 voice defaults
+    /// (``HermesCapabilities/hasAutoVoiceDefaults``) and the two things the v0.21.6 strict loader
     /// changed (``HermesCapabilities/hasStrictYAMLConfigLoader``): bare
     /// `y`/`n` read as booleans, and a repeated key is recorded in
     /// ``HermesConfig/yamlDuplicateKey``. The default (`.empty`) is the
@@ -331,7 +332,7 @@ public extension HermesConfig {
             ttsElevenLabsVoiceID: str("tts.elevenlabs.voice_id"),
             ttsElevenLabsModelID: str("tts.elevenlabs.model_id", default: "eleven_multilingual_v2"),
             ttsOpenAIModel: str("tts.openai.model", default: "gpt-4o-mini-tts"),
-            ttsOpenAIVoice: strEnum("tts.openai.voice", default: "alloy"),
+            ttsOpenAIVoice: strEnum("tts.openai.voice", default: capabilities.hasAutoVoiceDefaults ? "" : "alloy"),
             ttsNeuTTSModel: str("tts.neutts.model"),
             ttsNeuTTSDevice: strEnum("tts.neutts.device", default: "cpu"),
             sttEnabled: boolTrueDefault("stt.enabled"),
@@ -379,13 +380,13 @@ public extension HermesConfig {
             sttCloudTrimKeepMS: int("stt.cloud_trim_keep_ms", default: 300),
             wakeWordCapture: strEnum("wake_word.capture", default: "auto"),
             // Default = Hermes's seed (`hermes_cli/config_defaults.py:1132`
-            // @ v2026.9.14); see `VoiceSettings.voiceChatMode`.
+            // @ v2026.9.14; `config_defaults_voice.py:21` @ v1.0.8); see `VoiceSettings.voiceChatMode`.
             // `voice.gpt_live.*` is NOT read: the host script's
             // `create_webrtc_session` builds model, voice and instructions from
             // the host's own config (`build_session_config`,
             // `tools/voice_live.py:147` @ v2026.9.14), and no Scarf surface
             // shows them.
-            voiceChatMode: str("voice.voice_chat_mode", default: "chained"),
+            voiceChatMode: str("voice.voice_chat_mode", default: capabilities.hasAutoVoiceDefaults ? "auto" : "chained"),
             // Whole-`tts:`-section hash (t-eb402e82) — catches `tts.speed`
             // and command/plugin `tts.providers.<name>.*` sub-settings none
             // of the typed fields above model, so a cache keyed on it

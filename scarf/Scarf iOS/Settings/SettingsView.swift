@@ -414,7 +414,7 @@ struct SettingsView: View {
     /// whichever mode is selected. Written through the verified
     /// `hermes config set` argv (see `VoiceChatMode`, charter C5).
     private var selectedVoiceChatMode: VoiceChatMode {
-        VoiceChatMode.parse(vm.config.voice.voiceChatMode)
+        VoiceChatMode.parse(vm.config.voice.voiceChatMode, capabilities: caps)
     }
 
     @ViewBuilder
@@ -429,8 +429,9 @@ struct SettingsView: View {
                     get: { selectedVoiceChatMode },
                     set: { newMode in saveVoiceChatMode(newMode) }
                 )) {
-                    Text("Chained (default)").tag(VoiceChatMode.chained)
-                    Text("Live Voice (GPT-Live)").tag(VoiceChatMode.gptLive)
+                    ForEach(VoiceChatMode.pickerOptions(capabilities: caps, current: selectedVoiceChatMode), id: \.self) {
+                        voiceChatModeLabel($0).tag($0)
+                    }
                 } label: {
                     HStack(spacing: ScarfSpace.s2) {
                         Text("Mode")
@@ -452,6 +453,11 @@ struct SettingsView: View {
                 .font(.caption)
                 .foregroundStyle(ScarfColor.warning)
             }
+            if selectedVoiceChatMode.runsChainedOnlyInScarf {
+                Text("Scarf runs this mode as Chained. Hermes's own apps use a live voice engine when the host can start one.")
+                    .font(.caption)
+                    .foregroundStyle(ScarfColor.foregroundMuted)
+            }
             if caps.hasGPTLiveVoice, selectedVoiceChatMode == .gptLive {
                 gptLiveModeRows
             } else {
@@ -468,6 +474,17 @@ struct SettingsView: View {
                 }
             }
             .font(.caption)
+        }
+    }
+
+    private func voiceChatModeLabel(_ mode: VoiceChatMode) -> Text {
+        switch mode {
+        case .gptLive: return Text("Live Voice (GPT-Live)")
+        case .auto: return Text("Auto (default)")
+        case .grokLive: return Text(verbatim: "Grok Live")
+        case .geminiLive: return Text(verbatim: "Gemini Live")
+        case .elevenLabsLive: return Text(verbatim: "ElevenLabs Live")
+        case .chained: return caps.hasAutoVoiceDefaults ? Text("Chained") : Text("Chained (default)")
         }
     }
 

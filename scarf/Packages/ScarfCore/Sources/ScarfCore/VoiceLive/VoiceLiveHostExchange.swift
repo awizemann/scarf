@@ -35,6 +35,10 @@ public enum VoiceLiveHostError: Error, Equatable, Sendable, LocalizedError {
     /// The vendor rejected the request (`RuntimeError`, `voice_live.py:183-186`).
     /// `status` is the HTTP status when the message carried one.
     case vendor(status: Int?, detail: String)
+    /// Hermes opened the session on something other than the host's OpenAI
+    /// key: another sign-in, whose call speaks a protocol Scarf can't decode
+    /// or bills an account the user didn't agree to. Never connected.
+    case notOnAPIKey(detail: String)
     /// The host could not reach the vendor (URLError / timeout — which
     /// `create_webrtc_session` lets propagate raw).
     case network(detail: String)
@@ -59,6 +63,8 @@ public enum VoiceLiveHostError: Error, Equatable, Sendable, LocalizedError {
             return "OpenAI refused the Live Voice session (\(status)): \(detail)"
         case .vendor(nil, let detail):
             return "OpenAI refused the Live Voice session: \(detail)"
+        case .notOnAPIKey:
+            return "Hermes didn't start this call on the host's OpenAI API key, so Scarf didn't connect it."
         case .network:
             return "The Hermes host couldn't reach OpenAI to start Live Voice."
         case .badRequest(let detail):
@@ -96,6 +102,14 @@ public enum VoiceLiveHostError: Error, Equatable, Sendable, LocalizedError {
 ///   but a 2xx with an unreadable body raises `JSONDecodeError` /
 ///   `UnicodeDecodeError` (both ValueErrors) from `:182` AFTER the session
 ///   may exist — that is a vendor error, never "nothing was charged".
+/// - From v1.0.3 Hermes tries the host's ChatGPT sign-in before the key
+///   (`voice.gpt_live.auth: auto`, `speech/voice/live_auth.py` `_ORDER`), and
+///   from v1.0.4 a Nous account after it. Scarf's calls stay on the key: the
+///   script overlays Hermes's own setting, `voice.gpt_live.auth: api_key`, on
+///   the config that `create_webrtc_session` reads (`voice_section`,
+///   `speech/voice/live.py:223-238` @ v1.0.3, `:340-366` @ v1.0.8), in its own
+///   process only. Hosts up to v1.0.2 have no `voice_section` there and no
+///   other credential, so nothing changes on them.
 /// - `python -c` puts the working directory first on `sys.path`, so the
 ///   script `cd /`s first: a `~/tools/` over SSH must not shadow Hermes's
 ///   `tools` package.
@@ -186,7 +200,7 @@ public struct VoiceLiveHostExchange: VoiceLiveSessionExchanging {
     /// The host shim. Contains NO single quote (it sits inside `'…'` in the
     /// shell layer — pinned by a test). Reads one JSON request on stdin and
     /// prints one marker line; kinds: unsupported | no_key | vendor |
-    /// network | bad_request | internal.
+    /// not_api_key | network | bad_request | internal.
     static let pythonBody = #"""
     import json, logging, re, sys
     logging.disable(logging.CRITICAL)
@@ -199,6 +213,16 @@ public struct VoiceLiveHostExchange: VoiceLiveSessionExchanging {
         return SECRET.sub("<redacted>", str(text))[:600]
     def fail(kind, detail, status=None):
         out({"ok": False, "kind": kind, "status": status, "detail": redact(detail)})
+    def use_api_key(vl):
+        read = getattr(vl, "voice_section", None)
+        if read is None:
+            return
+        def section():
+            voice = read()
+            live = voice.get("gpt_live")
+            live = live if isinstance(live, dict) else {}
+            return {**voice, "gpt_live": {**live, "auth": "api_key"}}
+        vl.voice_section = section
     def main():
         try:
             req = json.loads(sys.stdin.read() or "{}")
@@ -214,6 +238,7 @@ public struct VoiceLiveHostExchange: VoiceLiveSessionExchanging {
         if not isinstance(sdp, str) or not sdp.strip():
             return fail("bad_request", "An SDP offer is required")
         history = req.get("history") if isinstance(req.get("history"), list) else None
+        use_api_key(vl)
         try:
             res = vl.create_webrtc_session(sdp, history)
         except ValueError as exc:
@@ -223,12 +248,24 @@ public struct VoiceLiveHostExchange: VoiceLiveSessionExchanging {
                 return fail("no_key", exc)
             return fail("internal", exc)
         except RuntimeError as exc:
-            m = re.search(r"\((\d{3})\)", str(exc))
+            if type(exc.__cause__).__name__ == "VendorUnreachable":
+                return fail("network", exc)
+            m = re.search(r"\((\d{3})[:)]", str(exc))
             return fail("vendor", exc, int(m.group(1)) if m else None)
         except Exception as exc:
             return fail("network", "%s: %s" % (type(exc).__name__, exc))
         if not isinstance(res, dict):
             return fail("vendor", "unexpected response")
+        # Only a session on another sign-in names a protocol (ChatGPT) or a
+        # release id (Nous credits, which Hermes can close).
+        release_id = res.get("release_id")
+        if res.get("protocol") or release_id:
+            try:
+                if release_id:
+                    vl.release_session(release_id)
+            except Exception:
+                pass
+            return fail("not_api_key", res.get("protocol") or "nous")
         transport = res.get("transport") or {}
         answer = transport.get("sdp") if isinstance(transport, dict) else None
         if not isinstance(answer, str) or not answer:
@@ -276,6 +313,7 @@ public struct VoiceLiveHostExchange: VoiceLiveSessionExchanging {
         case "unsupported": throw VoiceLiveHostError.unsupported
         case "no_key": throw VoiceLiveHostError.noKey
         case "vendor": throw VoiceLiveHostError.vendor(status: dto.status, detail: detail)
+        case "not_api_key": throw VoiceLiveHostError.notOnAPIKey(detail: detail)
         case "network": throw VoiceLiveHostError.network(detail: detail)
         case "bad_request": throw VoiceLiveHostError.badRequest(detail: detail)
         default: throw VoiceLiveHostError.hostInternal(detail: detail)

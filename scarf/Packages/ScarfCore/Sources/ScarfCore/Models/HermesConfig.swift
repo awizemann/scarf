@@ -352,7 +352,8 @@ public struct VoiceSettings: Sendable, Equatable {
     /// `chained` (STT → turn → TTS) or `gpt-live`. Hermes seeds it as
     /// `"chained"` at `hermes_cli/config_defaults.py:1132` @ v2026.9.14
     /// (0.21.3); the key does not exist at v2026.9.11 (0.21.2), where an
-    /// absent key parses to the same `"chained"` the host behaves as.
+    /// absent key parses to the same `"chained"` the host behaves as. From
+    /// v1.0.3 (`hasAutoVoiceDefaults`) an absent key is `"auto"`.
     public var voiceChatMode: String
 
     /// Stable hash of the ENTIRE parsed `tts:` section (every key under it,

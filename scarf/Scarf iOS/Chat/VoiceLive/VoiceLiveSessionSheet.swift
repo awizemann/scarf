@@ -342,6 +342,8 @@ struct VoiceLiveSessionSheet: View {
             Text("Your Hermes host couldn't reach OpenAI to start Live Voice.")
         case .host(.transport):
             Text("Couldn't reach your Hermes host to start Live Voice.")
+        case .host(.notOnAPIKey):
+            Text("Hermes didn't start this call on the host's OpenAI API key, so Scarf didn't connect it.")
         case .host(.badRequest), .host(.hostInternal), .host(.malformedOutput):
             Text("Hermes couldn't start Live Voice. Try again; if it keeps failing, check the host's Hermes logs.")
         case .mediaUnavailable:

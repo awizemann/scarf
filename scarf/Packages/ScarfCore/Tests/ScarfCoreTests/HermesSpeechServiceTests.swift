@@ -762,6 +762,21 @@ import Testing
         #expect(set.voiceChatMode == "gpt-live")
     }
 
+    /// `hermes_cli/config_defaults_voice.py:21`, `config_defaults.py:1077` @ v1.0.8.
+    @Test func v103VoiceDefaultsAreGated() {
+        let new = HermesCapabilities.parseLine("Hermes Agent v1.0.3 (2026.12.12)")
+        let old = HermesCapabilities.parseLine("Hermes Agent v1.0.2 (2026.12.5)")
+        let unset = "model:\n  default: m\n"
+        #expect(HermesConfig(yaml: unset, capabilities: new).voice.voiceChatMode == "auto")
+        #expect(HermesConfig(yaml: unset, capabilities: new).voice.ttsOpenAIVoice == "")
+        #expect(HermesConfig(yaml: unset, capabilities: old).voice.voiceChatMode == "chained")
+        #expect(HermesConfig(yaml: unset, capabilities: old).voice.ttsOpenAIVoice == "alloy")
+        let pinned = HermesConfig(
+            yaml: "voice:\n  voice_chat_mode: chained\ntts:\n  openai:\n    voice: alloy\n", capabilities: new).voice
+        #expect(pinned.voiceChatMode == "chained")
+        #expect(pinned.ttsOpenAIVoice == "alloy")
+    }
+
     @Test func voiceFingerprintTracksProviderSpecificKeys() {
         var voice = VoiceSettings.empty
         voice.ttsOpenAIVoice = "alloy"

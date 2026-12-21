@@ -2829,6 +2829,46 @@
         }
       }
     },
+    "Hermes didn't start this call on the host's OpenAI API key, so Scarf didn't connect it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes hat diesen Anruf nicht mit dem OpenAI-API-Schlüssel des Hosts gestartet, daher hat Scarf ihn nicht verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes no inició esta llamada con la clave de API de OpenAI del host, así que Scarf no la conectó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes n’a pas lancé cet appel avec la clé API OpenAI de l’hôte, Scarf ne l’a donc pas connecté."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes がこの通話をホストの OpenAI API キーで開始しなかったため、Scarf は接続しませんでした。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Hermes não iniciou esta chamada com a chave de API da OpenAI do host, então o Scarf não a conectou."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes 没有使用主机的 OpenAI API 密钥发起此通话，因此 Scarf 未连接。"
+          }
+        }
+      }
+    },
     "Hermes didn't save the switch, so config.yaml still uses %@. Try the model picker, or run `hermes model` in a terminal." : {
       "comment" : "Credential pools: the provider switch failed. %@ is the provider config.yaml still uses.",
       "localizations" : {
@@ -20144,6 +20184,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "授权 URL"
+          }
+        }
+      }
+    },
+    "Auto (default)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch (Standard)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático (predeterminado)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique (par défaut)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動（デフォルト）"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático (padrão)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动（默认）"
+          }
+        }
+      }
+    },
+    "Auto (Hermes picks by model)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch (Hermes wählt nach Modell)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático (Hermes elige según el modelo)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique (Hermes choisit selon le modèle)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動（Hermes がモデルに応じて選択）"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático (o Hermes escolhe pelo modelo)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动（Hermes 按模型选择）"
           }
         }
       }
@@ -93295,6 +93415,46 @@
         }
       }
     },
+    "Scarf runs this mode as Chained. Hermes's own apps use a live voice engine when the host can start one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarf führt diesen Modus als „Verkettet“ aus. Hermes’ eigene Apps nutzen eine Live-Sprach-Engine, wenn der Host eine starten kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarf ejecuta este modo como Encadenado. Las propias apps de Hermes usan un motor de voz en vivo cuando el host puede iniciar uno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarf exécute ce mode en Chaîné. Les applications de Hermes utilisent un moteur vocal en direct lorsque l’hôte peut en démarrer un."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarf はこのモードを「チェーン」として実行します。Hermes 自身のアプリは、ホストが起動できる場合にライブ音声エンジンを使用します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Scarf executa este modo como Encadeado. Os próprios apps do Hermes usam um mecanismo de voz ao vivo quando o host consegue iniciar um."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarf 以“链式”方式运行此模式。当主机能够启动实时语音引擎时，Hermes 自己的应用会使用它。"
+          }
+        }
+      }
+    },
     "Scarf scaffolds the directory; the agent helps you fill it in." : {
       "comment" : "A description of the project creation process.",
       "isCommentAutoGenerated" : true,
@@ -134033,6 +134193,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“系统语音”在这台 Mac 上朗读回复，无需在主机上做任何设置。Hermes Voice 通过主机配置的 TTS 服务朗读，主机无法合成的部分则改用这台 Mac 的语音。"
+          }
+        }
+      }
+    },
+    "Talk with Hermes from the chat composer. Chained is free: your voice is transcribed on this Mac, runs as a normal turn, and the reply is read aloud. GPT-Live hands the whole conversation to an OpenAI voice model." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprechen Sie mit Hermes direkt aus dem Chat-Eingabefeld. „Verkettet“ ist kostenlos: Ihre Stimme wird auf diesem Mac transkribiert, läuft als normaler Zug, und die Antwort wird vorgelesen. GPT-Live übergibt das ganze Gespräch an ein OpenAI-Sprachmodell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habla con Hermes desde el campo de escritura del chat. Encadenado es gratis: tu voz se transcribe en este Mac, se ejecuta como un turno normal y la respuesta se lee en voz alta. GPT-Live entrega toda la conversación a un modelo de voz de OpenAI."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parlez avec Hermes depuis la zone de saisie du chat. Chaîné est gratuit : votre voix est transcrite sur ce Mac, s’exécute comme un tour normal, et la réponse est lue à voix haute. GPT-Live confie toute la conversation à un modèle vocal OpenAI."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャット入力欄から Hermes と話せます。「チェーン」は無料です。あなたの声はこの Mac で文字起こしされ、通常のターンとして実行され、返答が読み上げられます。GPT-Live は会話全体を OpenAI の音声モデルに委ねます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fale com o Hermes pelo campo de mensagem do chat. O Encadeado é grátis: sua voz é transcrita neste Mac, roda como um turno normal e a resposta é lida em voz alta. O GPT-Live entrega toda a conversa a um modelo de voz da OpenAI."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在聊天输入栏中与 Hermes 对话。“链式”模式是免费的：你的声音在这台 Mac 上转录，作为一次普通对话运行，回复会被朗读出来。GPT-Live 则把整场对话交给 OpenAI 的语音模型。"
           }
         }
       }

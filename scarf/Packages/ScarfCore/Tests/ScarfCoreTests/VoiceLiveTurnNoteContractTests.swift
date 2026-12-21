@@ -12,7 +12,7 @@ import CryptoKit
 /// the model input (`_content_blocks_to_openai_user_content`,
 /// `content.py:249-275` via `_embedded_resource_to_parts`, `:185-194`).
 /// The note is `VOICE_LIVE_TURN_NOTE` / `voice_live_turn_note(context)`,
-/// `tools/voice_live.py:73-90`.
+/// `speech/voice/live_policy.py:93-112` @ v1.0.8.
 @Suite struct VoiceLiveTurnNoteContractTests {
 
     // MARK: wire shape
@@ -45,13 +45,13 @@ import CryptoKit
 
     /// Pins the vendored note byte-for-byte even where no tag checkout
     /// exists (CI): the SHA-256 of `VOICE_LIVE_TURN_NOTE` at
-    /// `tools/voice_live.py:73-81` @ v2026.9.14, computed from the tagged
-    /// file (`git show "v2026.9.14:tools/voice_live.py"`, literal parsed with
+    /// `speech/voice/live_policy.py:93-103` @ v1.0.8, computed from the tagged
+    /// file (`git show "v1.0.8:speech/voice/live_policy.py"`, literal parsed with
     /// Python's `ast`). A Hermes release audit that refreshes the note
     /// updates this.
     @Test func vendoredNoteHashMatchesTheTag() {
         let digest = SHA256.hash(data: Data(VoiceLiveTurnNote.note.utf8)).map { String(format: "%02x", $0) }.joined()
-        #expect(digest == "4daa3902ecfe6c7d3531b1f19887eafa6d7b06d5e78c208506b2448e0a9899c5")
+        #expect(digest == "ff48ef3af943d4c400d627b9e3d75b211877f001ebd0224791b445d70cdb3324")
     }
 
     @Test func emptyContextIsTheBareNote() {
@@ -77,11 +77,10 @@ import CryptoKit
     // MARK: Hermes's own parser (runs only where a tag-identical Hermes checkout exists)
 
     /// Feeds Scarf's exact blocks through Hermes's ACP schema and content
-    /// parser, and compares the vendored note with Hermes's function. Runs
-    /// only when `~/.hermes/hermes-agent` has a venv AND its
-    /// `acp_adapter/content.py` + `tools/voice_live.py` are identical to tag
-    /// v2026.9.14 — so it tests the tagged behaviour, never a drifted tree.
-    @Test(.enabled { await HermesTagCheckout.available(files: ["acp_adapter/content.py", "tools/voice_live.py"]) })
+    /// parser (the note's wording is newer than this tag, and pinned by the
+    /// hash above). Runs only when `~/.hermes/hermes-agent` has a venv AND its
+    /// `acp_adapter/content.py` is identical to tag v2026.9.14 — so it tests the tagged behaviour, never a drifted tree.
+    @Test(.enabled { await HermesTagCheckout.available(files: ["acp_adapter/content.py"]) })
     func hermesParserPersistsOnlyTheSpokenWords() async throws {
         let context = "User: the dentist one\nVoice assistant: which day?"
         let blocks = ACPClient.promptBlocks(
@@ -91,16 +90,14 @@ import CryptoKit
         import json, sys
         from acp.schema import PromptRequest
         from acp_adapter.content import _extract_text, _content_blocks_to_openai_user_content
-        import tools.voice_live as vl
         data = json.loads(sys.stdin.read())
         req = PromptRequest.model_validate({"sessionId": "s", "prompt": json.loads(data["blocks"])})
         print(json.dumps({
             "persisted": _extract_text(req.prompt).strip(),
             "model": _content_blocks_to_openai_user_content(req.prompt),
-            "note": vl.voice_live_turn_note(data["context"]),
         }))
         """
-        let input = try JSONSerialization.data(withJSONObject: ["blocks": blocksJSON, "context": context])
+        let input = try JSONSerialization.data(withJSONObject: ["blocks": blocksJSON])
         let output = try await HermesTagCheckout.runPython(script, stdin: input)
         let result = try #require(try JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: Any])
         #expect(result["persisted"] as? String == "thursday not friday")
@@ -108,7 +105,6 @@ import CryptoKit
         #expect(model.hasPrefix("[Attached file: voice-live-turn-note]"))
         #expect(model.contains(VoiceLiveTurnNote.note))
         #expect(model.hasSuffix("\nthursday not friday"))
-        #expect(result["note"] as? String == VoiceLiveTurnNote.text(context: context))
     }
 }
 

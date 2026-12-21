@@ -800,7 +800,7 @@ import ScarfCore
         let failures: [VoiceSessionFailure] = [
             .host(.vendor(status: 500, detail: marker)), .host(.vendor(status: nil, detail: marker)),
             .host(.interpreterNotFound(detail: marker)), .host(.badRequest(detail: marker)),
-            .host(.hostInternal(detail: marker)), .host(.malformedOutput(detail: marker)),
+            .host(.notOnAPIKey(detail: marker)), .host(.hostInternal(detail: marker)), .host(.malformedOutput(detail: marker)),
             .mediaUnavailable(detail: marker), .audioConnectFailed(detail: marker),
             .closedByVendor(reason: marker, usageSeconds: 12),
         ]
