@@ -125,6 +125,8 @@
 - [ ] Hermes v1.0.0: deferred audit items (sections B and C) (id: t-62c13a1d) (added: 2026-12-10)
 - [ ] Verify a cancelled permission card on Hermes v1.0.0 (id: t-8e3a1bc3) (added: 2026-12-10) (priority: low)
 - [ ] Fix UI gate's remote hermes acp count on a cold Hermes 1.0.0 start (id: t-c70c2f21) (added: 2026-12-11)
+- [ ] Close #146, #147, #150 on December 27 if silent (id: t-020790c1) (added: 2026-12-20)
+- [ ] Cut v3.10.1, then answer #152 and #158 (id: t-ce62dec3) (added: 2026-12-20) (priority: high)
 
 ## Doing
 
@@ -136,6 +138,11 @@
 
 ## Done
 
+- [x] Audit Hermes v1.0.1 to v1.0.8 against Scarf (id: t-abc4433f) (added: 2026-12-20) (priority: high)
+- [x] Render Markdown on Kanban cards and comments (gh#152) (id: t-36309394) (added: 2026-12-20)
+- [x] v1.0.8 S3: proxy token, dashboard sign-in link, plugin list, cron jitter (id: t-c6d57a59) (added: 2026-12-20) (priority: high)
+- [x] v1.0.8 S2: GPT-Live sign-in and new voice defaults (id: t-4bf56379) (added: 2026-12-20) (priority: high)
+- [x] v1.0.8 S1: share Hermes's lock files for config.yaml and .env (id: t-893c5f00) (added: 2026-12-20) (priority: high)
 - [x] Release prep for Hermes v1.0.0 parity (id: t-2b908660) (added: 2026-12-10) (priority: high)
 - [x] v1.0.0 S5: memory, wiki and hand-off to release prep (id: t-1a0a06c0) (added: 2026-12-09)
 - [x] v1.0.0 S4: live test on a real Hermes 1.0.0 host (id: t-231e764a) (added: 2026-12-09) (priority: high)
