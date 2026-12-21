@@ -5,10 +5,10 @@ permalink: scarf/conventions/driving-cron-and-kanban-from-xcuitest-what-actually
 tags: [testing, xcuitest, cron, kanban, gotcha]
 source_paths: [scarf/scarf/ContentView.swift, scarf/scarf/Features/Cron/Views/CronView.swift, scarf/scarf/Features/Kanban/Views/KanbanColumnView.swift]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-09-08
 updated: 2026-09-29
-reviewed: 2026-11-24
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

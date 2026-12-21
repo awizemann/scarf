@@ -5,10 +5,10 @@ permalink: scarf/architecture/a-yaml-reader-is-opted-in-per-key-and-only-for-wha
 tags: [yaml, config-parsing, verification]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesYAML.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/YAMLScalar.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesConfig+YAML.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesPlatformSharedKeys.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesApprovalMode.swift, scarf/scarf/Core/Services/HermesFileService.swift]
 source_paths_inferred: false
-source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-09-11
 updated: 2026-09-13
-reviewed: 2026-12-10
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

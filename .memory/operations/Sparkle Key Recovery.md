@@ -5,10 +5,10 @@ permalink: scarf/ops/sparkle-key-recovery
 tags: [release, sparkle, signing, gotcha, setup]
 source_paths: [scripts/release.sh, scarf/scarf/Info.plist]
 source_paths_inferred: false
-source_sha: 715d1990fc5a6dda09da81f8db215204c834f01d
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-06-06
 updated: 2026-06-06
-reviewed: 2026-10-27
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

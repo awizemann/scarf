@@ -5,10 +5,10 @@ permalink: scarf/architecture/project-chats-on-hermes-0-16-carry-the-environment
 tags: [gh142, environment-hint, capabilities, chat]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ProjectEnvironmentHint.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ProjectContextBlock.swift, scarf/scarf/Features/Chat/ViewModels/ChatViewModel.swift, scarf/Scarf iOS/Chat/ChatView.swift, scarf/scarf/Core/Services/ProjectAgentContextService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ProjectCronTenantCheck.swift, scarf/scarf/Features/Projects/MiniApp/MiniAppAgentSession.swift, scarf/scarf/Features/Projects/ViewModels/ProjectCockpitViewModel.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesYAML.swift]
 source_paths_inferred: false
-source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-09-29
 updated: 2026-09-29
-reviewed: 2026-12-10
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

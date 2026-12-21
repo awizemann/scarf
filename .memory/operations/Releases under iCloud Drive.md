@@ -5,10 +5,10 @@ permalink: scarf/ops/releases-under-icloud-drive
 tags: [release, codesign, icloud, gotcha]
 source_paths: [scripts/release.sh, scarf/scarf/Info.plist]
 source_paths_inferred: false
-source_sha: e9c088bdcbf280bdbe34fe7d16b1b2ff3c08eaeb
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-06-04
 updated: 2026-06-04
-reviewed: 2026-10-29
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

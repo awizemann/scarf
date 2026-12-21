@@ -5,10 +5,10 @@ permalink: scarf/architecture/chat-credential-hint-mirrors-hermes-has-any-provid
 tags: [chat, credentials, providers, hermes-release-audit]
 source_paths: [scarf/scarf/Core/Services/HermesFileService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesProviderCredentials.swift, scripts/check-hermes-tables.py]
 source_paths_inferred: false
-source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-09-26
 updated: 2026-09-27
-reviewed: 2026-12-10
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

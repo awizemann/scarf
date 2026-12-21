@@ -5,10 +5,10 @@ permalink: scarf/decisions/setup-forms-write-the-resolved-default-settings-treat
 tags: [platforms, settings, config, hermes]
 source_paths: [scarf/scarf/Features/Platforms/ViewModels/PlatformSetup/PlatformSetupHelpers.swift, scarf/scarf/Features/Settings/ViewModels/SettingsViewModel.swift]
 source_paths_inferred: false
-source_sha: 116381916cc724ef00c76c816d17644a3de4c2dc
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-09-10
 updated: 2026-09-27
-reviewed: 2026-12-07
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

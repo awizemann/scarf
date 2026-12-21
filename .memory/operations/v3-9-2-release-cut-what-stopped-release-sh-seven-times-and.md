@@ -5,9 +5,11 @@ permalink: scarf/operations/v3-9-2-release-cut-what-stopped-release-sh-seven-tim
 tags: [release, gate]
 source_paths: [scripts/release.sh, scripts/ui-gate-vm.sh, scarf/scarfTests/MCPYAMLMapKeyP19Tests.swift, scarf/scarfUITests/CronKanbanJourneyUITests.swift]
 source_paths_inferred: false
-source_sha: 3a18aa4dc3a86a8f4ad4812d688250fd25decfdc
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-12-08
 updated: 2026-12-08
+reviewed: 2026-12-21
+reviewed_by: audit:claude-code (background)
 ---
 
 Scarf v3.9.2 published on 2026-12-08 on the eighth run of `./scripts/release.sh 3.9.2`. Each earlier stop had a different cause; none was a product bug. This note records the causes so the next cut does not rediscover them.

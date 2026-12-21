@@ -5,10 +5,10 @@ permalink: scarf/architecture/a-host-default-picker-row-clears-its-key-with-herm
 tags: [hermes, capability-gating, settings, cli-verdict]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/IOSSettingsViewModel.swift, scarf/scarf/Features/Settings/ViewModels/SettingsViewModel.swift, scarf/Scarf iOS/Settings/SettingEditorSheet.swift]
 source_paths_inferred: false
-source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
+source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
 created: 2026-09-10
 updated: 2026-09-10
-reviewed: 2026-12-06
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 
