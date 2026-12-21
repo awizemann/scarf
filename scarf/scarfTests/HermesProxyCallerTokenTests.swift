@@ -43,4 +43,16 @@ import ScarfCore
             #expect(HermesProxyService.readCallerToken(home: home) == nil)
         }
     }
+
+    @Test func aLinkOrAnOversizedFileIsNotAKey() async throws {
+        try await withHome { home, _ in
+            let path = home + "/proxy_token"
+            try "secret".write(toFile: home + "/other", atomically: true, encoding: .utf8)
+            try FileManager.default.createSymbolicLink(atPath: path, withDestinationPath: home + "/other")
+            #expect(HermesProxyService.readCallerToken(home: home) == nil)
+            try FileManager.default.removeItem(atPath: path)
+            try String(repeating: "a", count: 5000).write(toFile: path, atomically: true, encoding: .utf8)
+            #expect(HermesProxyService.readCallerToken(home: home) == nil)
+        }
+    }
 }

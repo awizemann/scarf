@@ -239,7 +239,14 @@ final class HermesProxyService {
     /// missing or empty: it is written only once the port is bound. Blocking
     /// file read; call it off the main actor and never log the result.
     nonisolated static func readCallerToken(home: String) -> String? {
-        guard let data = try? LocalTransport().readFile(home + "/proxy_token"),
+        // Same limits as Hermes's own reader (`_reusable_token`): a regular
+        // file, never through a link, at most 4096 bytes.
+        let fd = open(home + "/proxy_token", O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        var info = stat()
+        guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+              let data = try? handle.read(upToCount: 4097), data.count <= 4096,
               let token = String(data: data, encoding: .utf8)?
                   .trimmingCharacters(in: .whitespacesAndNewlines),
               !token.isEmpty else { return nil }
