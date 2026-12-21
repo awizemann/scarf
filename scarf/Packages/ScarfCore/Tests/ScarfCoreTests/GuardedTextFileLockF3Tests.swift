@@ -96,7 +96,7 @@ import Foundation
         // A foreign holder: the lock file exists with somebody else's token
         // and a FRESH mtime, so it is neither ours to release nor stale
         // enough to break.
-        let lockPath = path.path + ".lock"
+        let lockPath = scratch.appendingPathComponent(".config.yaml.scarf-lock").path
         try "owner=someone-else\npid=1\n".write(
             toFile: lockPath, atomically: true, encoding: .utf8
         )
@@ -139,7 +139,8 @@ import Foundation
         }
         #expect(Self.text(path) == "base:\ninner: 1\ninner: 2\n")
         // The outermost scope removes the lock file on the way out.
-        #expect(!FileManager.default.fileExists(atPath: path.path + ".lock"))
+        #expect(!FileManager.default.fileExists(
+            atPath: scratch.appendingPathComponent(".config.yaml.scarf-lock").path))
     }
 
     /// `mutate` returning `nil` publishes NOTHING — not an empty file, not a

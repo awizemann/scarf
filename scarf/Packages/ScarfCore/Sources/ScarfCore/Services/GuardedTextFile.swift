@@ -148,21 +148,21 @@ public struct GuardedTextFile: Sendable {
     /// is worse than the race it closes.
     ///
     /// **Lock-file lifecycle**, and why the remote case costs nothing. For a
-    /// LOCAL context the lock is `<path>.lock` beside the file, created and
+    /// LOCAL context the lock is a file beside the target, created and
     /// removed with plain POSIX calls; a crashed holder's file is broken by
     /// the staleness bound, and the ownership token stops a late finisher
     /// from deleting its successor's. For a REMOTE context it is a LOCAL
     /// stand-in in Application Support — it never touches the remote host, so
     /// acquiring it adds ZERO SSH round-trips to a remote save (charter C10),
     /// leaves no litter on a host Scarf does not own, and cannot wedge on a
-    /// dropped link. The local `.lock` files DO land in `~/.hermes/`, where
+    /// dropped link. The local lock files DO land in `~/.hermes/`, where
     /// the agent can see and write them: the same cooperation-not-integrity
     /// property `RegistryWriteLock` documents at length. They carry a token,
     /// a pid and a timestamp — never file contents — so a `0644` lock file
     /// beside a `0600` `.env` discloses nothing, and `loadMemoryProfiles`
-    /// (directories only) and the config readers ignore them. MEMORY.md and
-    /// USER.md are the exception: `<name>.lock` there is HERMES's persistent
-    /// `flock` file, so Scarf's own lock is `.<name>.scarf-lock` and the
+    /// (directories only) and the config readers ignore them. For all four
+    /// hermes-global files `<name>.lock` is HERMES's persistent `flock`
+    /// file, so Scarf's own lock is a hidden `.<name>.scarf-lock` and the
     /// write also holds Hermes's `flock` (see `RegistryWriteLock`, S14-F5).
     public let lockContext: ServerContext?
 
