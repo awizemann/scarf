@@ -1173,9 +1173,9 @@ struct ModelPickerSheet: View {
 
     private var filteredProviders: [HermesProviderInfo] {
         guard !searchText.isEmpty else { return providers }
-        let q = searchText.lowercased()
         return providers.filter {
-            $0.providerName.lowercased().contains(q) || $0.providerID.lowercased().contains(q)
+            ModelCatalogService.providerMatchesSearch(
+                searchText, providerID: $0.providerID, providerName: $0.providerName)
         }
     }
 

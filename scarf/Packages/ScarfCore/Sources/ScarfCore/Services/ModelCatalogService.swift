@@ -1514,6 +1514,25 @@ public struct ModelCatalogService: Sendable {
         "alibaba": "Qwen Cloud",
         "upstage": "Upstage Solar",
     ]
+
+    /// Whether a provider-picker search `query` finds this provider. Every
+    /// word of the query must appear somewhere in the display name, the
+    /// wire ID, or one of the provider's `providerAliases` spellings, so
+    /// "openai codex", "codex" and "chatgpt" all find `openai-codex`
+    /// ("ChatGPT or Codex Subscription"), and "claude" finds `anthropic`.
+    /// Matching the whole query as one substring of the name or ID missed
+    /// `openai-codex` for "openai codex" and steered users to `openai`
+    /// (#158).
+    public static func providerMatchesSearch(
+        _ query: String, providerID: String, providerName: String
+    ) -> Bool {
+        let words = query.lowercased().split(whereSeparator: { $0.isWhitespace })
+        guard !words.isEmpty else { return true }
+        let id = providerID.lowercased()
+        var haystack = [providerName.lowercased(), id]
+        haystack += providerAliases.filter { $0.value == id }.map(\.key)
+        return words.allSatisfy { word in haystack.contains { $0.contains(word) } }
+    }
 }
 
 /// Curated entry for the `image_gen.model` picker on the Auxiliary

@@ -569,6 +569,13 @@ public enum HermesYAML {
             // exotic flow values fall back to an EMPTY map (the direct-YAML
             // writers still replace the line, so nothing is retained
             // silently). A trailing `# comment` after the brace is allowed.
+            //
+            // Each flat entry is ALSO recorded as a dotted scalar, exactly
+            // as the block form records it, so `model: {default: x,
+            // provider: y}` reads through `values["model.default"]` like
+            // `model:\n  default: x` does. Without this the scalar readers
+            // fell back to their defaults (`model.provider` → "unknown"),
+            // and the chat model preflight reopened on every start (#158).
             if afterColon.hasPrefix("{"),
                let close = afterColon.lastIndex(of: "}"),
                afterColon[afterColon.index(after: close)...]
@@ -581,6 +588,17 @@ public enum HermesYAML {
                 values[path] = ""
                 maps[path] = parseFlatFlowMap(inner, unquoting: scarfWrittenMapPaths.contains(path)) ?? [:]
                 writtenPaths.insert(path)
+                // Raw (still-quoted) values, matching what the block form
+                // stores in `values` for the same entry.
+                for (entryKey, rawValue) in parseFlatFlowMap(inner, rawValues: true) ?? [:] {
+                    let entryPath = path + "." + entryKey
+                    if entryKey.contains(".") {
+                        dottedLiteralPaths.insert(entryPath)
+                        dottedLiteralParentDepths[entryPath] = stack.count + 1
+                    }
+                    values[entryPath] = rawValue
+                    writtenPaths.insert(entryPath)
+                }
                 continue
             }
             // Inline flow list `[...]` (`["work", "personal"]`, `[]`) →
@@ -928,7 +946,13 @@ public enum HermesYAML {
     /// literal `c\x41d` while the block form of the same key came back as
     /// `cAd` — one key, two answers, decided by which shape the host's
     /// config.yaml happened to use.
-    private static func parseFlatFlowMap(_ inner: String, unquoting: Bool = false) -> [String: String]? {
+    ///
+    /// `rawValues` keeps each VALUE exactly as written (quotes included),
+    /// which is what the block form stores in `ParsedYAML.values`; keys are
+    /// decoded either way.
+    private static func parseFlatFlowMap(
+        _ inner: String, unquoting: Bool = false, rawValues: Bool = false
+    ) -> [String: String]? {
         let body = inner.trimmingCharacters(in: yamlWhitespace)
         if body.isEmpty { return [:] }
         if body.contains("{") || body.contains("[") { return nil }
@@ -936,7 +960,8 @@ public enum HermesYAML {
         for part in splitFlowEntries(body) {
             let entry = part.trimmingCharacters(in: yamlWhitespace)
             if entry.isEmpty { continue }
-            guard let (k, v) = splitFlowEntry(entry, unquoting: unquoting), !k.isEmpty, !v.isEmpty else { return nil }
+            guard let (k, v) = splitFlowEntry(entry, unquoting: unquoting, rawValue: rawValues),
+                  !k.isEmpty, !v.isEmpty else { return nil }
             result[k] = v
         }
         return result
@@ -1029,9 +1054,12 @@ public enum HermesYAML {
     /// block-form key path decodes it (`YAMLScalar.unquote` over the
     /// re-quoted body), which is what makes `{"a\tb": high}` and its block
     /// spelling agree.
-    private static func splitFlowEntry(_ entry: String, unquoting: Bool = false) -> (String, String)? {
+    private static func splitFlowEntry(
+        _ entry: String, unquoting: Bool = false, rawValue: Bool = false
+    ) -> (String, String)? {
         func decode(_ raw: String) -> String {
-            unquoting ? YAMLScalar.unquote(raw) : stripYAMLQuotes(raw)
+            if rawValue { return raw }
+            return unquoting ? YAMLScalar.unquote(raw) : stripYAMLQuotes(raw)
         }
         if let quote = entry.first, quote == "'" || quote == "\"" {
             let body = entry.dropFirst()
