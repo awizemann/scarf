@@ -17,7 +17,7 @@ reviewed_by: audit:claude-code (background)
 - [pattern] MVVM-F (Model-View-ViewModel-Feature): each feature is a self-contained module under Features/<Name>/{Views,ViewModels} #mvvm-f
 - [rule] Features never import sibling features — cross-feature communication only via Core/Services or AppCoordinator #isolation
 - [navigation] Single @Observable AppCoordinator owns all navigation state, injected via .environment() at the app root #navigation
-- [dependencies] No external Swift package dependencies in core app — uses system SQLite3, Foundation JSON, AttributedString markdown. Exceptions: SwiftTerm (terminal/QR scan), Sparkle (updates); ScarfGo additionally uses Citadel (iOS SSH) #dependencies
+- [dependencies] External Swift packages: SwiftTerm (terminal/QR scan), Sparkle (updates), Marker (markdown rendering), Stats (analytics). ScarfGo additionally uses Citadel (iOS SSH). Core services use system SQLite3, Foundation JSON #dependencies
 - [concurrency] Swift 5 language mode (swift-tools 6.0; strict Swift 6 concurrency deferred). @MainActor is the default isolation; services use nonisolated + async/await. Blocked on replacing `[[String: Any]]` in ACPEvent.availableCommands and ACPToolCallEvent.rawInput with typed payloads #swift6-deferred
 - [sandbox] App sandbox is disabled so Scarf can read ~/.hermes/ directly #sandbox
 - [data-access] Read-only access to ~/.hermes/state.db (WAL mode) — never write the SQLite DB. Scarf writes only to memory files (MEMORY.md, USER.md, SOUL.md), cron jobs.json, and config.yaml fragments #db #data

@@ -5,10 +5,10 @@ permalink: scarf/operations/live-ui-tests-for-parallel-chats-a-real-ssh-remote-i
 tags: [testing, ui-tests, parallel-chats, vm]
 source_paths: [scarf/scarfUITests/ParallelChatsLiveUITests.swift, scripts/ui-gate-vm.sh]
 source_paths_inferred: false
-source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
+source_sha: 6fca9ebea81fb3c492d2d306ddee24671889794e
 created: 2026-10-30
 updated: 2026-10-30
-reviewed: 2026-12-10
+reviewed: 2026-12-11
 reviewed_by: audit:claude-code (background)
 ---
 

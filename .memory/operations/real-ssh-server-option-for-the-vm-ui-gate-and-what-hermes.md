@@ -19,6 +19,8 @@ Added for v3.8.0. Loopback never showed the slow-start lost-prompt bug; the real
 - [gotcha] 1 GB and 8.7 GB disk can't host this; 2 GB memory with 2 GB swap never went below 259 MB available #droplet
 - [gotcha] Upgrade a server with Hermes's own installer pinned to a commit, never by hand with uv sync: a hand sync leaves no committed environment and hermes acp refuses to start until hermes pm repair, which installs .[all] #hermes
 - [gotcha] A background hermes -z in a temporary home starts a gateway that recreates the home after deletion; kill by /proc environ HERMES_HOME before removing it #hermes
+- [gotcha] Housekeeping folder removal can fail when Finder holds .DS_Store open; ui-gate-vm.sh suppresses these errors and continues rather than failing a test run (2026-12-11) #uigate
+- [gotcha] osascript screen-size queries can hang indefinitely if the guest's graphical session stops responding; ui-gate-vm.sh enforces a 20 s timeout with perl alarm and dies rather than hanging all subsequent tests (2026-12-10) #uigate
 
 ## Relations
 - relates_to [[scarf/operations/live-ui-tests-for-parallel-chats-a-real-ssh-remote-in-the]]

@@ -5,10 +5,10 @@ permalink: scarf/operations/scarf-ui-gate-runs-in-the-scarf-ui-tart-vm
 tags: [testing, ui-tests, tart, vm, release-gate]
 source_paths: [scripts/ui-gate-vm.sh, scripts/release.sh, scripts/ui-gate.sh]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: 6fca9ebea81fb3c492d2d306ddee24671889794e
 created: 2026-10-26
-updated: 2026-11-08
-reviewed: 2026-11-24
+updated: 2026-12-20
+reviewed: 2026-12-11
 reviewed_by: audit:claude-code (background)
 ---
 
@@ -37,3 +37,6 @@ Since 2026-10-26 Scarf's XCUITest plans run in a dedicated Tart VM via scripts/u
 - [fact] The installer's payload in ~/.hermes is hermes-agent/ (code), tools/ (Python) and installs/ (dependency venv): never wipe, snapshot or copy them. A copied installs/ in a second data root fails ACP with "dependency environment is missing or outside this install". ~/.local/bin/hermes* are one-line exec scripts (not symlinks). The sandboxed runner can't run the installed hermes (git-derived version), so the gate passes SCARF_UITEST_HERMES_VERSION #vm
 - [fact] scarf-ui rebuilt 2026-11-08 from its own 120 GB golden (scarf-golden-27 → scarf-uitest-27, ScarfRack rig copy with VM_DISK_GB=120): ~70 GB free on boot, no work disk. Guest needs /Applications/Xcode.app → shared Xcode + xcode-select (the /usr/bin shims reject a non-.app path) so /usr/bin/git works. First green: Full 21 pass / 0 fail, Live 17 pass / 0 fail at v0.23.0 #vm
 - [gotcha] Host ui-gate.sh on a Mac whose UI automation isn't authorized dies "Timed out while enabling automation mode" (RUNNER-FAILED, no UI test runs) unless someone approves the prompt; a host whose own Hermes writes ~/.hermes/state.db mid-run trips the fixture self-check #testing
+
+
+- [gotcha] When ~/.hermes has no config.yaml or .env (true on 2026-12-20), make a scratch folder with a config.yaml naming provider openrouter and model deepseek/deepseek-v4-pro, an empty .env and a link to ~/.hermes/auth.json, and pass it as SCARF_VM_SOURCE_HOME; the gate copies only the OpenRouter key #credentials

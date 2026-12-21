@@ -5,9 +5,11 @@ permalink: scarf/decisions/hermes-v0-23-6-audit-findings
 tags: [hermes-v0.23, audit, release-notes]
 source_paths: [scripts/check-hermes-tables.py, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/RichChatViewModel.swift]
 source_paths_inferred: false
-source_sha: 248f10d6a4c5316d6a2116363a24b0e0a738efc0
+source_sha: 6fca9ebea81fb3c492d2d306ddee24671889794e
 created: 2026-12-05
 updated: 2026-12-05
+reviewed: 2026-12-11
+reviewed_by: audit:claude-code (background)
 ---
 
 Source-grounded findings from the v0.23.5 + v0.23.6 audit (2026-12-05), kept so the next audit does not re-derive them. Full list with file:line, including every verified no-op: documents/reports/hermes-v0.23.6-audit.md.

@@ -7,7 +7,7 @@ source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/ServerTransp
 source_paths_inferred: false
 source_sha: 715d1990fc5a6dda09da81f8db215204c834f01d
 created: 2026-09-18
-updated: 2026-09-27
+updated: 2026-12-20
 reviewed: 2026-10-28
 reviewed_by: audit:claude-code (background)
 ---
@@ -19,6 +19,7 @@ Proven in the P3 spike against the real local Hermes venv with a throwaway HERME
 - [gotcha] The SDP offer must reach the vendor byte-exact including the trailing CRLF (a stripped offer answers 400); send it as JSON on a quoted heredoc so CR/LF travel as escapes #voice
 - [gotcha] create_webrtc_session catches only HTTPError (URLError/timeouts propagate raw), logs the vendor detail at WARNING, and its RuntimeError carries up to 600 chars of vendor body that can echo a masked sk- key — disable logging and redact sk-/Bearer/ek_ before surfacing #voice #secrets
 - [convention] Shim prints one SCARF_VOICE_LIVE:{json} marker line (parse the last), kinds unsupported/no_key/vendor(status)/network/bad_request; timeouts 20 s status, 45 s session; never log the offer or answer SDP (ICE pwd + DTLS fingerprints) #voice
+- [gotcha] Hermes v0.23.6 moved the module to speech/voice/live.py. The script imports `speech.voice.live` first and falls back to `tools.voice_live`; it also forces the API key, because v1.0.3 prefers a ChatGPT sign-in Scarf cannot speak (fixed 2026-12-20) #voice
 - [fact] tools/voice_live.py first ships at tag v2026.9.14 (Hermes 0.21.3, commit f923faa0b8); status probe costs ~0.3 s locally with no network #voice #capabilities
 
 ## Shipped in P4 (VoiceLiveHostExchange, feat/voice-p4)
