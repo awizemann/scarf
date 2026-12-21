@@ -3,7 +3,7 @@ title: Hermes-Proxy
 type: note
 permalink: scarf-wiki/hermes-proxy
 created: 2026-05-29
-updated: 2026-05-29
+updated: 2026-12-21
 ---
 
 # Hermes Proxy
@@ -19,7 +19,7 @@ A user-facing surface for Hermes v0.14's new `hermes proxy` CLI. Scarf wraps the
 `hermes proxy start --provider nous --host 127.0.0.1 --port 8645` runs a small aiohttp server on your Mac that:
 
 1. Accepts OpenAI-compatible `POST /v1/chat/completions` (and related) requests on `http://127.0.0.1:8645/v1`.
-2. Accepts **any** bearer token in the `Authorization: Bearer <whatever>` header — your client doesn't need real upstream credentials.
+2. Checks the bearer token in the `Authorization` header. From Hermes v1.0.1 it must be the proxy's own API key (**Copy API key** in Scarf 3.10.1+), and requests without it are refused. Before v1.0.1, **any** token is accepted. Either way your client doesn't need real upstream credentials.
 3. Forwards each request to the upstream adapter (Nous Portal in v0.14) with the freshly-minted bearer token Hermes mints from your OAuth state in `~/.hermes/auth.json`.
 4. Streams the response back to your client.
 
@@ -81,7 +81,7 @@ Set the OpenAI-compatible endpoint in your client config:
 | **VS Code Continue** | `"apiBase": "http://127.0.0.1:8645/v1"` in `config.json` |
 | **Anything else** | Any client that takes a base URL override for OpenAI-format chat completions |
 
-The bearer token in your client config doesn't need to be real — any string works. The proxy strips it and substitutes the upstream credential.
+On Hermes v1.0.1 or later, use the proxy's own API key as the client's key: start the proxy, then click **Copy API key** on the endpoint card. On older hosts any string works. The proxy strips it and substitutes the upstream credential.
 
 ## What it isn't
 
