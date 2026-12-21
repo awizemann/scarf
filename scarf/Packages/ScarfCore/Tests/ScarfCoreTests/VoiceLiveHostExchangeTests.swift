@@ -225,7 +225,7 @@ import Foundation
         }
     }
 
-    // MARK: the real script, run by /bin/sh against a fake tools.voice_live
+    // MARK: the real script, run by /bin/sh against a fake Hermes voice module
 
     #if os(macOS)
     @Test func realScriptDeliversTheOfferByteExactAndReturnsTheAnswer() async throws {
@@ -235,6 +235,25 @@ import Foundation
         #expect(answer.sessionID == "sess_fake")
         #expect(try String(contentsOf: env.seenOffer, encoding: .utf8) == Self.offer)
         #expect(try String(contentsOf: env.seenHome, encoding: .utf8) == env.home.path)
+    }
+
+    /// v0.23.6 moved the module and a bare `python -c` has no alias for the
+    /// old name, so each fake host has ONLY its own path.
+    @Test(arguments: [FakeHermes.oldModule, FakeHermes.newModule])
+    fileprivate func realScriptFindsTheVoiceModuleAtEitherPath(_ module: String) async throws {
+        let answer = try await FakeHermes(mode: "ok", module: module).run(offer: Self.offer)
+        #expect(answer.sessionID == "sess_fake")
+    }
+
+    /// A broken import INSIDE the new module is reported as itself: neither
+    /// retried under the old name nor called an outdated Hermes.
+    @Test func aBrokenImportInsideTheNewModuleIsNotHidden() async throws {
+        do {
+            _ = try await FakeHermes(mode: "broken_import").run(offer: Self.offer)
+            Issue.record("expected a throw")
+        } catch VoiceLiveHostError.hostInternal(let detail) {
+            #expect(detail.contains("scarf_missing_dependency"))
+        }
     }
 
     @Test func realScriptMapsNoKey() async throws {
@@ -323,7 +342,7 @@ import Foundation
     /// working directory first on `sys.path`: a `~/tools/voice_live.py`
     /// must not shadow Hermes's. The script `cd /`s first.
     @Test func aToolsPackageInTheWorkingDirectoryCannotShadowHermes() async throws {
-        let env = try await FakeHermes(mode: "ok")
+        let env = try await FakeHermes(mode: "ok", module: FakeHermes.oldModule)
         let cwd = env.root.appendingPathComponent("home-with-tools")
         let tools = cwd.appendingPathComponent("tools")
         try FileManager.default.createDirectory(at: tools, withIntermediateDirectories: true)
@@ -341,16 +360,20 @@ import Foundation
     }
 
     /// A fake Hermes install: `venv/bin/hermes` (`#!/bin/sh`), a sibling
-    /// `python` that runs the system python3 with a fake `tools.voice_live`
-    /// on PYTHONPATH.
-    private final class FakeHermes {
+    /// `python` that runs the system python3 with a fake voice module, at
+    /// one path only, on PYTHONPATH.
+    fileprivate final class FakeHermes {
+        /// Up to v0.23.5, and from v0.23.6.
+        static let oldModule = "tools/voice_live.py"
+        static let newModule = "speech/voice/live.py"
+
         let root: URL
         let home: URL
         let seenOffer: URL
         let seenHome: URL
         let released: URL
 
-        init(mode: String) throws {
+        init(mode: String, module: String = FakeHermes.newModule) throws {
             root = FileManager.default.temporaryDirectory.appendingPathComponent("scarf-vl-\(UUID().uuidString)")
             home = root.appendingPathComponent("home dir")
             seenOffer = root.appendingPathComponent("offer.sdp")
@@ -358,7 +381,8 @@ import Foundation
             released = root.appendingPathComponent("released.txt")
             let fm = FileManager.default
             let bin = root.appendingPathComponent("venv/bin")
-            let pkg = root.appendingPathComponent("site/tools")
+            let site = root.appendingPathComponent("site")
+            let file = site.appendingPathComponent(module)
             try fm.createDirectory(at: bin, withIntermediateDirectories: true)
             try fm.createDirectory(at: home, withIntermediateDirectories: true)
             try Self.write(bin.appendingPathComponent("hermes"), "#!/bin/sh\nexit 0\n")
@@ -367,10 +391,16 @@ import Foundation
             PYTHONPATH='\(root.appendingPathComponent("site").path)' exec python3 "$@"
             """)
             if mode != "missing" {
-                try fm.createDirectory(at: pkg, withIntermediateDirectories: true)
-                try Self.write(pkg.appendingPathComponent("__init__.py"), "")
-                try Self.write(pkg.appendingPathComponent("voice_live.py"), """
+                try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                var package = site
+                for part in module.split(separator: "/").dropLast() {
+                    package.appendPathComponent(String(part))
+                    try Self.write(package.appendingPathComponent("__init__.py"), "")
+                }
+                try Self.write(file, """
                 import json, os, urllib.error
+                if \(pyString(mode)) == "broken_import":
+                    import scarf_missing_dependency
                 class VendorUnreachable(Exception):
                     pass
                 if \(pyString(mode)).startswith("auth_"):

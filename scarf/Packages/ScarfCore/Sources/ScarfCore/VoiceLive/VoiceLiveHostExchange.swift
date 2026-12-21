@@ -25,8 +25,8 @@ public protocol VoiceLiveSessionExchanging: Sendable {
 /// ``errorDescription`` is an English token (ScarfCore has no string
 /// catalog): the apps localize one sentence per case.
 public enum VoiceLiveHostError: Error, Equatable, Sendable, LocalizedError {
-    /// `import tools.voice_live` failed on the host: Hermes older than
-    /// 0.21.3 or the wrong interpreter.
+    /// The host's Hermes has no voice module under either of its names:
+    /// older than 0.21.3, or the wrong interpreter.
     case unsupported
     /// No OpenAI key resolves on the host (`create_webrtc_session` raises
     /// `ValueError` before calling the vendor, `voice_live.py:171-172`), so
@@ -84,7 +84,10 @@ public enum VoiceLiveHostError: Error, Equatable, Sendable, LocalizedError {
 /// GPT-Live's session exchange, run ON the Hermes host: the OpenAI key
 /// never leaves it.
 ///
-/// The script imports Hermes's own `tools.voice_live` inside the Python that
+/// The script imports Hermes's own voice module (`speech.voice.live` from
+/// v0.23.6, `tools.voice_live` before; the old name survives there only
+/// through an import finder `hermes_bootstrap.py` installs, which a bare
+/// `python -c` never loads) inside the Python that
 /// runs the server's `hermes` binary (shared discovery,
 /// ``HermesPythonDiscovery``), exports `HERMES_HOME` for the window's profile
 /// (the same scoping the dashboard route gets from `_config_profile_scope`,
@@ -223,15 +226,25 @@ public struct VoiceLiveHostExchange: VoiceLiveSessionExchanging {
             live = live if isinstance(live, dict) else {}
             return {**voice, "gpt_live": {**live, "auth": "api_key"}}
         vl.voice_section = section
+    def load_voice():
+        try:
+            import speech.voice.live as vl
+        except ModuleNotFoundError as exc:
+            if exc.name not in ("speech", "speech.voice", "speech.voice.live"):
+                raise
+            import tools.voice_live as vl
+        return vl
     def main():
         try:
             req = json.loads(sys.stdin.read() or "{}")
         except Exception as exc:
             return fail("bad_request", type(exc).__name__)
         try:
-            import tools.voice_live as vl
+            vl = load_voice()
         except Exception as exc:
-            return fail("unsupported", type(exc).__name__)
+            if getattr(exc, "name", None) in ("tools", "tools.voice_live"):
+                return fail("unsupported", type(exc).__name__)
+            return fail("internal", "%s: %s" % (type(exc).__name__, exc))
         if req.get("op") != "session":
             return fail("bad_request", "unknown op")
         sdp = req.get("sdp")
