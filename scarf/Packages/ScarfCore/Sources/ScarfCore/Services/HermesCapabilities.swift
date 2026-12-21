@@ -3124,6 +3124,11 @@ public struct HermesCapabilities: Sendable, Equatable {
     /// `hermes_cli/config_defaults.py:1077` @ v1.0.8).
     public var hasAutoVoiceDefaults: Bool { atLeastSemver(1, 0, 3) }
 
+    /// Per-job `jitter_seconds` and `cron create|edit --jitter-seconds`
+    /// (`cron/job_definition.py:26`, `hermes_cli/subcommands/cron.py:124` @
+    /// v1.0.8; absent at v1.0.7).
+    public var hasCronJitter: Bool { atLeastSemver(1, 0, 8) }
+
     // MARK: v0.23.6 flags
     //
     // Absent at v0.23.5, the tag before v0.23.6. v0.23.6 is the newest tag,

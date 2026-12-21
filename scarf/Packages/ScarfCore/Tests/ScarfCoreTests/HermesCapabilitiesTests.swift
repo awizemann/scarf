@@ -1697,6 +1697,7 @@ import Foundation
             (\.hasProxyCallerToken, "1.0.0", "1.0.1"),
             (\.hasDashboardLaunchLink, "1.0.0", "1.0.1"),
             (\.hasAutoVoiceDefaults, "1.0.2", "1.0.3"),
+            (\.hasCronJitter, "1.0.7", "1.0.8"),
         ]
         for (flag, below, at) in floors {
             #expect(!caps(below)[keyPath: flag])

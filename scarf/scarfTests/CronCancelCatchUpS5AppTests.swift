@@ -59,6 +59,24 @@ import ScarfCore
     static let supported = CronViewModel.EditorSupport(catchUp: true)
     static let older = CronViewModel.EditorSupport()
 
+    /// v1.0.8 `--jitter-seconds`: only a duplicate of a job that has it, only
+    /// on a host that knows the flag.
+    @Test func createPassesJitterOnlyWhenSupportedAndSet() async throws {
+        var form = Self.form(catchUp: nil)
+        form.jitterSeconds = 90
+        let jittered = form
+        let on = try await run({ $0.createJob(from: jittered, support: .init(jitter: true)) },
+                               prefix: ["cron", "create"])
+        let flag = try #require(on.firstIndex(of: "--jitter-seconds=90"))
+        #expect(flag < (on.firstIndex(of: "--") ?? .max))
+        let old = try await run({ $0.createJob(from: jittered, support: Self.older) },
+                                prefix: ["cron", "create"])
+        #expect(!old.contains { $0.hasPrefix("--jitter") })
+        let unset = try await run({ $0.createJob(from: Self.form(catchUp: nil), support: .init(jitter: true)) },
+                                  prefix: ["cron", "create"])
+        #expect(!unset.contains { $0.hasPrefix("--jitter") })
+    }
+
     @Test func createPassesCatchUpOnlyWhenSupportedAndSet() async throws {
         let on = try await run({ $0.createJob(from: Self.form(catchUp: false), support: Self.supported) },
                                prefix: ["cron", "create"])
