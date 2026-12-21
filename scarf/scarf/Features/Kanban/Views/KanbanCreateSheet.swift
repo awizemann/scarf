@@ -216,6 +216,7 @@ struct KanbanCreateSheet: View {
         VStack(alignment: .leading, spacing: 4) {
             ScarfSectionHeader("Description", subtitle: "Markdown supported")
             TextEditor(text: $bodyText)
+                .accessibilityIdentifier("kanban.create.body")
                 .scrollContentBackground(.hidden)
                 .padding(ScarfSpace.s2)
                 .frame(minHeight: 120, maxHeight: 200)

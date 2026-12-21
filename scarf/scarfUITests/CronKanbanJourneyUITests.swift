@@ -510,6 +510,9 @@ final class CronKanbanJourneyUITests: ScarfUITestCase {
             XCTAssertTrue(unassigned.exists, "The assignee menu never offered Unassigned.")
             unassigned.click()
 
+            _ = fill(app.textViews.matching(identifier: "kanban.create.body").firstMatch,
+                     "## Plan\nUse **boldword** and `codeword`.\n- first item")
+
             tap(app, "kanban.create.submit")
         }
 
@@ -609,6 +612,16 @@ final class CronKanbanJourneyUITests: ScarfUITestCase {
             }
             XCTAssertTrue(inspectorUp,
                           "Inspector never opened (or offered no Block action) for \(task.id). On screen: \(visibleIdentifiers(app))")
+
+            // #152: the description renders as Markdown, not as its source.
+            let rendered = app.staticTexts.matching(NSPredicate(
+                format: "value CONTAINS %@ OR label CONTAINS %@", "Use boldword and codeword", "Use boldword and codeword")).firstMatch
+            let shown = rendered.waitForExistence(timeout: 10)
+            let shot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+            shot.name = "kanban inspector — markdown body"
+            shot.lifetime = .keepAlways
+            add(shot)
+            XCTAssertTrue(shown, "The card description did not render as Markdown.")
 
             // Click Block until its sheet is actually up. The board polls
             // every five seconds and rebuilds the inspector under us; a

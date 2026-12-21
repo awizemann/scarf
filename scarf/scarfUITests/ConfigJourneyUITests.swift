@@ -638,7 +638,9 @@ final class ConfigJourneyUITests: ScarfUITestCase {
         let toggle = element(app, "plugins.autoUpdate")
         XCTAssertTrue(toggle.waitForExistence(timeout: 30),
                       "No plugins.autoUpdate switch on a v0.23.0 host — `plugins auto-update` printed no state Scarf could read.")
-        let before = configValue(atPath: ["plugins", "auto_apply"]) == "true"
+        // The switch, not the file: with the key unset, Hermes answers off
+        // below v1.0.4 and on from it.
+        let before = ["1", "true"].contains(String(describing: toggle.value ?? "").lowercased())
 
         toggle.click()
         let flipped = waitUntil(timeout: 30, describing: "plugins.auto_apply == \(!before)") {
