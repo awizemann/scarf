@@ -31,6 +31,19 @@ import Testing
             "grok", providerID: "xai", providerName: "xAI"))
     }
 
+    /// Hermes routes bare `openai` through OpenRouter; that is not a name.
+    @Test func openAIDoesNotFindOpenRouter() {
+        func openRouter(_ query: String) -> Bool {
+            ModelCatalogService.providerMatchesSearch(
+                query, providerID: "openrouter", providerName: "OpenRouter")
+        }
+        #expect(!openRouter("openai"))
+        #expect(openRouter("openrouter"))
+        #expect(openRouter("open"))
+        #expect(ModelCatalogService.providerMatchesSearch(
+            "openai", providerID: "openai-api", providerName: "OpenAI"))
+    }
+
     @Test func emptyQueryMatchesEverything() {
         #expect(codex(""))
         #expect(codex("   "))

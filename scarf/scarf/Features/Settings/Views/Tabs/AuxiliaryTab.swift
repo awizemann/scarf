@@ -428,7 +428,7 @@ struct AuxiliaryTab: View {
         let value = viewModel.config.imageGenModel
         // S06-F7: rows later Hermes tags added, each at its own floor.
         let models = ModelCatalogService.imageGenModels(
-            capabilities: capabilitiesStore?.capabilities ?? .empty
+            capabilities: capabilitiesStore?.capabilities ?? .empty, current: value
         )
         Picker("Model", selection: Binding(
             get: { value },

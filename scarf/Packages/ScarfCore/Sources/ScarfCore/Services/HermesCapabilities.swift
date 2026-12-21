@@ -3124,6 +3124,12 @@ public struct HermesCapabilities: Sendable, Equatable {
     /// `hermes_cli/config_defaults.py:1077` @ v1.0.8).
     public var hasAutoVoiceDefaults: Bool { atLeastSemver(1, 0, 3) }
 
+    /// FAL's GPT Image 1.5 is retired: Hermes runs `openai/gpt-image-2` for
+    /// both `fal-ai/gpt-image-1.5` and `fal-ai/gpt-image-2`
+    /// (`RETIRED_FAL_MODELS`, `tools/image_generation_catalog.py:414-417` @
+    /// v1.0.5; absent at v1.0.4).
+    public var hasFALGPTImage15Retired: Bool { atLeastSemver(1, 0, 5) }
+
     /// Per-job `jitter_seconds` and `cron create|edit --jitter-seconds`
     /// (`cron/job_definition.py:26`, `hermes_cli/subcommands/cron.py:124` @
     /// v1.0.8; absent at v1.0.7).
