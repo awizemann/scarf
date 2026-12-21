@@ -6,6 +6,115 @@
     <description>Scarf macOS app updates</description>
     <language>en</language>
     <item>
+      <title>Version 3.10.1</title>
+      <sparkle:version>83</sparkle:version>
+      <sparkle:shortVersionString>3.10.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Mon, 21 Dec 2026 23:34:28 +0000</pubDate>
+      <description><![CDATA[
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1d1d1f;
+  margin: 0;
+  padding: 0 4px;
+}
+h2 {
+  font-size: 17px;
+  margin: 16px 0 6px 0;
+  border-bottom: 1px solid #e5e5e7;
+  padding-bottom: 3px;
+}
+h3 {
+  font-size: 14px;
+  margin: 14px 0 4px 0;
+  color: #424245;
+}
+h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 10px 0 2px 0;
+}
+p { margin: 6px 0; }
+ul { margin: 6px 0; padding-left: 20px; }
+li { margin: 3px 0; }
+code {
+  background: #f5f5f7;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+pre {
+  background: #f5f5f7;
+  border-radius: 5px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+pre code { background: transparent; padding: 0; }
+a { color: #0066cc; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr {
+  border: none;
+  border-top: 1px solid #e5e5e7;
+  margin: 16px 0;
+}
+strong { color: #1d1d1f; }
+@media (prefers-color-scheme: dark) {
+  body { color: #f5f5f7; background: #1c1c1e; }
+  h2 { border-bottom-color: #38383a; }
+  h3 { color: #c7c7cc; }
+  code, pre { background: #2c2c2e; }
+  hr { border-top-color: #38383a; }
+  a { color: #4499ff; }
+  strong { color: #f5f5f7; }
+}
+</style></head><body>
+<p># Scarf v3.10.1</p>
+<p><strong>GPT-Live calls start again on current Hermes, and Scarf now supports Hermes v1.0.8.</strong> This release also shows Kanban cards as formatted Markdown and fixes a model picker that kept coming back. The Hermes changes are checked against the v1.0.8 release itself, and Scarf&#x27;s test suite ran against a real v1.0.8 install. Anything that belongs to a newer Hermes appears only on a host that has it.</p>
+<h2>GPT-Live calls start again (Hermes v0.23.6 and later)</h2>
+<p>Hermes v0.23.6 moved the code behind its GPT-Live voice mode. Scarf still looked in the old place, so a call could not start on v0.23.6 or later. Scarf now looks in the new place first, then the old one.</p>
+<p>From v1.0.3, Hermes also prefers a ChatGPT sign-in for these calls when the host has one. That sign-in uses a different kind of connection, which Scarf doesn&#x27;t support yet, so Scarf keeps using the host&#x27;s OpenAI API key.</p>
+<h2>Kanban cards show Markdown (gh#152)</h2>
+<p>Card descriptions and comments now show headings, bold text, lists and code instead of the raw Markdown. This is in Scarf for Mac now and reaches iPhone with the next ScarfGo build.</p>
+<h2>The model picker no longer reopens on every chat (gh#158)</h2>
+<p>If <code>config.yaml</code> had its model settings on one line, such as <code>model: {default: gpt-5, provider: openai-codex}</code>, Scarf couldn&#x27;t read them and asked you to pick a model at every new chat. It now reads one-line sections the same way as the usual layout.</p>
+<p>Searching the model picker also matches each word separately, so &quot;openai codex&quot; finds the ChatGPT / Codex provider. Thanks to @JonLaliberte for both fixes.</p>
+<h2>Hermes v1.0.1 to v1.0.8</h2>
+<ul>
+  <li><strong>Saving settings (v1.0.4+).</strong> Hermes now leaves its lock file next to <code>config.yaml</code>. Scarf took that as &quot;someone is still writing&quot;, so a save could fail for up to 30 seconds. Scarf now shares Hermes&#x27;s own locks for <code>config.yaml</code> and <code>.env</code>.</li>
+  <li><strong>Hermes Proxy (v1.0.1+).</strong> The proxy now has its own API key and refuses requests without it. The Proxy screen says so and has a <strong>Copy API key</strong> button.</li>
+  <li><strong>Hermes dashboard (v1.0.1+).</strong> Dashboard pages need a one-use sign-in link. Scarf now lets Hermes open that link for you.</li>
+  <li><strong>Plugins (v1.0.8).</strong> A plugin whose manifest Hermes can&#x27;t read shows as <strong>enabled, not loading</strong>, and you can still disable it.</li>
+  <li><strong>Voice settings (v1.0.3+).</strong> With nothing set, Scarf shows Hermes&#x27;s new defaults: voice mode is <strong>auto</strong>, and the OpenAI voice follows the model.</li>
+  <li><strong>Cron (v1.0.8).</strong> Duplicating a job keeps its random delay (<code>jitter_seconds</code>).</li>
+  <li><strong>Image models (v1.0.5+).</strong> GPT Image 1.5 is no longer offered, because Hermes now runs GPT Image 2 in its place.</li>
+</ul>
+<h2>Under the hood</h2>
+<ul>
+  <li>The provider-table check passes against both v1.0.8 and v1.0.0.</li>
+  <li>The new Mac texts are translated into all six languages.</li>
+  <li>The UI tests now check that a Kanban description is shown as Markdown.</li>
+</ul>
+<h2>Upgrade notes</h2>
+<ul>
+  <li>Updates arrive via Sparkle&#x27;s built-in updater; or grab the zip from this release.</li>
+  <li>macOS 15.0+ (Apple Silicon and Intel).</li>
+  <li>Compatible with Hermes v0.6.0 through v1.0.8. Features named above need the Hermes version given next to them.</li>
+  <li>The iPhone side of these changes arrives with the next ScarfGo build.</li>
+</ul>
+<h2>Privacy</h2>
+<p>Scarf for macOS collects <strong>usage statistics</strong> (event names + fixed-vocabulary properties, never content, paths, or hostnames) to guide development. A random per-install identifier is stored on your Mac and sent only as a hash, so active installs can be counted and followed over time without knowing who you are. Opt out any time in <strong>Settings → Advanced → Usage Analytics</strong>. ScarfGo for iOS collects nothing. Details in the <a href="https://awizemann.github.io/scarf/privacy/">Privacy Policy</a>. The one voice feature that sends data to a third party is <a href="https://github.com/awizemann/scarf/wiki/Chat#voice-conversation-mac-and-scarfgo">Live Voice (GPT-Live mode)</a>, and only when you start it: your voice streams directly from your Mac or phone to OpenAI, with recent chat messages as context and Hermes&#x27;s replies so the voice can speak them, and both apps ask before the first session.</p>
+</body></html>
+      ]]></description>
+      <enclosure url="https://github.com/awizemann/scarf/releases/download/v3.10.1/Scarf-v3.10.1-Universal.zip"
+                 sparkle:edSignature="0EQ8M1nfdHvQ0vSNWSBz2v9PKtX+6tZmwIS8Zro/BIgobzlrodVuS+D3dEM91j//y+UiLx5fspY3Up7b3lKqCw=="
+                 length="37688065"
+                 type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 3.10.0</title>
       <sparkle:version>82</sparkle:version>
       <sparkle:shortVersionString>3.10.0</sparkle:shortVersionString>
