@@ -5,10 +5,10 @@ permalink: scarf/decisions/hermes-v0-21-compatibility-decisions
 tags: [hermes, capability-gating, config, versioning, settings]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesConfig.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesConfig+YAML.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ConfigDottedKeySegment.swift, scarf/scarf/Navigation/SidebarView.swift, scarf/scarf/Features/Settings/Views/Tabs/DisplayTab.swift, scarf/scarf/Features/Cron/ViewModels/CronViewModel.swift]
 source_paths_inferred: false
-source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
+source_sha: 42faf70fe43d00c304760adaac26eaf289a045b3
 created: 2026-09-01
 updated: 2026-09-26
-reviewed: 2026-12-10
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

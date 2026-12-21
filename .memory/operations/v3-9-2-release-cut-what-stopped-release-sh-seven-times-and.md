@@ -5,7 +5,7 @@ permalink: scarf/operations/v3-9-2-release-cut-what-stopped-release-sh-seven-tim
 tags: [release, gate]
 source_paths: [scripts/release.sh, scripts/ui-gate-vm.sh, scarf/scarfTests/MCPYAMLMapKeyP19Tests.swift, scarf/scarfUITests/CronKanbanJourneyUITests.swift]
 source_paths_inferred: false
-source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
+source_sha: 42faf70fe43d00c304760adaac26eaf289a045b3
 created: 2026-12-08
 updated: 2026-12-08
 reviewed: 2026-12-21

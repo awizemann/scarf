@@ -5,10 +5,10 @@ permalink: scarf/project/hermes-version-compatibility-target
 tags: [hermes, compatibility, versioning]
 source_paths: [README.md, scarf/scarf.xcodeproj/project.pbxproj, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesDataService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/LocalModelProviders.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ModelCatalogService.swift, scripts/check-hermes-tables.py, releases/v3.8.0/RELEASE_NOTES.md, documents/hermes-v0.21.1-audit-report.md, wiki/Hermes-Version-Compatibility.md]
 source_paths_inferred: false
-source_sha: 6fca9ebea81fb3c492d2d306ddee24671889794e
+source_sha: 42faf70fe43d00c304760adaac26eaf289a045b3
 created: 2026-05-29
 updated: 2026-12-20
-reviewed: 2026-12-11
+reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 

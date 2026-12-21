@@ -5,9 +5,11 @@ permalink: scarf/decisions/hermes-v1-0-0-compatibility-decisions
 tags: [hermes-v1.0, compatibility, capability-gating]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesLeftCorePlugin.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/OptionalMCPCatalog.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesConfig.swift, scarf/scarf/Features/Settings/Views/Tabs/AdvancedTab.swift, scripts/check-hermes-tables.py]
 source_paths_inferred: false
-source_sha: 500e26794283e0702750fafc7101c21a5ecdf2c5
+source_sha: 42faf70fe43d00c304760adaac26eaf289a045b3
 created: 2026-12-10
 updated: 2026-12-10
+reviewed: 2026-12-21
+reviewed_by: audit:claude-code (background)
 ---
 
 Parity work for Hermes v1.0.0 (tag 2026-12-08), branch feat/hermes-v100-parity, 2026-12-09 to 12-10. Audit: documents/reports/hermes-v1.0.0-audit.md; outcome and commit list: documents/reports/hermes-v1.0.0-outcome.md. Source-audited at the tag and checked on a live v1.0.0 install in the scarf-ui VM (UI gate Smoke/Full/Live all pass). No ACP wire change; state.db gained only sessions.project_id, which Scarf does not read.
