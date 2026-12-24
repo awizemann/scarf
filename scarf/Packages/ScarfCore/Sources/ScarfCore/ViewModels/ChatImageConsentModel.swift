@@ -44,13 +44,20 @@ public final class ChatImageConsentModel {
     }
 
     public func state(for ref: ChatImageRef) -> State {
-        switch ref.kind {
+        state(for: ChatImageTarget(ref))
+    }
+
+    /// Consent state for `target`. A remote ref is judged on
+    /// `target.remoteURL` — the one `URL` value the loader will fetch — so
+    /// the checked host and the fetched host cannot diverge.
+    public func state(for target: ChatImageTarget) -> State {
+        switch target.ref.kind {
         case .hostPath, .dataURL:
             return .loadable
         case .insecureURL:
             return .insecure
         case .remoteURL:
-            guard let url = URL(string: ref.raw),
+            guard let url = target.remoteURL,
                   url.scheme?.lowercased() == "https",
                   let host = ImageHostConsentStore.normalizedHost(url)
             else { return .unloadable }

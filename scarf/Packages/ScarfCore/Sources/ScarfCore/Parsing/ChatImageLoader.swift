@@ -49,6 +49,16 @@ public enum ChatImageLoadResult: Sendable {
 public struct ChatImageLoader: Sendable {
     public static let maxBytes: Int64 = 20 * 1024 * 1024
     public static let defaultThumbnailMaxPixels = 640
+    /// Longest side of the image the full-size viewer decodes. Bounds memory
+    /// for tiny, highly compressible files with huge pixel dimensions.
+    public static let viewerMaxPixels = 6000
+
+    /// Downsamples encoded image bytes so neither side exceeds `maxPixels`
+    /// (never upscales). `nil` when the bytes aren't a decodable raster.
+    public static func downsample(_ data: Data, maxPixels: Int) -> CGImage? {
+        guard case .success(let d) = decode(data, maxPixels: maxPixels) else { return nil }
+        return d.thumb
+    }
 
     public let transport: any ServerTransport
     public let maxBytes: Int64
@@ -73,6 +83,15 @@ public struct ChatImageLoader: Sendable {
     }
 
     public func load(_ ref: ChatImageRef) async -> ChatImageLoadResult {
+        await load(ChatImageTarget(ref))
+    }
+
+    /// Loads `target`. For a remote ref this fetches exactly
+    /// `target.remoteURL` — the same `URL` value the consent model checked
+    /// (`ChatImageConsentModel.state(for:)`); the raw
+    /// string is never re-parsed between the consent check and the fetch.
+    public func load(_ target: ChatImageTarget) async -> ChatImageLoadResult {
+        let ref = target.ref
         let bytes: Result<Data, ChatImageRefusal>
         switch ref.kind {
         case .insecureURL:
@@ -82,7 +101,7 @@ public struct ChatImageLoader: Sendable {
         case .hostPath:
             bytes = await readHostPath(ref.raw)
         case .remoteURL:
-            bytes = await fetchRemote(ref.raw)
+            bytes = await fetchRemote(target.remoteURL)
         }
         if Task.isCancelled { return .refused(.cancelled) }
         switch bytes {
@@ -151,8 +170,8 @@ public struct ChatImageLoader: Sendable {
 
     // MARK: - Remote URL
 
-    private func fetchRemote(_ raw: String) async -> Result<Data, ChatImageRefusal> {
-        guard let url = URL(string: raw), url.scheme?.lowercased() == "https", let host = url.host else {
+    private func fetchRemote(_ url: URL?) async -> Result<Data, ChatImageRefusal> {
+        guard let url, url.scheme?.lowercased() == "https", let host = url.host else {
             return .failure(.insecureURL)
         }
         let config = sessionConfiguration()
