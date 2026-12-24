@@ -765,6 +765,13 @@ final class PluginsViewModel: OutcomeMessageHosting {
             // the three.
             return String(localized: "The plugin's requested capabilities were NOT granted — Hermes fails closed without a terminal. Grant them with `hermes plugins enable` in a terminal; the plugin should otherwise degrade gracefully.")
         }
+        if detail.contains(HermesCLIMarkers.pluginsRunningElsewhereRefusal) {
+            // v1.1.0 (`hermes_cli/plugins_cmd.py:147-149`): the plugin runs
+            // another profile. Scarf never passes `--force`, so the sentence
+            // points at turning it off there rather than at the flag.
+            let verb = detail.contains("Cannot remove") ? String(localized: "removed") : String(localized: "disabled")
+            return String(localized: "The plugin was not \(verb): it is running another profile elsewhere. Turn it off for that profile first.")
+        }
         return String(detail.prefix(200))
     }
 

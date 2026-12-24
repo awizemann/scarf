@@ -725,12 +725,16 @@ public struct HermesCapabilities: Sendable, Equatable {
 
     /// Per-turn file-mutation verifier footer — Hermes appends a summary
     /// of files written on disk to every assistant turn that mutated
-    /// files (v0.14+; default on via `file_mutation_verifier` config).
-    /// Scarf detects and styles the block in chat output.
+    /// files (default on via `display.file_mutation_verifier`).
+    /// A WINDOW, not a floor: first tag v2026.5.16 = 0.14.0
+    /// (`hermes_cli/config.py:972`; absent at v2026.5.7), last tag v1.0.8
+    /// (`hermes_cli/config_defaults.py:863`, `agent/turn_explainers.py:197-201`
+    /// @ v1.0.8). REMOVED at v1.1.0: no `file_mutation_verifier` anywhere in
+    /// the v1.1.0 tree, so the flag ends before 1.1.0.
     ///
     /// **No consumer yet** — nothing in Scarf reads this flag. Kept because the
-    /// floor is source-verified and rediscovering it costs a tag walk.
-    public var hasFileMutationVerifier: Bool { atLeastSemver(0, 14, 0) }
+    /// window is source-verified and rediscovering it costs a tag walk.
+    public var hasFileMutationVerifier: Bool { atLeastSemver(0, 14, 0) && !isV110OrLater }
 
     /// Hermes surfaces a YOLO mode warning in its banner + status bar
     /// when approvals are off — `approvals.mode: off`, which YAML may also
@@ -3135,6 +3139,56 @@ public struct HermesCapabilities: Sendable, Equatable {
     /// v1.0.8; absent at v1.0.7).
     public var hasCronJitter: Bool { atLeastSemver(1, 0, 8) }
 
+    // MARK: v1.1 (v1.1.0) flags
+    //
+    // Absent at v1.0.8, the tag before v1.1.0 (no tag sits between them).
+    // v1.1.0 is the newest tag, so each removal is modelled as "v1.1.0 or
+    // later"; re-check at the next audit.
+
+    /// skills.sh and ClawHub are no longer searched: both stay in
+    /// `_SOURCE_CHOICES` only so a script gets that answer rather than a
+    /// usage error (`hermes_cli/subcommands/skills.py:12-16,44-52` @ v1.1.0).
+    /// Scarf drops `skills-sh` / `clawhub` from its hub pickers and stops
+    /// naming skills.sh in copy.
+    public var hasSkillsSHClawHubUnsearched: Bool { isV110OrLater }
+
+    /// `hermes skills check` can report `revoked` and `source_unsearched`
+    /// (`tools/skills_hub_install.py:388,391,417` @ v1.1.0). Parsing needs no
+    /// gate — an older host never emits them; the flag documents the floor.
+    ///
+    /// **No consumer yet** — `HermesSkillUpdateStatus` parses both
+    /// unconditionally. Kept because the floor is source-verified.
+    public var hasSkillsRevokedStatus: Bool { isV110OrLater }
+
+    /// `hermes plugins disable|remove` refuse a plugin some other running
+    /// profile uses ("Cannot disable plugin … while it is running profile …
+    /// elsewhere … or pass --force.") and accept `--force`
+    /// (`hermes_cli/plugins_cmd.py:131-149,655-676`,
+    /// `hermes_cli/subcommands/plugins.py:146,175` @ v1.1.0). Scarf never
+    /// passes `--force`; it maps the refusal to a failure.
+    public var hasPluginsRunningElsewhereGuard: Bool { isV110OrLater }
+
+    /// `hermes curator purge` exits non-zero when it purged only some of the
+    /// candidates (`return int(undoable and purged < len(candidates))`,
+    /// `hermes_cli/curator.py:526-528` @ v1.1.0). Scarf reads a parsable "purged N" line
+    /// behind a non-zero exit as a partial success on this host.
+    public var hasCuratorPurgePartialExit: Bool { isV110OrLater }
+
+    /// `cron.proactive` — whether Hermes may offer scheduled-job suggestions
+    /// on its own; unset means on (`suggestion_policy`,
+    /// `cron/suggestions.py:99-132` @ v1.1.0).
+    public var hasCronProactive: Bool { isV110OrLater }
+
+    /// `privacy.private_account_usage` — gateway `/usage` and `/billing`
+    /// show plan, spend and resets only in the owner's private chat; default
+    /// false (`hermes_cli/config_defaults.py:1041-1043` @ v1.1.0).
+    public var hasPrivateAccountUsage: Bool { isV110OrLater }
+
+    /// `approvals.shared_chat_always` — false hides "Always" on shared-chat
+    /// exec approvals with narrowed approvers; default true
+    /// (`hermes_cli/config_defaults.py:1628` @ v1.1.0).
+    public var hasSharedChatAlways: Bool { isV110OrLater }
+
     // MARK: v0.23.6 flags
     //
     // Absent at v0.23.5, the tag before v0.23.6. v0.23.6 is the newest tag,
@@ -3410,6 +3464,9 @@ public struct HermesCapabilities: Sendable, Equatable {
 
     /// The v1.0 floor (tag `v1.0.0`).
     public var isV100OrLater: Bool { atLeastSemver(1, 0, 0) }
+
+    /// The v1.1 floor (tag `v1.1.0`).
+    public var isV110OrLater: Bool { atLeastSemver(1, 1, 0) }
 
     /// Exactly v0.22.1 — the release whose additions v0.22.2 reverted.
     private var isExactlyV0221: Bool { semver == SemVer(major: 0, minor: 22, patch: 1) }

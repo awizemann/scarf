@@ -238,8 +238,32 @@ public actor CuratorService {
         if let disabled = Self.parsePurgeDisabled(stdout) {
             return CuratorPurgeSummary(candidates: [], days: days, disabledReason: disabled)
         }
+        if code != 0, !dryRun,
+           let partial = Self.partialPurge(
+               stdout, days: days,
+               capabilities: HermesVersionCache.shared.cached(for: context) ?? .empty) {
+            return partial
+        }
         try ensureSuccess(code: code, stdout: stdout, stderr: stderr, verb: "purge")
         return Self.parsePurge(stdout, days: days)
+    }
+
+    /// v1.1.0's partial purge: `_cmd_purge` prints `curator: purged N
+    /// archived skill(s).` and then exits 1 when the ledger is on and fewer
+    /// than every candidate went (`return int(undoable and purged <
+    /// len(candidates))`, `hermes_cli/curator.py:526-528` @ v1.1.0; the
+    /// v1.0.8 purge always returned 0 after that line). Returns the summary
+    /// flagged `isPartial` when the host is v1.1.0+ and the line parses;
+    /// `nil` otherwise, so an older host's non-zero exit still throws.
+    public nonisolated static func partialPurge(
+        _ stdout: String, days: Int?, capabilities: HermesCapabilities
+    ) -> CuratorPurgeSummary? {
+        guard capabilities.hasCuratorPurgePartialExit else { return nil }
+        let parsed = parsePurge(stdout, days: days)
+        guard let purged = parsed.purgedCount else { return nil }
+        return CuratorPurgeSummary(
+            candidates: parsed.candidates, days: parsed.days,
+            purgedCount: purged, isPartial: true)
     }
 
     // MARK: - Writes (new in v0.20.4 — caller gates on hasCuratorEntryRollback)
@@ -645,7 +669,10 @@ public actor CuratorService {
             // the indent guard alone separates rows from chrome.
             guard let first = raw.first, first == " " || first == "\t" else { continue }
             let name = raw.trimmingCharacters(in: .whitespaces)
-            guard !name.isEmpty else { continue }
+            // v1.1.0 also indents a hint under a failed delete
+            // (`  restore any removed files with: hermes curator rollback <id>`,
+            // `hermes_cli/curator.py:521-523`); a skill name has no spaces.
+            guard !name.isEmpty, !name.contains(" ") else { continue }
             candidates.append(CuratorPurgeCandidate(name: name))
         }
         return CuratorPurgeSummary(candidates: candidates, days: effectiveDays, purgedCount: purgedCount)

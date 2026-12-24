@@ -131,6 +131,16 @@ struct AgentTab: View {
                 range: 5...600,
                 step: 5
             ) { viewModel.setApprovalTimeout($0) }
+            // `approvals.shared_chat_always` (v1.1.0+,
+            // `hermes_cli/config_defaults.py:1628`): default true; false
+            // drops "Always" from shared-chat exec approvals whose approvers
+            // are narrowed, leaving per-session grants only.
+            if capabilities.hasSharedChatAlways {
+                ToggleRow(label: "Allow \"Always\" in Shared Chats", isOn: viewModel.config.approvalSharedChatAlways) {
+                    viewModel.setApprovalSharedChatAlways($0)
+                }
+                .help("When off, shared-chat exec approvals with narrowed approvers offer no Always option — grants last for the session only.")
+            }
             // `agent.clarify_timeout` (v0.14+): how long a clarify question
             // waits for an answer. Absent key shows the host default (90 on
             // v0.23.1+, 3600 from v0.18, 600 before) without writing it.

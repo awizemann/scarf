@@ -610,6 +610,11 @@ struct SettingsView: View {
         Section("Security") {
             yesNoRow("Redact secrets", vm.config.security.redactSecrets)
             yesNoRow("Redact PII", vm.config.security.redactPII)
+            // `privacy.private_account_usage` (v1.1.0+,
+            // `hermes_cli/config_defaults.py:1041-1043`); hidden below it (C1).
+            if caps.hasPrivateAccountUsage {
+                yesNoRow("Private account usage", vm.config.privateAccountUsage)
+            }
             // Gone from v0.21.6 (`hasBundledTirith`); an older or undetected
             // host shows the row as before (C1).
             if caps.hasBundledTirith {

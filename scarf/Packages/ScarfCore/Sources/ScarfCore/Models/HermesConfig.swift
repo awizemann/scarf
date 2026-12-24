@@ -2057,6 +2057,17 @@ public struct HermesConfig: Sendable {
     /// "Always ESCALATE commands touching /etc". Empty means "no extra
     /// policy" (Hermes default).
     public var approvalSmartPolicy: String
+    /// `cron.proactive` (v1.1.0+, `cron/suggestions.py:99-118`): unset or
+    /// any on-word means Hermes may offer scheduled-job suggestions.
+    public var cronProactive: Bool
+    /// `privacy.private_account_usage` (v1.1.0+,
+    /// `hermes_cli/config_defaults.py:1041-1043`): gateway `/usage` and
+    /// `/billing` answer only in the owner's private chat. Default false.
+    public var privateAccountUsage: Bool
+    /// `approvals.shared_chat_always` (v1.1.0+,
+    /// `hermes_cli/config_defaults.py:1628`): false hides "Always" on
+    /// shared-chat exec approvals with narrowed approvers. Default true.
+    public var approvalSharedChatAlways: Bool
     /// `secrets.command.*` (v0.20+, `agent/secret_sources/command.py`
     /// `config_schema()`, first released v2026.7.30). See
     /// `CommandSecretsSettings`. Not defaulted in `config_defaults.py`
@@ -2187,6 +2198,9 @@ public struct HermesConfig: Sendable {
         namedCustomProviders: Set<String> = [],
         hasUnreadCustomProviders: Bool = false,
         approvalSmartPolicy: String = "",
+        cronProactive: Bool = true,
+        privateAccountUsage: Bool = false,
+        approvalSharedChatAlways: Bool = true,
         commandSecrets: CommandSecretsSettings = .empty,
         telemetry: TelemetrySettings = .empty,
         database: DatabaseSettings = .empty,
@@ -2281,6 +2295,9 @@ public struct HermesConfig: Sendable {
         self.namedCustomProviders = namedCustomProviders
         self.hasUnreadCustomProviders = hasUnreadCustomProviders
         self.approvalSmartPolicy = approvalSmartPolicy
+        self.cronProactive = cronProactive
+        self.privateAccountUsage = privateAccountUsage
+        self.approvalSharedChatAlways = approvalSharedChatAlways
         self.commandSecrets = commandSecrets
         self.telemetry = telemetry
         self.database = database

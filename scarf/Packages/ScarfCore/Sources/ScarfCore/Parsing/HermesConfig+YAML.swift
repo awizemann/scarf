@@ -1130,6 +1130,14 @@ public extension HermesConfig {
             // `approvals.smart_policy` (v0.20+, config_defaults.py:2053) —
             // free-form policy text for the smart-approval guardian.
             approvalSmartPolicy: str("approvals.smart_policy"),
+            // v1.1.0 keys. `cron.proactive` is off only for an off-word,
+            // unset = on (`_PROACTIVE_OFF`, `cron/suggestions.py:95-118`; a
+            // value that is neither reads "unavailable" there and shows as on
+            // here). The other two are plain bools
+            // (`hermes_cli/config_defaults.py:1043`, `:1628`).
+            cronProactive: boolTrueDefault("cron.proactive"),
+            privateAccountUsage: boolish("privacy.private_account_usage", default: false),
+            approvalSharedChatAlways: boolTrueDefault("approvals.shared_chat_always"),
             // -- P3b additions (v0.20+, all first released v2026.7.30) --
             commandSecrets: commandSecrets,
             telemetry: telemetry,

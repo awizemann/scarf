@@ -727,7 +727,10 @@ struct SkillsView: View {
                 ContentUnavailableView(
                     "Browse the Hub",
                     systemImage: "books.vertical",
-                    description: Text("Search or browse skills published to registries like skills.sh, GitHub, and the official hub.")
+                    // v1.1.0 no longer searches skills.sh (`hermes_cli/subcommands/skills.py:22-26`).
+                    description: (capabilitiesStore?.capabilities.hasSkillsSHClawHubUnsearched ?? false)
+                        ? Text("Search or browse skills published to registries like GitHub, well-known endpoints, and the official hub.")
+                        : Text("Search or browse skills published to registries like skills.sh, GitHub, and the official hub.")
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

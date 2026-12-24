@@ -1214,7 +1214,10 @@ final class ChatSession {
     /// in flight, for the client in `heldSendsClient` (R10 carry-over).
     ///
     /// Hermes streams a session's whole stored history as live updates
-    /// inside `session/load` (acp_adapter/server.py:579-589 @ v2026.9.24).
+    /// inside `session/load` (`load_session`,
+    /// acp_adapter/gateway_server.py:479-482, replaying through
+    /// `_history_replay_updates`, `:447-452` and acp_adapter/history.py:129 @
+    /// v1.1.0; was acp_adapter/server.py:579-589 @ v2026.9.24).
     /// The autostart and reconnect paths install their client before that
     /// replay has been handled; a send in that window called
     /// `markPromptSent`, which opens the replay gate, and the rest of the

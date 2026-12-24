@@ -142,17 +142,24 @@ public struct CuratorPurgeSummary: Sendable, Equatable {
     public let days: Int?
     public let purgedCount: Int?
     public let disabledReason: String?
+    /// True when Hermes exited non-zero yet printed its `curator: purged N`
+    /// line — v1.1.0's partial success, where some candidates were kept or
+    /// failed to delete (`hermes_cli/curator.py:513-528` @ v1.1.0). Never set
+    /// on a pre-v1.1.0 host (see `CuratorService.partialPurge`).
+    public let isPartial: Bool
 
     public init(
         candidates: [CuratorPurgeCandidate],
         days: Int?,
         purgedCount: Int? = nil,
-        disabledReason: String? = nil
+        disabledReason: String? = nil,
+        isPartial: Bool = false
     ) {
         self.candidates = candidates
         self.days = days
         self.purgedCount = purgedCount
         self.disabledReason = disabledReason
+        self.isPartial = isPartial
     }
 
     public var count: Int { candidates.count }

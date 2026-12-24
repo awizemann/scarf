@@ -841,7 +841,18 @@ public enum HermesCLIMarkers {
     /// verdict must run `failureWins`.
     public static let pluginsDisableFailure = [
         "is not installed or bundled.",
+        pluginsRunningElsewhereRefusal,
     ]
+
+    /// v1.1.0's refusal to disable or remove a plugin that runs a profile
+    /// elsewhere: `Error: Cannot disable plugin 'x' while it is running
+    /// profile 'p' elsewhere. Turn it off for profile 'p' first, or pass
+    /// --force.` (`_refuse_while_running_profiles`,
+    /// `hermes_cli/plugins_cmd.py:135-149`, printed through `_fail` → exit 1
+    /// at `:941-944` @ v1.1.0). Absent at v1.0.8. Both verbs exit 1, but
+    /// `disable` is judged by markers, so the phrase rides in
+    /// ``pluginsDisableFailure`` too. Scarf never passes `--force`.
+    public static let pluginsRunningElsewhereRefusal = "elsewhere. Turn it off for"
 
     /// `✓ Plugin <name> updated.` (:828) or
     /// `✓ Plugin <name> is already up to date.` (:826) — `cmd_update`'s two
@@ -2311,6 +2322,9 @@ public enum HermesMCPInstallVerdict {
     /// `identifier` is the subparser's only positional and nothing follows
     /// it (`hermes_cli/subcommands/mcp.py:73-75` @ v2026.9.24), so `--` is
     /// safe here for the same reason as ``HermesMCPRemoveVerdict/argv(name:)``.
+    /// Pre-v1.0 hosts only: `mcp install` is not a subparser from v1.0.0 on
+    /// (`hermes_cli/subcommands/mcp.py:11-63` @ v1.1.0 has no `install`;
+    /// gated by `hasMCPCatalogRemoved`).
     public static func argv(identifier: String) -> [String] {
         ["mcp", "install", "--", identifier]
     }

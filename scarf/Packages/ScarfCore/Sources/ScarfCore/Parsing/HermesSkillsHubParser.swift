@@ -440,10 +440,11 @@ public struct HermesSkillUpdate: Identifiable, Sendable, Equatable {
     }
 }
 
-/// The five `status` words `check_for_skill_updates` can emit
+/// The `status` words `check_for_skill_updates` can emit
 /// (`tools/skills_hub_install.py:277-302` at `v2026.9.7`). `orphaned` and
 /// `invalid_install` arrived after `v2026.6.19`, where only the other three
 /// exist — an older host simply never emits them, so no gate is needed.
+/// `revoked` and `source_unsearched` arrived at v1.1.0 on the same terms.
 public enum HermesSkillUpdateStatus: String, Sendable, Equatable, CaseIterable {
     /// The upstream bundle hashes differently from what is installed.
     case updateAvailable = "update_available"
@@ -454,6 +455,17 @@ public enum HermesSkillUpdateStatus: String, Sendable, Equatable, CaseIterable {
     case unavailable
     /// The recorded `install_path` does not resolve at all.
     case invalidInstall = "invalid_install"
+    /// The skill (or its hash / repository) is on Hermes's revocation list
+    /// (`tools/skills_hub_install.py:388-390,417-419` @ v1.1.0; absent at
+    /// v1.0.8). `do_check` prints the reason on its own red line after the
+    /// table (`_print_revoked`, `hermes_cli/skills_hub.py:1232-1237`), and
+    /// `do_update` never installs it (`:1298`). Never actionable.
+    case revoked
+    /// Installed from skills.sh or ClawHub, which Hermes no longer searches,
+    /// so the skill was not checked (`tools/skills_hub_install.py:391-393` @
+    /// v1.1.0; printed as "Not checked: <name> — <reason>",
+    /// `hermes_cli/skills_hub.py:1255-1257`). Absent at v1.0.8.
+    case sourceUnsearched = "source_unsearched"
 
     /// Only `update_available` is something `hermes skills update` acts on.
     public var isActionable: Bool { self == .updateAvailable }
@@ -470,6 +482,12 @@ public enum HermesSkillUpdateStatus: String, Sendable, Equatable, CaseIterable {
             return String(localized: "Its source registry did not answer, so no update could be checked.")
         case .invalidInstall:
             return String(localized: "The lock file records an install path that cannot be resolved.")
+        case .revoked:
+            return String(
+                localized: "Revoked by Hermes — this skill will not be updated. Run hermes skills check for the reason.")
+        case .sourceUnsearched:
+            return String(
+                localized: "Not checked — Hermes no longer searches its source registry (skills.sh or ClawHub).")
         }
     }
 }

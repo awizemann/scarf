@@ -172,4 +172,21 @@ struct SkillsViewModelHubFilterTests {
             "browse-sh", "nvidia", "openai", "anthropic", "huggingface", "voltagent",
             "gstack", "minimax"]))
     }
+
+    /// v1.1.0 stops searching skills.sh and ClawHub
+    /// (`hermes_cli/subcommands/skills.py:12-16` @ v1.1.0): both leave the
+    /// picker, every other choice stays in order. v1.0.8 keeps all fifteen.
+    @Test func hubSourcesDropSkillsSHAndClawHubOnV110() {
+        let vm = makeViewModel()
+        vm.capabilities = HermesCapabilities.parseLine("Hermes Agent v1.0.8")
+        #expect(vm.hubSources.count == 15)
+        #expect(vm.hubSources.contains("skills-sh"))
+        #expect(vm.hubSources.contains("clawhub"))
+
+        vm.capabilities = HermesCapabilities.parseLine("Hermes Agent v1.1.0")
+        #expect(vm.hubSources == [
+            "all", "official", "well-known", "github", "lobehub",
+            "browse-sh", "nvidia", "openai", "anthropic", "huggingface", "voltagent",
+            "gstack", "minimax"])
+    }
 }

@@ -170,6 +170,12 @@ struct AdvancedTab: View {
             Group {
                 SettingsSection(title: "Cron", icon: "clock") {
                     ToggleRow(label: "Wrap Response", isOn: viewModel.config.cronWrapResponse) { viewModel.setCronWrapResponse($0) }
+                    // `cron.proactive` (v1.1.0+, `cron/suggestions.py:99-132`):
+                    // unset = on. Off stops Hermes offering jobs it was not asked for.
+                    if capabilities.hasCronProactive {
+                        ToggleRow(label: "Suggest Scheduled Jobs", isOn: viewModel.config.cronProactive) { viewModel.setCronProactive($0) }
+                            .help("Let Hermes suggest scheduled jobs on its own. Jobs you ask for are offered either way.")
+                    }
                 }
 
                 if capabilities.isV0211OrLater {

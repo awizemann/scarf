@@ -140,7 +140,7 @@ Scarf is a multi-window app — each window binds to one Hermes server. Your loc
 ## Requirements & compatibility
 
 - **macOS 15+** (Scarf) · **iOS 18.6+** (ScarfGo) · Xcode 16+ to build from source.
-- **[Hermes](https://github.com/NousResearch/hermes-agent) v0.6.0+** on each host. Current target: **v1.0.8** (2026-12-20) — every newer surface is capability-gated or schema-detected, so older hosts keep working with newer-only UI hidden.
+- **[Hermes](https://github.com/NousResearch/hermes-agent) v0.6.0+** on each host. Current target: **v1.1.0** (2026-12-23) — every newer surface is capability-gated or schema-detected, so older hosts keep working with newer-only UI hidden.
 
 | Hermes | Status |
 |--------|--------|
@@ -165,7 +165,8 @@ Scarf is a multi-window app — each window binds to one Hermes server. Your loc
 | v0.23.1 – v0.23.4 (2026-11-23) | Verified — webhook masked secret and `--signature`, profile delete-incomplete rows, `cache_ttl: auto` default, 90 s clarify timeout, Yuanbao as a plugin, cron `wrap_response`, gateway restart-when-idle, inline `-c` launcher gateways; source-audited at every tag and checked against a live v0.23.4 install |
 | v0.23.5 – v0.23.6 (2026-11-27 → 12-01) | Verified — Feishu, QQ Bot, Weixin, DingTalk and WeCom move to plugins, RetainDB and ByteRover memory providers move to plugins, retired slash-command names, `config set` applied live by a running gateway; source-audited at both tags and checked against a live v0.23.6 install |
 | v1.0.0 (2026-12-08) | Verified — MCP catalog removed (Scarf's own presets, added directly), sub-agent step limit unlimited by default, Google / Gemini moved to a default plugin; source-audited at the tag and checked against a live v1.0.0 install |
-| v1.0.8 (2026-12-20) | **Verified — current target** — config saves share Hermes's lock files, GPT-Live calls stay on the OpenAI API key, the proxy's own API key, one-use dashboard sign-in links, new voice defaults; source-audited at the tag and checked against a live v1.0.8 install |
+| v1.0.8 (2026-12-20) | Verified — config saves share Hermes's lock files, GPT-Live calls stay on the OpenAI API key, the proxy's own API key, one-use dashboard sign-in links, new voice defaults; source-audited at the tag and checked against a live v1.0.8 install |
+| v1.1.0 (2026-12-23) | **Verified — current target** — skills.sh and ClawHub leave the hub pickers, revoked and not-checked skills show in Updates, plugin disable/remove refusals while a plugin runs another profile, partial curator purges, and Settings toggles for suggested scheduled jobs, private account usage and shared-chat "Always" approvals; source-audited at the tag, not yet checked against a live v1.1.0 install |
 
 Scarf reads Hermes's SQLite database and CLI output with automatic schema detection. If a Hermes update changes either, the Health view shows compatibility warnings.
 

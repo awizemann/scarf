@@ -838,6 +838,8 @@ final class SettingsViewModel {
     /// the two behave identically (Hermes treats an absent key and an
     /// empty string the same way — both mean "no extra policy").
     func setApprovalSmartPolicy(_ value: String) { setSetting("approvals.smart_policy", value: value) }
+    /// v1.1.0+ (`hermes_cli/config_defaults.py:1628`). Caller gates on `hasSharedChatAlways`.
+    func setApprovalSharedChatAlways(_ value: Bool) { setSetting("approvals.shared_chat_always", value: value ? "true" : "false") }
 
     // MARK: - Terminal
 
@@ -1125,6 +1127,8 @@ final class SettingsViewModel {
 
     func setRedactSecrets(_ value: Bool) { setSetting("security.redact_secrets", value: value ? "true" : "false") }
     func setRedactPII(_ value: Bool) { setSetting("privacy.redact_pii", value: value ? "true" : "false") }
+    /// v1.1.0+ (`hermes_cli/config_defaults.py:1043`). Caller gates on `hasPrivateAccountUsage`.
+    func setPrivateAccountUsage(_ value: Bool) { setSetting("privacy.private_account_usage", value: value ? "true" : "false") }
     // `security.tirith_*` — dead keys from v0.21.6 (`_migrate_to_50` deletes
     // them; see `HermesCapabilities.hasBundledTirith`), so a host without
     // the bundled scanner is never written one. The section is hidden there
@@ -1526,6 +1530,8 @@ final class SettingsViewModel {
     /// must not produce one.
     func setDelegationCompressionThresholdTokens(_ value: Int) { setSetting("delegation.compression_threshold_tokens", value: String(value)) }
     func setCronWrapResponse(_ value: Bool) { setSetting("cron.wrap_response", value: value ? "true" : "false") }
+    /// v1.1.0+ (`cron/suggestions.py:95-96` reads on/off words). Caller gates on `hasCronProactive`.
+    func setCronProactive(_ value: Bool) { setSetting("cron.proactive", value: value ? "true" : "false") }
 
     // MARK: - v0.17 config surfaces
     /// v0.17 — curator LLM consolidation pass (opt-in; deterministic pruning stays on).

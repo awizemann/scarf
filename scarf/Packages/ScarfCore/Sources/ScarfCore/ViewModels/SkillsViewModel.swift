@@ -161,8 +161,15 @@ public final class SkillsViewModel {
     /// - the seven provider filters arrived together at v0.18
     ///   (`hasSkillsProviderSources`) — they are GitHub taps stored under
     ///   `source="github"`, not separate registries.
+    /// - from v1.1.0 `skills-sh` and `clawhub` are no longer searched
+    ///   (`hasSkillsSHClawHubUnsearched`; `hermes_cli/subcommands/skills.py:12-16`
+    ///   @ v1.1.0) — argparse still accepts them, but picking one only earns
+    ///   a refusal, so they leave the picker.
     public var hubSources: [String] {
         var sources = ["all", "official", "skills-sh", "well-known", "github", "clawhub", "lobehub"]
+        if capabilities.hasSkillsSHClawHubUnsearched {
+            sources.removeAll { $0 == "skills-sh" || $0 == "clawhub" }
+        }
         if capabilities.hasSkillsBrowseSHSource { sources.append("browse-sh") }
         if capabilities.hasSkillsProviderSources {
             sources += ["nvidia", "openai", "anthropic", "huggingface", "voltagent", "gstack", "minimax"]

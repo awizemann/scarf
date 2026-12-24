@@ -199,6 +199,12 @@ public final class CuratorViewModel {
             let result = try await service.purge(days: plannedPurgeDays, dryRun: false)
             let purged = result.purgedCount ?? result.count
             transientMessage = purged == 1 ? "Permanently deleted 1 skill" : "Permanently deleted \(purged) skills"
+            if result.isPartial {
+                // v1.1.0 partial purge (`hermes_cli/curator.py:526-528`):
+                // some archives were kept or failed to delete.
+                transientMessage = (transientMessage ?? "")
+                    + " — some archived skills could not be deleted; see `hermes curator purge` in a terminal"
+            }
             errorMessage = nil
             await loadArchive()
             await load()

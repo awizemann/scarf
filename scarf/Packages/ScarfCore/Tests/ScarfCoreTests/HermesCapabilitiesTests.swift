@@ -1990,4 +1990,59 @@ import Foundation
     @Test func environmentHintFlagIsOffForUndetectedCapabilities() {
         #expect(!HermesCapabilities.empty.supportsEnvironmentHint)
     }
+
+    // MARK: - v1.1 (v1.1.0) flags
+
+    @Test func parseV110ReleaseLine() {
+        let caps = HermesCapabilities.parseLine("Hermes Agent v1.1.0 (2026.12.23)")
+        #expect(caps.semver == HermesCapabilities.SemVer(major: 1, minor: 1, patch: 0))
+        #expect(caps.detected)
+        #expect(caps.isV110OrLater)
+        #expect(caps.isV100OrLater)
+    }
+
+    nonisolated(unsafe) static let v110Flags: [KeyPath<HermesCapabilities, Bool>] = [
+        \.hasSkillsSHClawHubUnsearched,
+        \.hasSkillsRevokedStatus,
+        \.hasPluginsRunningElsewhereGuard,
+        \.hasCuratorPurgePartialExit,
+        \.hasCronProactive,
+        \.hasPrivateAccountUsage,
+        \.hasSharedChatAlways,
+    ]
+
+    @Test func everyV110FlagOnAtV110() {
+        let caps = HermesCapabilities.parseLine("Hermes Agent v1.1.0")
+        for flag in Self.v110Flags { #expect(caps[keyPath: flag]) }
+        // The v1.0.x patch flags stay on across the minor bump.
+        #expect(caps.hasCronJitter)
+        #expect(caps.hasProxyCallerToken)
+        #expect(caps.hasMCPCatalogRemoved)
+    }
+
+    /// Every v1.1 surface is absent at v1.0.8 (the tag before v1.1.0), and an
+    /// undetected host sees none of them.
+    @Test func v108HostHidesEveryV110Flag() {
+        let caps = HermesCapabilities.parseLine("Hermes Agent v1.0.8")
+        #expect(!caps.isV110OrLater)
+        for flag in Self.v110Flags {
+            #expect(!caps[keyPath: flag])
+            #expect(!HermesCapabilities.empty[keyPath: flag])
+        }
+    }
+
+    /// A patch bump keeps every v1.1 flag on.
+    @Test func v110PatchKeepsEveryV110Flag() {
+        let caps = HermesCapabilities.parseLine("Hermes Agent v1.1.3")
+        for flag in Self.v110Flags { #expect(caps[keyPath: flag]) }
+    }
+
+    /// `display.file_mutation_verifier` is a window: v0.14 through v1.0.8,
+    /// gone at v1.1.0 (no `file_mutation_verifier` in the v1.1.0 tree).
+    @Test func fileMutationVerifierWindowEndsBeforeV110() {
+        #expect(!HermesCapabilities.parseLine("Hermes Agent v0.13.0 (2026.5.7)").hasFileMutationVerifier)
+        #expect(HermesCapabilities.parseLine("Hermes Agent v0.14.0 (2026.5.16)").hasFileMutationVerifier)
+        #expect(HermesCapabilities.parseLine("Hermes Agent v1.0.8").hasFileMutationVerifier)
+        #expect(!HermesCapabilities.parseLine("Hermes Agent v1.1.0").hasFileMutationVerifier)
+    }
 }

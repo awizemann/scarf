@@ -77,7 +77,10 @@ struct HubBrowseView: View {
             ContentUnavailableView {
                 Label("Browse the Hub", systemImage: "books.vertical")
             } description: {
-                Text("Search for a skill or tap Browse to see top results across registries (skills.sh, official, etc.).")
+                // v1.1.0 no longer searches skills.sh (`hermes_cli/subcommands/skills.py:22-26`).
+                Text(vm.capabilities.hasSkillsSHClawHubUnsearched
+                     ? "Search for a skill or tap Browse to see top results across registries (official, GitHub, etc.)."
+                     : "Search for a skill or tap Browse to see top results across registries (skills.sh, official, etc.).")
                     .font(.caption)
             } actions: {
                 Button {

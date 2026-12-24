@@ -41,6 +41,14 @@ struct SecurityTab: View {
         SettingsSection(title: "Redaction", icon: "eye.slash") {
             ToggleRow(label: "Redact Secrets", isOn: viewModel.config.security.redactSecrets) { viewModel.setRedactSecrets($0) }
             ToggleRow(label: "Redact PII", isOn: viewModel.config.security.redactPII) { viewModel.setRedactPII($0) }
+            // `privacy.private_account_usage` (v1.1.0+,
+            // `hermes_cli/config_defaults.py:1041-1043`): gateway /usage and
+            // /billing show plan, spend and resets only in the owner's
+            // private chat (elsewhere a DM invite). Default false.
+            if capabilitiesStore?.capabilities.hasPrivateAccountUsage ?? false {
+                ToggleRow(label: "Private Account Usage", isOn: viewModel.config.privateAccountUsage) { viewModel.setPrivateAccountUsage($0) }
+                    .help("Gateway /usage and /billing show your plan, spend and resets only in your private chat; elsewhere they reply with a DM invite.")
+            }
         }
         .disabled(viewModel.isManagedHost)
 

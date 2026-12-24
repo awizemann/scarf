@@ -123,9 +123,9 @@ struct SkillsHubParserTests {
     @Test func onlyUpdateAvailableIsActionable() {
         let statuses = HermesSkillUpdateStatus.allCases.filter(\.isActionable)
         #expect(statuses == [.updateAvailable])
-        // …and the three fault statuses each carry a remedy to show.
+        // …and the five fault statuses each carry a remedy to show.
         #expect(HermesSkillUpdateStatus.allCases.filter { $0.faultDescription != nil }
-            == [.orphaned, .unavailable, .invalidInstall])
+            == [.orphaned, .unavailable, .invalidInstall, .revoked, .sourceUnsearched])
     }
 
     /// A status word Scarf does not know must be DROPPED, never badged as an
