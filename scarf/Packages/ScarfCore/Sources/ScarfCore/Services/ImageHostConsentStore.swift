@@ -79,11 +79,20 @@ public struct ImageHostConsentStore: Sendable {
         /// Hosts a mini-app may hand to the user's default browser via
         /// `scarf.openURL` — "Always Allow example.com".
         case openURL
+        /// Remote `https` image hosts a Hermes chat reply may load inline
+        /// (gh#153). Chats have no project, so these records are keyed by
+        /// the SERVER (`ServerContext.id`) via the `serverID:` overloads;
+        /// the `projectId:` API refuses this purpose, and the server API
+        /// refuses every other purpose, so neither keying can stand in for
+        /// the other. Files on the connected Hermes host and `data:` URLs
+        /// never reach this store — only third-party hosts ask.
+        case chatImage
 
         var keyPrefix: String {
             switch self {
             case .remoteImage: return "com.scarf.imageWidget.allowedHosts."
             case .openURL: return "com.scarf.miniApp.openURLHosts."
+            case .chatImage: return "com.scarf.chat.imageHosts.server."
             }
         }
 
@@ -94,6 +103,7 @@ public struct ImageHostConsentStore: Sendable {
             switch self {
             case .remoteImage: return "scarf-image-consent-v1"
             case .openURL: return "scarf-openurl-consent-v1"
+            case .chatImage: return "scarf-chat-image-consent-v1"
             }
         }
     }
@@ -141,7 +151,7 @@ public struct ImageHostConsentStore: Sendable {
     /// A URL with no host, or one whose host doesn't normalize, is never
     /// allowed: there is nothing to have consented to.
     public nonisolated func isAllowed(url: URL, projectId: String) -> Bool {
-        guard let host = Self.normalizedHost(url) else { return false }
+        guard purpose != .chatImage, let host = Self.normalizedHost(url) else { return false }
         return allowedHosts(projectId: projectId).contains(host)
     }
 
@@ -151,6 +161,11 @@ public struct ImageHostConsentStore: Sendable {
     /// reached, is not counted — so the widget asks again rather than
     /// fetching on a record it can't attribute to the user.
     public nonisolated func allowedHosts(projectId: String) -> Set<String> {
+        guard purpose != .chatImage else { return [] }
+        return verifiedHosts(scope: projectId)
+    }
+
+    private nonisolated func verifiedHosts(scope projectId: String) -> Set<String> {
         var hosts: Set<String> = []
         for record in defaults.stringArray(forKey: key(projectId)) ?? [] {
             guard let (host, tag) = Self.split(record),
@@ -168,6 +183,11 @@ public struct ImageHostConsentStore: Sendable {
     /// would only look like consent to a human reading the plist.
     @discardableResult
     public nonisolated func allow(url: URL, projectId: String) -> String? {
+        guard purpose != .chatImage else { return nil }
+        return record(url: url, scope: projectId)
+    }
+
+    private nonisolated func record(url: URL, scope projectId: String) -> String? {
         guard let host = Self.normalizedHost(url),
               !host.contains(Self.recordSeparator),
               let tag = signer.tag(forPayload: payload(projectId: projectId, host: host))
@@ -179,13 +199,57 @@ public struct ImageHostConsentStore: Sendable {
     }
 
     public nonisolated func revoke(host: String, projectId: String) {
+        guard purpose != .chatImage else { return }
+        remove(host: host, scope: projectId)
+    }
+
+    private nonisolated func remove(host: String, scope projectId: String) {
         var records = verifiedRecords(projectId: projectId)
         records.removeValue(forKey: host.lowercased())
         write(records, projectId: projectId)
     }
 
     public nonisolated func revokeAll(projectId: String) {
+        guard purpose != .chatImage else { return }
         defaults.removeObject(forKey: key(projectId))
+    }
+
+    // MARK: - Server-scoped consent (`.chatImage`)
+
+    /// The scope string a server's records are keyed and signed under. A
+    /// `ServerID` is a UUID, which never collides with a project path, and
+    /// the `.chatImage` key prefix and payload version differ from every
+    /// project-keyed purpose anyway.
+    private nonisolated static func scope(_ serverID: ServerID) -> String {
+        serverID.uuidString.lowercased()
+    }
+
+    /// Whether `url`'s host is always-allowed for chat images on `serverID`.
+    /// Only meaningful for `.chatImage`; every other purpose answers `false`.
+    public nonisolated func isAllowed(url: URL, serverID: ServerID) -> Bool {
+        guard let host = Self.normalizedHost(url) else { return false }
+        return allowedHosts(serverID: serverID).contains(host)
+    }
+
+    public nonisolated func allowedHosts(serverID: ServerID) -> Set<String> {
+        guard purpose == .chatImage else { return [] }
+        return verifiedHosts(scope: Self.scope(serverID))
+    }
+
+    @discardableResult
+    public nonisolated func allow(url: URL, serverID: ServerID) -> String? {
+        guard purpose == .chatImage else { return nil }
+        return record(url: url, scope: Self.scope(serverID))
+    }
+
+    public nonisolated func revoke(host: String, serverID: ServerID) {
+        guard purpose == .chatImage else { return }
+        remove(host: host, scope: Self.scope(serverID))
+    }
+
+    public nonisolated func revokeAll(serverID: ServerID) {
+        guard purpose == .chatImage else { return }
+        defaults.removeObject(forKey: key(Self.scope(serverID)))
     }
 
     /// The host as it is compared and displayed: lowercased, with no
