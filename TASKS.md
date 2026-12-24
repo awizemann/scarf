@@ -126,7 +126,7 @@
 - [ ] Verify a cancelled permission card on Hermes v1.0.0 (id: t-8e3a1bc3) (added: 2026-12-10) (priority: low)
 - [ ] Fix UI gate's remote hermes acp count on a cold Hermes 1.0.0 start (id: t-c70c2f21) (added: 2026-12-11)
 - [ ] Close #146, #147, #150 on December 27 if silent (id: t-020790c1) (added: 2026-12-20)
-- [ ] Cut v3.10.1, then answer #152 and #158 (id: t-ce62dec3) (added: 2026-12-20) (priority: high)
+- [ ] #153 inline chat images: check for PR Jan 4, else build (id: t-5a45873e) (added: 2026-12-21)
 
 ## Doing
 
@@ -138,6 +138,7 @@
 
 ## Done
 
+- [x] Cut v3.10.1, then answer #152 and #158 (id: t-ce62dec3) (added: 2026-12-20) (priority: high)
 - [x] Audit Hermes v1.0.1 to v1.0.8 against Scarf (id: t-abc4433f) (added: 2026-12-20) (priority: high)
 - [x] Render Markdown on Kanban cards and comments (gh#152) (id: t-36309394) (added: 2026-12-20)
 - [x] v1.0.8 S3: proxy token, dashboard sign-in link, plugin list, cron jitter (id: t-c6d57a59) (added: 2026-12-20) (priority: high)
