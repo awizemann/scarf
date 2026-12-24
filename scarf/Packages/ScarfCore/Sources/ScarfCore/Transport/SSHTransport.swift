@@ -438,6 +438,45 @@ public struct SSHTransport: ServerTransport {
         return result.stdout
     }
 
+    /// One round-trip: the remote shell checks type/size, prints a one-line
+    /// verdict, and only then streams at most `maxBytes + 1` bytes with
+    /// `head -c` — so even a file swapped for `/dev/zero` between the check
+    /// and the read can't exceed the cap (the caller re-checks the count).
+    public func readRegularFile(_ path: String, maxBytes: Int64) throws -> RegularFileRead {
+        let p = Self.remotePathArg(path)
+        let script = """
+        p=\(p); if [ -L "$p" ]; then echo L; elif [ ! -e "$p" ]; then echo N; \
+        elif [ ! -f "$p" ]; then echo X; else s=$(wc -c < "$p" | tr -d ' '); \
+        if [ "$s" -eq 0 ]; then echo E; elif [ "$s" -gt \(maxBytes) ]; then echo "B $s"; \
+        else echo O; head -c \(maxBytes + 1) -- "$p"; fi; fi
+        """
+        let result = try runRemoteShell(script)
+        guard result.exitCode == 0 else {
+            throw TransportError.classifySSHFailure(host: config.host, exitCode: result.exitCode, stderr: result.stderrString)
+        }
+        return Self.parseRegularFileReply(result.stdout, maxBytes: maxBytes)
+    }
+
+    /// Parses `readRegularFile`'s `<verdict>\n[bytes]` reply. Internal for tests.
+    static func parseRegularFileReply(_ out: Data, maxBytes: Int64) -> RegularFileRead {
+        guard let nl = out.firstIndex(of: 0x0A),
+              let head = String(data: out[out.startIndex..<nl], encoding: .utf8)
+        else { return .refused(.unsupported) }
+        let body = out[out.index(after: nl)...]
+        switch head.first {
+        case "L": return .refused(.symlink)
+        case "N": return .refused(.notFound)
+        case "X": return .refused(.notARegularFile)
+        case "E": return .refused(.empty)
+        case "B": return .refused(.tooLarge(bytes: Int64(head.dropFirst(2)) ?? maxBytes + 1))
+        case "O":
+            if body.isEmpty { return .refused(.empty) }
+            if Int64(body.count) > maxBytes { return .refused(.tooLarge(bytes: Int64(body.count))) }
+            return .data(Data(body))
+        default: return .refused(.unsupported)
+        }
+    }
+
     public func unguardedWriteFile(_ path: String, data: Data) throws {
         // Atomic pattern:
         //   1. scp to `<path>.scarf-<nonce>.tmp` on the remote
