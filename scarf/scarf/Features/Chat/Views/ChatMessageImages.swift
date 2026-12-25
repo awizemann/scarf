@@ -128,13 +128,8 @@ private struct ChatImageTile: View {
 /// same `ChatImageTarget` the caller passed to the consent check is the one
 /// loaded, so the checked URL and the fetched URL are one value.
 private func loadChatImage(_ target: ChatImageTarget, context: ServerContext, maxPixels: Int) async -> ChatImageLoadResult {
-    let loader = ChatImageLoader(transport: context.makeTransport(), thumbnailMaxPixels: maxPixels)
-    let work = Task.detached(priority: .userInitiated) { await loader.load(target) }
-    return await withTaskCancellationHandler {
-        await work.value
-    } onCancel: {
-        work.cancel()
-    }
+    await ChatImageLoader(transport: context.makeTransport(), thumbnailMaxPixels: maxPixels)
+        .loadDetached(target)
 }
 
 /// Full-size viewer with Share and Save…. It re-fetches the original when it
@@ -193,10 +188,7 @@ private struct ChatImageViewer: View {
         }
         .task { await load() }
         .onDisappear {
-            if let shareFile {
-                let dir = shareFile.deletingLastPathComponent()
-                Task.detached { try? FileManager.default.removeItem(at: dir) }
-            }
+            if let shareFile { Task { await ChatImageShareFile.remove(shareFile) } }
         }
     }
 
@@ -245,27 +237,16 @@ private struct ChatImageViewer: View {
         switch result {
         case .loaded(let image):
             phase = .loaded(image)
-            shareFile = await Self.writeShareFile(image.data, name: filename(image))
+            let file = await ChatImageShareFile.write(image.data, name: filename(image))
+            // Viewer closed mid-write: `.task` was cancelled, so clean up.
+            if Task.isCancelled {
+                if let file { await ChatImageShareFile.remove(file) }
+                return
+            }
+            shareFile = file
         case .refused:
             phase = .failed
         }
-    }
-
-    /// ShareLink needs a file to hand the original bytes (not a re-encode)
-    /// to share services; it lives in a private temp folder removed on close.
-    private static func writeShareFile(_ data: Data, name: String) async -> URL? {
-        await Task.detached(priority: .userInitiated) { () -> URL? in
-            let dir = FileManager.default.temporaryDirectory
-                .appendingPathComponent("scarf-chat-image-\(UUID().uuidString)", isDirectory: true)
-            do {
-                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                let file = dir.appendingPathComponent(name)
-                try data.write(to: file, options: .atomic)
-                return file
-            } catch {
-                return nil
-            }
-        }.value
     }
 
     private func save(_ image: LoadedChatImage) {

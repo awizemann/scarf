@@ -52,6 +52,9 @@ public struct ChatImageLoader: Sendable {
     /// Longest side of the image the full-size viewer decodes. Bounds memory
     /// for tiny, highly compressible files with huge pixel dimensions.
     public static let viewerMaxPixels = 6000
+    /// Smaller sizes for phones (ScarfGo): thumbnails and viewer image.
+    public static let compactThumbnailMaxPixels = 400
+    public static let compactViewerMaxPixels = 4096
 
     /// Downsamples encoded image bytes so neither side exceeds `maxPixels`
     /// (never upscales). `nil` when the bytes aren't a decodable raster.
@@ -80,6 +83,26 @@ public struct ChatImageLoader: Sendable {
         self.thumbnailMaxPixels = thumbnailMaxPixels
         self.timeout = timeout
         self.sessionConfiguration = sessionConfiguration
+    }
+
+    /// `load(_:)` on a detached task, so transport reads
+    /// and ImageIO decode never run on the caller's actor (the main actor
+    /// in the UI). Cancelling the caller cancels the work.
+    /// Waits for a slot in `gate` first (at most `gate.limit` loads at once).
+    public func loadDetached(_ target: ChatImageTarget,
+                             gate: ChatImageLoadGate = .shared) async -> ChatImageLoadResult {
+        let loader = self
+        let work = Task.detached(priority: .userInitiated) { () -> ChatImageLoadResult in
+            do { try await gate.acquire() } catch { return .refused(.cancelled) }
+            let result = await loader.load(target)
+            await gate.release()
+            return result
+        }
+        return await withTaskCancellationHandler {
+            await work.value
+        } onCancel: {
+            work.cancel()
+        }
     }
 
     public func load(_ ref: ChatImageRef) async -> ChatImageLoadResult {

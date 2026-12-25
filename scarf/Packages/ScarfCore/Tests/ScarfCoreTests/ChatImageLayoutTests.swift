@@ -124,3 +124,106 @@ import ImageIO
         return out as Data
     }
 }
+
+@Suite struct ChatImageStep5Tests {
+
+    @MainActor @Test func registryKeepsOneModelPerSessionAndServer() {
+        let suite = "com.scarf.tests.chatimgreg.\(UUID().uuidString)"
+        defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+        let registry = ChatImageConsentRegistry { id in
+            ChatImageConsentModel(serverID: id, store: ImageHostConsentStore(
+                suiteName: suite, testServiceSuffix: "r-\(UUID().uuidString)", purpose: .chatImage))
+        }
+        let server = UUID()
+        let a = registry.model(serverID: server, sessionId: "s1")
+        #expect(registry.model(serverID: server, sessionId: "s1") === a)
+        a.loadOnce(host: "cdn.test")
+        let ref = ChatImageRef(kind: .remoteURL, source: .markdownImage, raw: "https://cdn.test/x.png",
+                               alt: nil, lineIndex: 0, columnRange: 0..<1)
+        #expect(a.state(for: ref) == .loadable)
+        #expect(registry.model(serverID: server, sessionId: "s2").state(for: ref) == .needsConsent(host: "cdn.test"))
+        #expect(registry.model(serverID: UUID(), sessionId: "s1").state(for: ref) == .needsConsent(host: "cdn.test"))
+    }
+
+    @Test func loadDetachedReturnsTheOriginalBytesWithBoundedImage() async throws {
+        let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR4nGP4z8DwHwyBDAYGAG7rB/kJ1lUHAAAAAElFTkSuQmCC")!
+        let ref = ChatImageRef(kind: .dataURL, source: .markdownImage,
+                               raw: "data:image/png;base64,\(png.base64EncodedString())",
+                               alt: nil, lineIndex: 0, columnRange: 0..<1)
+        let loader = ChatImageLoader(transport: LocalTransport(), thumbnailMaxPixels: 1)
+        guard case .loaded(let image) = await loader.loadDetached(ChatImageTarget(ref)) else {
+            Issue.record("not loaded"); return
+        }
+        #expect(image.data == png)
+        #expect(max(image.thumbnail.width, image.thumbnail.height) <= 1)
+    }
+
+    @Test func shareFileWritesOriginalBytesAndRemovesOnlyItsFolder() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("sf-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let bytes = Data([1, 2, 3])
+        let file = try #require(await ChatImageShareFile.write(bytes, name: "../evil/chart.png", in: base))
+        #expect(file.lastPathComponent == "chart.png")
+        #expect(file.deletingLastPathComponent().deletingLastPathComponent().standardizedFileURL == base.standardizedFileURL)
+        #expect(try Data(contentsOf: file) == bytes)
+        // Wrong base: refused even though the folder name matches.
+        await ChatImageShareFile.remove(file, in: FileManager.default.temporaryDirectory.appendingPathComponent("nope"))
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        // A look-alike folder somewhere else is refused too.
+        let elsewhere = base.appendingPathComponent("nested/scarf-chat-image-x", isDirectory: true)
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        await ChatImageShareFile.remove(elsewhere.appendingPathComponent("a.png"), in: FileManager.default.temporaryDirectory)
+        #expect(FileManager.default.fileExists(atPath: elsewhere.path))
+        // Base given via its symlinked spelling (/var vs /private/var) still matches.
+        await ChatImageShareFile.remove(file, in: URL(fileURLWithPath: base.resolvingSymlinksInPath().path))
+        #expect(!FileManager.default.fileExists(atPath: file.deletingLastPathComponent().path))
+        #expect(FileManager.default.fileExists(atPath: base.path))
+        await ChatImageShareFile.remove(base.appendingPathComponent("x"), in: base)  // not a share folder: refused
+        #expect(FileManager.default.fileExists(atPath: base.path))
+    }
+}
+
+@Suite struct ChatImageLoadGateTests {
+    private actor Meter {
+        var current = 0, peak = 0
+        func enter() { current += 1; peak = max(peak, current) }
+        func leave() { current -= 1 }
+    }
+
+    @Test func inFlightNeverExceedsTheLimit() async throws {
+        let gate = ChatImageLoadGate(limit: 3)
+        let meter = Meter()
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<12 {
+                group.addTask {
+                    guard (try? await gate.acquire()) != nil else { return }
+                    await meter.enter()
+                    #expect(await gate.inFlight <= 3)
+                    try? await Task.sleep(for: .milliseconds(15))
+                    await meter.leave()
+                    await gate.release()
+                }
+            }
+        }
+        #expect(await meter.peak == 3)
+        #expect(await gate.inFlight == 0)
+        #expect(await gate.waiting == 0)
+    }
+
+    @Test func cancelledWaiterLeavesTheQueueAndHoldsNoSlot() async throws {
+        let gate = ChatImageLoadGate(limit: 1)
+        try await gate.acquire()
+        let waiter = Task { try await gate.acquire() }
+        while await gate.waiting == 0 { await Task.yield() }
+        waiter.cancel()
+        await #expect(throws: CancellationError.self) { try await waiter.value }
+        #expect(await gate.waiting == 0)
+        await gate.release()
+        #expect(await gate.inFlight == 0)
+        // The slot is free: a new caller gets it at once.
+        try await gate.acquire()
+        #expect(await gate.inFlight == 1)
+        await gate.release()
+    }
+}

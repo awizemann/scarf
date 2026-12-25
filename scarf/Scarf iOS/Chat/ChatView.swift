@@ -31,6 +31,8 @@ struct ChatView: View {
     @Environment(\.hermesCapabilities) private var capabilitiesStore
     @State private var controller: ChatController
     @State private var showProjectPicker = false
+    /// Chat-image consent, one model per (server, session) (gh#153).
+    @State private var imageConsentRegistry = ChatImageConsentRegistry()
     /// A chat switch picked in the project picker, run once the sheet is
     /// gone so its confirmation dialog can present.
     @State private var pickerSwitch: ChatController.ChatSwitchRequest?
@@ -547,6 +549,7 @@ struct ChatView: View {
                         loadFullReasoning: { await controller.vm.reasoningContent(for: msg.id) }
                     )
                     .equatable()
+                    .environment(\.chatImageConsentRegistry, imageConsentRegistry)
                     .id(msg.id)
                     if let resumeNotice, msg.id == noticeAnchorId {
                         ResumeContinuityNoticeRow(text: resumeNotice.text)
@@ -4132,14 +4135,22 @@ private struct MessageBubble: View, Equatable {
                             .font(.system(size: 10, weight: .semibold))
                     )
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(ChatContentFormatter.segments(for: message.content).enumerated()), id: \.offset) { _, segment in
-                        switch segment {
-                        case .text(let body):
-                            Self.markdownText(body)
-                                .font(.body)
-                                .textSelection(.enabled)
-                        case .code(let lang, let body):
-                            CodeBlockView(language: lang, body: body)
+                    if message.id == 0 {
+                        // Streaming: no image scan per chunk (gh#153).
+                        textSegments(message.content)
+                    } else {
+                        // Settled: image refs extracted + laid out once per
+                        // message (cached); no refs → one text segment,
+                        // rendered exactly as before.
+                        let segments = ChatImageLayout.segments(
+                            sessionId: message.sessionId, messageId: message.id, text: message.content)
+                        ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                            switch segment {
+                            case .text(let text):
+                                textSegments(text)
+                            case .images(let targets):
+                                ChatImageStripIOS(targets: targets, sessionId: message.sessionId)
+                            }
                         }
                     }
                 }
@@ -4155,6 +4166,20 @@ private struct MessageBubble: View, Equatable {
                         .strokeBorder(ScarfColor.border, lineWidth: 1)
                 )
                 .contextMenu { messageContextMenu }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func textSegments(_ content: String) -> some View {
+        ForEach(Array(ChatContentFormatter.segments(for: content).enumerated()), id: \.offset) { _, segment in
+            switch segment {
+            case .text(let body):
+                Self.markdownText(body)
+                    .font(.body)
+                    .textSelection(.enabled)
+            case .code(let lang, let body):
+                CodeBlockView(language: lang, body: body)
             }
         }
     }
