@@ -9,17 +9,17 @@ import Testing
 
     // MARK: Markdown images
 
-    @Test func blockquotedMediaTagIsIgnoredLikeHermes() {
+    @Test func blockquotedMediaTagIsIgnoredLikeHermes() throws {
         #expect(refs("> MEDIA:/tmp/a.png").isEmpty)
         let r = refs("> quoted\nMEDIA:/tmp/a.png")
-        #expect(r.count == 1)
+        try #require(r.count == 1)
         #expect(r[0].source == .mediaTag)
         #expect(r[0].lineIndex == 1)
     }
 
-    @Test func httpsImage() {
+    @Test func httpsImage() throws {
         let r = refs("Here: ![a cat](https://example.com/cat.png) done")
-        #expect(r.count == 1)
+        try #require(r.count == 1)
         #expect(r[0].kind == .remoteURL)
         #expect(r[0].source == .markdownImage)
         #expect(r[0].raw == "https://example.com/cat.png")
@@ -57,9 +57,9 @@ import Testing
 
     // MARK: MEDIA tags (variants from Hermes v1.1.0 tests/gateway/test_media_tag_formatting_variants.py)
 
-    @Test func mediaBare() {
+    @Test func mediaBare() throws {
         let r = refs("MEDIA:/tmp/out/chart.png")
-        #expect(r.count == 1)
+        try #require(r.count == 1)
         #expect(r[0].source == .mediaTag)
         #expect(r[0].kind == .hostPath)
         #expect(r[0].raw == "/tmp/out/chart.png")

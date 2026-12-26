@@ -105,7 +105,10 @@ import ScarfCore
         let found = try #require(await svc.locateCanonicalBotChat())
         // The transport decision that fixes the release blocker: this
         // session is real, titled, and NOT loadable over ACP.
-        #expect(found.liveSource == "cli")
+        // Hermes v1.1.0 creates it through its gateway, which records the
+        // row as `local`; earlier releases wrote `cli`. Either is a CLI-born,
+        // non-ACP session, which is what picks the CLI transport.
+        #expect(["cli", "local"].contains(found.liveSource ?? ""), "liveSource: \(found.liveSource ?? "nil")")
         #expect(!found.isACPBorn)
 
         // -- 4. second message: the same transport, now a pure append ------

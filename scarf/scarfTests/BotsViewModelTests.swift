@@ -794,7 +794,11 @@ struct BotsViewModelTests {
     private static func settle(
         _ condition: () -> Bool
     ) async {
-        for _ in 0..<400 {
+        // Up to 60 s, returning as soon as the condition holds. With a real
+        // `hermes` on PATH, `load()`'s `tools list` spawn takes seconds of
+        // Python start-up, so the old 2 s ceiling expired before the load
+        // landed (it only passed when no hermes was installed).
+        for _ in 0..<12_000 {
             if condition() { return }
             try? await Task.sleep(nanoseconds: 5_000_000)
         }

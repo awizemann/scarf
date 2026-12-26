@@ -35,9 +35,9 @@ import ImageIO
         #expect(onlyImage.count == 2)  // text, images — trailing empty line dropped
     }
 
-    @Test func outOfRangeRefsStillShowLast() {
+    @Test func outOfRangeRefsStillShowLast() throws {
         let segs = ChatImageLayout.segments(text: "one", refs: [ref(.hostPath, "/a.png", line: 9)])
-        #expect(segs.count == 2)
+        try #require(segs.count == 2)
         if case .images(let t) = segs[1] { #expect(t.first?.ref.raw == "/a.png") } else { Issue.record("no images") }
     }
 
@@ -91,10 +91,10 @@ import ImageIO
         #expect(ChatImageLayout.accessibilityLabel(for: ref(.dataURL, "data:image/png;base64,AA")) == "Embedded image")
     }
 
-    @Test func fencedImageLineDoesNotSplitButRealRefOutsideDoes() {
+    @Test func fencedImageLineDoesNotSplitButRealRefOutsideDoes() throws {
         let text = "Before\n```bash\nls /tmp/fake.png\n![x](https://a.test/in.png)\n```\nSee /tmp/real.png\nEnd"
         let segs = ChatImageLayout.segments(text: text, refs: ChatImageExtractor.extract(from: text))
-        #expect(segs.count == 3)
+        try #require(segs.count == 3)
         #expect(segs[0] == .text("Before\n```bash\nls /tmp/fake.png\n![x](https://a.test/in.png)\n```\nSee /tmp/real.png"))
         if case .images(let t) = segs[1] { #expect(t.map(\.ref.raw) == ["/tmp/real.png"]) } else { Issue.record("images") }
         #expect(segs[2] == .text("End"))
