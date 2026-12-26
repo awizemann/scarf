@@ -5,10 +5,10 @@ permalink: scarf/architecture/hermes-environment-hint-replaces-the-agents-md-man
 tags: [issue-142, hermes-v0.16]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ProjectContextBlock.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/scarf/Resources/BuiltinSkills.bundle/scarf-template-author/SKILL.md]
 source_paths_inferred: false
-source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-09-29
 updated: 2026-09-29
-reviewed: 2026-12-21
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

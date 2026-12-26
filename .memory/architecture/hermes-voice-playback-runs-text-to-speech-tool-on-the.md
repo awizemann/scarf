@@ -5,10 +5,10 @@ permalink: scarf/architecture/hermes-voice-playback-runs-text-to-speech-tool-on-
 tags: [voice, tts, capabilities, security, multi-server]
 source_paths: [scarf/scarf/Core/Services/MessageSpeechService.swift, scarf/scarf/Features/Chat/Views/RichMessageBubble.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesSpeechService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesTTSCache.swift]
 source_paths_inferred: false
-source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
+source_sha: 873aa85dc5aa64b6a0b4b99e755e304daefe1c23
 created: 2026-09-18
 updated: 2026-09-27
-reviewed: 2026-12-21
+reviewed: 2026-12-25
 reviewed_by: audit:claude-code (background)
 ---
 

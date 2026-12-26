@@ -5,10 +5,10 @@ permalink: scarf/architecture/hermes-v0-21-4-non-zero-exits-that-are-not-failure
 tags: [hermes-cli, hermes-v0-21-4, capability-gating, verdicts]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesProfileDeleteVerdict.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesPeerCLI.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesCronJob.swift]
 source_paths_inferred: false
-source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
+source_sha: 90e2a7adb32ff18acbfdb6a2eceab24061acffbe
 created: 2026-09-26
 updated: 2026-09-26
-reviewed: 2026-12-21
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

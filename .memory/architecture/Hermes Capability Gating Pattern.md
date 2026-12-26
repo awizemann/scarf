@@ -5,10 +5,10 @@ permalink: scarf/architecture/hermes-capability-gating-pattern
 tags: [architecture, capabilities, versioning]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/scarf/scarfApp.swift, scarf/Scarf iOS/App/ScarfGoTabRoot.swift]
 source_paths_inferred: false
-source_sha: 178b92c056ebda6d04e15fb81c822a7fe87e35a4
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-05-29
 updated: 2026-09-27
-reviewed: 2026-11-01
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

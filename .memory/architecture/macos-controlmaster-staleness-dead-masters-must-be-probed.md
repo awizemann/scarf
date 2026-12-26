@@ -4,10 +4,10 @@ type: note
 permalink: scarf/architecture/macos-controlmaster-staleness-dead-masters-must-be-probed
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/SSHTransport.swift]
 source_paths_inferred: false
-source_sha: 178b92c056ebda6d04e15fb81c822a7fe87e35a4
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-07-12
 updated: 2026-07-12
-reviewed: 2026-11-01
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

@@ -5,10 +5,10 @@ permalink: scarf/decisions/chat-title-is-client-side-rename-retry-and-undo-are
 tags: [slash-commands, chat, gh147]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/RichChatViewModel.swift, scarf/scarf/Features/Chat/ViewModels/ChatViewModel.swift, scarf/scarf/Features/Chat/ViewModels/ChatSession.swift, scarf/Scarf iOS/Chat/ChatView.swift, scarf/scarf/Features/Chat/Views/ChatInspectorPane.swift]
 source_paths_inferred: false
-source_sha: 206bd95e572d6ad5945a8e603b5bcb2e34b6e7d5
+source_sha: 5d1e810434a86f618fc9fb739d8b8fe8eacddd92
 created: 2026-09-29
 updated: 2026-09-29
-reviewed: 2026-12-21
+reviewed: 2026-12-26
 reviewed_by: audit:claude-code (background)
 ---
 

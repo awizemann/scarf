@@ -5,10 +5,10 @@ permalink: scarf/architecture/hermes-routable-provider-table-gates-the-model-pic
 tags: [providers, hermes-v0.21.5, blind-reaudit]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ModelCatalogService.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ModelPreflight.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesRoutableProviders.swift, scripts/check-hermes-tables.py]
 source_paths_inferred: false
-source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
+source_sha: 39c907832dd352e80ad407854a708fb778f2823d
 created: 2026-09-27
 updated: 2026-09-28
-reviewed: 2026-12-21
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

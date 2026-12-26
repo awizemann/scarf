@@ -2,12 +2,12 @@
 title: iOS SSH exec drain must decode UTF-8 once over reassembled bytes, never per packet (F5)
 type: note
 permalink: scarf/architecture/ios-ssh-exec-drain-must-decode-utf-8-once-over-reassembled
-source_paths: [scarf/Packages/ScarfIOS/Sources/ScarfIOS/CitadelServerTransport.swift]
+source_paths: [scarf/Packages/ScarfIOS/Sources/ScarfIOS/CitadelServerTransport.swift, scarf/Packages/ScarfIOS/Tests/ScarfIOSTests/CitadelServerTransportUTF8SplitTests.swift]
 source_paths_inferred: false
-source_sha: 20115cd33082b0187505ec369e7081dafdb1a70c
+source_sha: 5d1e810434a86f618fc9fb739d8b8fe8eacddd92
 created: 2026-09-18
 updated: 2026-09-18
-reviewed: 2026-10-27
+reviewed: 2026-12-26
 reviewed_by: audit:claude-code (background)
 ---
 

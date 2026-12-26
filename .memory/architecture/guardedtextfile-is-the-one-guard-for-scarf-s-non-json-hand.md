@@ -5,10 +5,10 @@ permalink: scarf/architecture/guardedtextfile-is-the-one-guard-for-scarf-s-non-j
 tags: [guarded-write, dataloss, config, architecture]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/GuardedTextFile.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/GuardedJSONStore.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/SkillsViewModel.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/KanbanToolsetEnabler.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/TransportPrivateMode.swift, scarf/scarf/Core/Services/HermesEnvService.swift, scarf/scarf/Features/Settings/ViewModels/SettingsViewModel.swift]
 source_paths_inferred: false
-source_sha: 42faf70fe43d00c304760adaac26eaf289a045b3
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-09-04
 updated: 2026-09-27
-reviewed: 2026-12-21
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

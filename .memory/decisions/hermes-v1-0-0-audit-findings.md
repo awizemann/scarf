@@ -5,10 +5,10 @@ permalink: scarf/decisions/hermes-v1-0-0-audit-findings
 tags: [hermes-v1.0, audit, release-notes]
 source_paths: [scripts/check-hermes-tables.py, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/OptionalMCPCatalog.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesConfig.swift]
 source_paths_inferred: false
-source_sha: 42faf70fe43d00c304760adaac26eaf289a045b3
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-12-09
 updated: 2026-12-09
-reviewed: 2026-12-21
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

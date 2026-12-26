@@ -4,10 +4,10 @@ type: note
 permalink: scarf/architecture/push-to-talk-dictation-scarfios-on-device-only-privacy
 source_paths: [scarf/Scarf iOS/Chat/ChatView.swift, scarf/Packages/ScarfIOS/Sources/ScarfIOS/Speech/PushToTalkController.swift, scarf/Packages/ScarfIOS/Sources/ScarfIOS/Speech/OnDeviceDictation.swift, scarf/Scarf iOS/PrivacyInfo.xcprivacy]
 source_paths_inferred: false
-source_sha: e9c088bdcbf280bdbe34fe7d16b1b2ff3c08eaeb
+source_sha: 873aa85dc5aa64b6a0b4b99e755e304daefe1c23
 created: 2026-09-18
 updated: 2026-09-18
-reviewed: 2026-10-29
+reviewed: 2026-12-25
 reviewed_by: audit:claude-code (background)
 ---
 

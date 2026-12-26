@@ -5,10 +5,10 @@ permalink: scarf/architecture/hermes-cron-recovery-is-three-doors-not-one-and-sc
 tags: [hermes, cron, capability-gating, v0.21]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesCronJob.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/CronRecoveryOffer.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/IOSCronViewModel.swift, scarf/scarf/Features/Cron/ViewModels/CronViewModel.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift]
 source_paths_inferred: false
-source_sha: b508a385e77c4c7b2c3ed1ff2c09f115451ed535
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-09-10
 updated: 2026-09-13
-reviewed: 2026-12-21
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

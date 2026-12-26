@@ -4,10 +4,10 @@ type: note
 permalink: scarf/architecture/ssh-circuit-breaker-gates-all-outbound-connection-attempts
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/SSHConnectionGate.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/SSHTransport.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/SSHScriptRunner.swift]
 source_paths_inferred: false
-source_sha: 82d0b4735cb1ac7f2d1901d0b7446b6411578262
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-08-13
 updated: 2026-08-13
-reviewed: 2026-11-06
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

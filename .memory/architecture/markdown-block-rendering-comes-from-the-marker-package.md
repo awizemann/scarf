@@ -4,10 +4,10 @@ type: note
 permalink: scarf/architecture/markdown-block-rendering-comes-from-the-marker-package
 source_paths: [scarf/scarf/Core/Utilities/MarkdownContentView.swift, scarf/scarf.xcodeproj/project.pbxproj, scarf/scarfTests/MarkdownContentViewParseTests.swift]
 source_paths_inferred: false
-source_sha: 6fca9ebea81fb3c492d2d306ddee24671889794e
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-07-22
 updated: 2026-08-20
-reviewed: 2026-12-11
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

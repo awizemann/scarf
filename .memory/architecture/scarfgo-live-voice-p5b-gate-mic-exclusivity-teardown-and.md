@@ -5,10 +5,10 @@ permalink: scarf/architecture/scarfgo-live-voice-p5b-gate-mic-exclusivity-teardo
 tags: [voice, gpt-live, ios, scarfgo]
 source_paths: [scarf/Scarf iOS/Chat/ChatView.swift, scarf/Scarf iOS/Chat/VoiceLive/VoiceLiveSessionModel.swift, scarf/Scarf iOS/Chat/VoiceLive/ChatController+VoiceTurnHost.swift, scarf/Scarf iOS/Info.plist]
 source_paths_inferred: false
-source_sha: 98e4299e57b36d46d66ac4a016c5a92eb09a590f
+source_sha: 873aa85dc5aa64b6a0b4b99e755e304daefe1c23
 created: 2026-09-18
 updated: 2026-09-19
-reviewed: 2026-12-07
+reviewed: 2026-12-25
 reviewed_by: audit:claude-code (background)
 ---
 

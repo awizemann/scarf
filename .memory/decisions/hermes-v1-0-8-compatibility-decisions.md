@@ -5,9 +5,11 @@ permalink: scarf/decisions/hermes-v1-0-8-compatibility-decisions
 tags: [hermes, compatibility]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scripts/check-hermes-tables.py, scarf/scarfUITests/ConfigJourneyUITests.swift]
 source_paths_inferred: false
-source_sha: 4a033dfce0f00ed76f8f8670bea5c44c40f27ca5
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-12-20
 updated: 2026-12-20
+reviewed: 2026-12-24
+reviewed_by: audit:claude-code (background)
 ---
 
 Cycle of 2026-12-20, from v1.0.0 (2e0157dd) to v1.0.8 (a6a70598). No state.db column Scarf reads changed and nothing new in ACP goes unhandled. Findings with file and line: documents/reports/hermes-v1.0.8-audit.md. Results: documents/reports/2026-12-20-session-outcome.md. The project moved from the Friday account to Alan's Personal account on this date.

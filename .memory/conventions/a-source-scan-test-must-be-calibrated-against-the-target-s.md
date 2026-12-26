@@ -5,10 +5,10 @@ permalink: scarf/conventions/a-source-scan-test-must-be-calibrated-against-the-t
 tags: [testing, concurrency, c10, verification]
 source_paths: [scarf/scarfTests/MainActorSpawnDisciplineP22Tests.swift, scarf/scarf.xcodeproj/project.pbxproj, scarf/scarf/Features/Health/ViewModels/HealthViewModel.swift]
 source_paths_inferred: false
-source_sha: 6fca9ebea81fb3c492d2d306ddee24671889794e
+source_sha: 90e2a7adb32ff18acbfdb6a2eceab24061acffbe
 created: 2026-09-10
 updated: 2026-09-13
-reviewed: 2026-12-11
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

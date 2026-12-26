@@ -5,10 +5,10 @@ permalink: scarf/decisions/remote-image-widgets-are-a-per-project-host-beacon-ga
 tags: [security, projects, widgets, consent]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/ImageHostConsentStore.swift, scarf/scarf/Features/Projects/Views/Widgets/ImageWidgetView.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/MiniAppOpenURLPolicy.swift, scarf/scarf/Features/Projects/MiniApp/ScarfMiniAppBridge.swift]
 source_paths_inferred: false
-source_sha: 12018c8f8fa9d17404a94138589a6d39f7a61d97
+source_sha: 873aa85dc5aa64b6a0b4b99e755e304daefe1c23
 created: 2026-09-04
 updated: 2026-09-04
-reviewed: 2026-09-27
+reviewed: 2026-12-25
 reviewed_by: audit:claude-code (background)
 ---
 
@@ -18,7 +18,7 @@ The gate had to be stored somewhere the asker cannot write, which rules out ever
 
 ## Observations
 - [decision] First render of a remote image host shows a placeholder naming the host plus an Allow button; nothing is fetched until the user presses it, and local/project-contained images (resolved by WidgetPathResolver) never reach the gate #security
-- [decision] Consent is keyed (project root, normalized host) — per host so an agent cannot re-ask its way through by changing the PATH, and per project so blessing one dashboard says nothing about another's #security
+- [decision] Consent is keyed (project root, normalized host) for dashboard widgets and mini-app URLs — per host so an agent cannot re-ask its way through by changing the PATH, and per project so blessing one dashboard says nothing about another's #security
 - [decision] Stored in UserDefaults (ImageHostConsentStore) rather than any file under ~/.hermes: every on-disk candidate is writable by the agent whose dashboard is doing the asking, and a consent record the asker can write is not a consent record #decision
 - [constraint] Host-level consent is deliberately coarser than URL-level: once a host is allowed, an agent can vary the PATH and query of requests to it. URL-level would re-prompt on every legitimate image change, which trains the user to click through #gotcha
 - [constraint] Hosts are normalized (lowercased, trailing dot stripped) so EXAMPLE.com. and example.com are one decision rather than two chances to ask #constraint
@@ -75,8 +75,7 @@ adds a declarable permission `open_url` + `scarf.openURL(url)` (bridge
 host) record of what a person agreed to, kept where the party asking can
 write — so it reuses `ImageHostConsentStore` rather than forking a store.
 
-- [decision] `ImageHostConsentStore.Purpose` (`.remoteImage` / `.openURL`)
-  picks BOTH the defaults key prefix and the signed payload version, so the
+- [decision] `ImageHostConsentStore.Purpose` (`.remoteImage` / `.openURL`) picks BOTH the defaults key prefix and the signed payload version, so the
   two record sets are separate and a tag cannot be replayed across them:
   blessing an image host never blesses opening links to it #security
 - [decision] `open_url` is NON-sensitive (default-ticked on the consent
@@ -111,3 +110,29 @@ write — so it reuses `ImageHostConsentStore` rather than forking a store.
   bridge, no host view — only a comment referencing `MiniAppAgentSession`),
   so there is nothing to mirror with `UIApplication.open` yet; whoever ports
   the mini-app host to iOS owns this surface too #constraint
+
+
+## The same gate, reused: `chatImage` (server-scoped, gh#153)
+
+Hermes chat replies may contain remote images from third-party hosts. Chat
+conversations are not tied to a specific agent/project (they're server-wide),
+so a per-(project, host) consent model doesn't fit. The same HMAC-tagged
+record mechanism is reused, but keyed by (server, host) instead — once a user
+allows `example.com` on a server, all chats on that server may load images
+from it.
+
+- [decision] `ImageHostConsentStore.Purpose` now includes `.chatImage`, which
+  picks a separate defaults key prefix (`com.scarf.chat.imageHosts.server.`)
+  and payload version (`scarf-chat-image-consent-v1`), so chat image records
+  can never collide or be replayed into project-scoped contexts #security
+- [decision] Server-scoped and project-scoped methods are mutually exclusive:
+  the `projectId:` overloads (widget/openURL) refuse `.chatImage`, and the
+  `serverID:` overloads (chat) refuse other purposes. This prevents a
+  confusion where the two keying schemes might be misapplied to each other #security
+- [gotcha] A `ServerID` is a UUID, never colliding with a project path; the
+  `.chatImage` key prefix and payload version are distinct from every
+  project-keyed purpose, providing defense-in-depth against accidental
+  cross-purpose use #security
+- [constraint] Files on the connected Hermes host and `data:` URLs never
+  reach the consent store — only third-party HTTPS hosts require a consent
+  decision #constraint

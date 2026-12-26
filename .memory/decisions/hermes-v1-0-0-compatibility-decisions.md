@@ -12,7 +12,7 @@ reviewed: 2026-12-21
 reviewed_by: audit:claude-code (background)
 ---
 
-Parity work for Hermes v1.0.0 (tag 2026-12-08), branch feat/hermes-v100-parity, 2026-12-09 to 12-10. Audit: documents/reports/hermes-v1.0.0-audit.md; outcome and commit list: documents/reports/hermes-v1.0.0-outcome.md. Source-audited at the tag and checked on a live v1.0.0 install in the scarf-ui VM (UI gate Smoke/Full/Live all pass). No ACP wire change; state.db gained only sessions.project_id, which Scarf does not read.
+Parity work for Hermes v1.0.0 (tag 2026-12-08), branch feat/hermes-v100-parity, 2026-12-09 to 12-10. Audit: documents/reports/hermes-v1.0.0-audit.md; outcome and commit list: documents/reports/hermes-v1.0.0-outcome.md. Source-audited at the tag and checked on a live v1.0.0 install in the scarf-ui VM (UI gate Smoke/Full/Live all pass). No ACP wire change; state.db gained only sessions.project_id, which Scarf does not read. Note: v1.1.0 support added 2026-12-24 (see v1.1.0 decisions tracked separately).
 
 ## Observations
 - [decision] Hermes v1.0.0 deleted its MCP catalog (mcp catalog/install/picker). hasMCPCatalog is a window ending at 1.0.0 and hasMCPCatalogRemoved marks removal apart from never-had; on those hosts a catalog preset goes through the existing OAuth direct writer (HermesMCPInstallVerdict.installIdentifier returns nil) and OptionalMCPCatalog.entries(for:) keeps only entries with a URL and no install prompts, shown as MCP Presets #mcp

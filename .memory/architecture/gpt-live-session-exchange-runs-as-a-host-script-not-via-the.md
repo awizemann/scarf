@@ -5,10 +5,10 @@ permalink: scarf/architecture/gpt-live-session-exchange-runs-as-a-host-script-no
 tags: [voice, gpt-live, transport, secrets]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/ServerTransport.swift, scarf/Packages/ScarfIOS/Sources/ScarfIOS/CitadelServerTransport.swift]
 source_paths_inferred: false
-source_sha: 715d1990fc5a6dda09da81f8db215204c834f01d
+source_sha: 5d1e810434a86f618fc9fb739d8b8fe8eacddd92
 created: 2026-09-18
 updated: 2026-12-20
-reviewed: 2026-10-28
+reviewed: 2026-12-26
 reviewed_by: audit:claude-code (background)
 ---
 

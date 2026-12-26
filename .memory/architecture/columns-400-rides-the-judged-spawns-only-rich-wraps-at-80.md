@@ -3,12 +3,12 @@ title: COLUMNS=400 rides the judged spawns only — rich wraps at 80 and splits 
 type: note
 permalink: scarf/architecture/columns-400-rides-the-judged-spawns-only-rich-wraps-at-80
 tags: [transport, hermes-cli, verification, round-4]
-source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/LocalTransport.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/SSHTransport.swift]
+source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/LocalTransport.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/SSHTransport.swift, scarf/Packages/ScarfIOS/Sources/ScarfIOS/CitadelServerTransport.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/SSHScriptRunner.swift, scarf/Scarf iOS/Memory/MemoryListView.swift]
 source_paths_inferred: false
-source_sha: 178b92c056ebda6d04e15fb81c822a7fe87e35a4
+source_sha: 5d1e810434a86f618fc9fb739d8b8fe8eacddd92
 created: 2026-09-11
 updated: 2026-09-13
-reviewed: 2026-11-01
+reviewed: 2026-12-26
 reviewed_by: audit:claude-code (background)
 ---
 

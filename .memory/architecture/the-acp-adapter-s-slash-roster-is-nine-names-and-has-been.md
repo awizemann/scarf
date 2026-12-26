@@ -5,10 +5,10 @@ permalink: scarf/architecture/the-acp-adapter-s-slash-roster-is-nine-names-and-h
 tags: [hermes, acp, chat, capability-gating, verification]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/RichChatViewModel.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift]
 source_paths_inferred: false
-source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-09-10
 updated: 2026-09-26
-reviewed: 2026-12-10
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

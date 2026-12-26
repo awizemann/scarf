@@ -5,10 +5,10 @@ permalink: scarf/architecture/a-vnode-watch-dies-on-the-first-atomic-replace-unl
 tags: [watcher, fsevents, projects, phase-5, gotcha]
 source_paths: [scarf/scarf/Core/Services/HermesFileWatcher.swift, scarf/scarfTests/HermesFileWatcherAtomicReplaceTests.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Transport/LocalTransport.swift]
 source_paths_inferred: false
-source_sha: b97c2ea41ac22e1a530ce324d87d59b5546d5605
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-09-03
 updated: 2026-09-04
-reviewed: 2026-09-29
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

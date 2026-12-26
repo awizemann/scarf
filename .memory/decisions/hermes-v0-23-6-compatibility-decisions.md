@@ -5,10 +5,10 @@ permalink: scarf/decisions/hermes-v0-23-6-compatibility-decisions
 tags: [hermes-v0.23, compatibility, capability-gating]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Models/HermesToolsList.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/ViewModels/RichChatViewModel.swift, scarf/scarf/Features/Platforms/ViewModels/PlatformSetup/PlatformSetupHelpers.swift, scarf/scarf/Features/Profiles/ViewModels/ProfilesViewModel.swift, scripts/check-hermes-tables.py]
 source_paths_inferred: false
-source_sha: 42faf70fe43d00c304760adaac26eaf289a045b3
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-12-05
 updated: 2026-12-05
-reviewed: 2026-12-21
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

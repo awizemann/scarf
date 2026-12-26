@@ -5,10 +5,10 @@ permalink: scarf/architecture/skills-update-prints-the-already-installed-warning
 tags: [hermes, skills, cli, verification]
 source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCLIOutcome.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Parsing/HermesSkillsHubParser.swift]
 source_paths_inferred: false
-source_sha: d6fad1d094f9131d4ed3245996ff6ca75a784dcd
+source_sha: 90e2a7adb32ff18acbfdb6a2eceab24061acffbe
 created: 2026-09-10
 updated: 2026-09-10
-reviewed: 2026-11-24
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 

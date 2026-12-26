@@ -3,12 +3,12 @@ title: Live Voice core (ScarfCore/VoiceLive): the engine-agnostic surface both a
 type: note
 permalink: scarf/architecture/live-voice-core-scarfcore-voicelive-the-engine-agnostic
 tags: [voice, gpt-live, architecture, api]
-source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceConversationEngine.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceLiveReadiness.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/GPTLiveEngine.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceDataConsent.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift]
+source_paths: [scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceConversationEngine.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceLiveReadiness.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/GPTLiveEngine.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceDataConsent.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/Services/HermesCapabilities.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceLiveText.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceConversationPhase.swift, scarf/Packages/ScarfCore/Sources/ScarfCore/VoiceLive/VoiceLiveProtocol.swift]
 source_paths_inferred: false
-source_sha: 8c615e9c6945bc388d1b1279f44fdcc09bf8377c
+source_sha: 3129b7225f64cc35fae13d4588211f3b16e1abf0
 created: 2026-09-18
 updated: 2026-09-19
-reviewed: 2026-12-10
+reviewed: 2026-12-24
 reviewed_by: audit:claude-code (background)
 ---
 
