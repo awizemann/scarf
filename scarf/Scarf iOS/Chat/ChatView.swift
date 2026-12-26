@@ -911,147 +911,157 @@ struct ChatView: View {
         }
     }
 
+    private var composerField: some View {
+        TextField(
+            "Message…",
+            text: $controller.draft,
+            axis: .vertical
+        )
+        .textFieldStyle(.plain)
+        .lineLimit(1...5)
+        .padding(.horizontal, ScarfSpace.s3)
+        .padding(.vertical, ScarfSpace.s2)
+        .frame(minHeight: 44)
+        .background(
+            RoundedRectangle(cornerRadius: ScarfRadius.xl, style: .continuous)
+                .fill(ScarfColor.backgroundSecondary)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: ScarfRadius.xl, style: .continuous)
+                .strokeBorder(ScarfColor.borderStrong, lineWidth: 1)
+        )
+        .disabled(controller.state != .ready)
+        .submitLabel(.send)
+        .focused($composerFocused)
+        .onSubmit {
+            Task { await controller.send() }
+        }
+        // Persist the half-typed message across app suspensions
+        // and force-quits. Debounced inside `scheduleDraftSave`
+        // so we coalesce per-keystroke writes.
+        .onChange(of: controller.draft) { _, _ in
+            controller.scheduleDraftSave()
+        }
+    }
+
+    /// The message field gets the full width on its own line; the tools sit
+    /// under it, attach/keyboard on the left and voice/stop/send on the
+    /// right. Squeezed between all the tools on one line the field was
+    /// only a few words wide.
     private var composerRow: some View {
-        HStack(alignment: .bottom, spacing: ScarfSpace.s2) {
-            if supportsImagePrompts {
-                Button {
-                    showPhotoPicker = true
-                } label: {
-                    Image(systemName: "paperclip")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(
-                            attachDisabled
-                                ? ScarfColor.foregroundFaint
-                                : ScarfColor.foregroundMuted
-                        )
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+        VStack(spacing: ScarfSpace.s2) {
+            composerField
+            HStack(alignment: .center, spacing: ScarfSpace.s2) {
+                if supportsImagePrompts {
+                    Button {
+                        showPhotoPicker = true
+                    } label: {
+                        Image(systemName: "paperclip")
+                            .font(.system(size: 20, weight: .regular))
+                            .foregroundStyle(
+                                attachDisabled
+                                    ? ScarfColor.foregroundFaint
+                                    : ScarfColor.foregroundMuted
+                            )
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(attachDisabled)
+                    .accessibilityLabel("Attach image")
                 }
-                .buttonStyle(.plain)
-                .disabled(attachDisabled)
-                .accessibilityLabel("Attach image")
-            }
-            // Inline keyboard-dismiss affordance, shown only while the
-            // composer is focused. It lives here — a plain button in the
-            // composer row — rather than in a `.toolbar(placement:
-            // .keyboard)` accessory bar. That accessory sits directly
-            // above the keyboard, but so does this composer (last child
-            // of the body VStack, lifted by keyboard avoidance), so the
-            // two collided: iOS 26.5 drew the accessory's chevron on top
-            // of the paperclip and the paperclip stole its taps (the
-            // gh#107 regression). A normal sibling button can't overlap
-            // and always receives its own tap. Swipe-down still works on
-            // a scrollable transcript via `.scrollDismissesKeyboard`;
-            // this button covers the empty / resumed-empty state where
-            // there's nothing to scroll.
-            if composerFocused {
-                Button {
-                    composerFocused = false
-                } label: {
-                    Image(systemName: "keyboard.chevron.compact.down")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(ScarfColor.foregroundMuted)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                // Inline keyboard-dismiss affordance, shown only while the
+                // composer is focused. It lives here — a plain button in the
+                // composer row — rather than in a `.toolbar(placement:
+                // .keyboard)` accessory bar. That accessory sits directly
+                // above the keyboard, but so does this composer (last child
+                // of the body VStack, lifted by keyboard avoidance), so the
+                // two collided: iOS 26.5 drew the accessory's chevron on top
+                // of the paperclip and the paperclip stole its taps (the
+                // gh#107 regression). A normal sibling button can't overlap
+                // and always receives its own tap. Swipe-down still works on
+                // a scrollable transcript via `.scrollDismissesKeyboard`;
+                // this button covers the empty / resumed-empty state where
+                // there's nothing to scroll.
+                if composerFocused {
+                    Button {
+                        composerFocused = false
+                    } label: {
+                        Image(systemName: "keyboard.chevron.compact.down")
+                            .font(.system(size: 20, weight: .regular))
+                            .foregroundStyle(ScarfColor.foregroundMuted)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Hide keyboard")
+                    .transition(.opacity)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Hide keyboard")
-                .transition(.opacity)
-            }
-            TextField(
-                "Message…",
-                text: $controller.draft,
-                axis: .vertical
-            )
-            .textFieldStyle(.plain)
-            .lineLimit(1...5)
-            .padding(.horizontal, ScarfSpace.s3)
-            .padding(.vertical, ScarfSpace.s2)
-            .frame(minHeight: 44)
-            .background(
-                RoundedRectangle(cornerRadius: ScarfRadius.xl, style: .continuous)
-                    .fill(ScarfColor.backgroundSecondary)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: ScarfRadius.xl, style: .continuous)
-                    .strokeBorder(ScarfColor.borderStrong, lineWidth: 1)
-            )
-            .disabled(controller.state != .ready)
-            .submitLabel(.send)
-            .focused($composerFocused)
-            .onSubmit {
-                Task { await controller.send() }
-            }
-            // Persist the half-typed message across app suspensions
-            // and force-quits. Debounced inside `scheduleDraftSave`
-            // so we coalesce per-keystroke writes.
-            .onChange(of: controller.draft) { _, _ in
-                controller.scheduleDraftSave()
-            }
+                Spacer(minLength: 0)
 
-            // Hold-to-talk dictation mic. NOT a Button — a tap action
-            // would race the hold gesture; the sequenced long-press +
-            // drag gesture below owns the interaction entirely.
-            dictationMicButton
+                // Hold-to-talk dictation mic. NOT a Button — a tap action
+                // would race the hold gesture; the sequenced long-press +
+                // drag gesture below owns the interaction entirely.
+                dictationMicButton
 
-            // Live Voice entry, next to the dictation mic. Not rendered at
-            // all unless the host is ready (v0.21.3+ and gpt-live mode).
-            if liveVoiceEntry != .hidden {
-                liveVoiceButton
-            }
+                // Live Voice entry, next to the dictation mic. Not rendered at
+                // all unless the host is ready (v0.21.3+ and gpt-live mode).
+                if liveVoiceEntry != .hidden {
+                    liveVoiceButton
+                }
 
-            // Stop for the running turn (S01-F2). Shown next to Send, not
-            // in its place: a message typed mid-turn can still be sent
-            // (Hermes steers or queues it).
-            if controller.canStopCurrentTurn {
+                // Stop for the running turn (S01-F2). Shown next to Send, not
+                // in its place: a message typed mid-turn can still be sent
+                // (Hermes steers or queues it).
+                if controller.canStopCurrentTurn {
+                    Button {
+                        controller.stopCurrentTurn()
+                    } label: {
+                        ZStack {
+                            Circle().fill(ScarfColor.dangerFill)
+                            Image(systemName: "stop.fill")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(ScarfColor.onDanger)
+                        }
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Stop")
+                    .accessibilityHint("Stops the running turn. The chat stays open.")
+                    .transition(.opacity)
+                }
+
+                // Big circular send button. Filled with the brand accent when
+                // ready, swapped to a flat gray when disabled — opacity dims
+                // alone read as "not quite tappable" (issue #69), the explicit
+                // color swap makes the state unambiguous in both light and
+                // dark mode.
                 Button {
-                    controller.stopCurrentTurn()
+                    Task { await controller.send() }
                 } label: {
                     ZStack {
-                        Circle().fill(ScarfColor.dangerFill)
-                        Image(systemName: "stop.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(ScarfColor.onDanger)
+                        Circle()
+                            .fill(canSendComposer
+                                  ? ScarfColor.accent
+                                  : ScarfColor.backgroundTertiary)
+                        Image(systemName: "arrow.up")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(canSendComposer
+                                             ? ScarfColor.onAccent
+                                             : ScarfColor.foregroundFaint)
                     }
                     .frame(width: 44, height: 44)
                     .contentShape(Circle())
+                    .animation(ScarfAnimation.fast, value: canSendComposer)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Stop")
-                .accessibilityHint("Stops the running turn. The chat stays open.")
-                .transition(.opacity)
+                .disabled(!canSendComposer)
+                .accessibilityLabel("Send message")
             }
-
-            // Big circular send button. Filled with the brand accent when
-            // ready, swapped to a flat gray when disabled — opacity dims
-            // alone read as "not quite tappable" (issue #69), the explicit
-            // color swap makes the state unambiguous in both light and
-            // dark mode.
-            Button {
-                Task { await controller.send() }
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(canSendComposer
-                              ? ScarfColor.accent
-                              : ScarfColor.backgroundTertiary)
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(canSendComposer
-                                         ? ScarfColor.onAccent
-                                         : ScarfColor.foregroundFaint)
-                }
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-                .animation(ScarfAnimation.fast, value: canSendComposer)
-            }
-            .buttonStyle(.plain)
-            .disabled(!canSendComposer)
-            .accessibilityLabel("Send message")
         }
-        // Fade the dismiss button in/out as focus changes so the
-        // TextField's width shift rides the keyboard slide instead of
-        // popping.
+        // Fade the dismiss button in/out as focus changes so it rides
+        // the keyboard slide instead of popping.
         .animation(ScarfAnimation.fast, value: composerFocused)
     }
 
