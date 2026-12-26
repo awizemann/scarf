@@ -8,6 +8,12 @@ import Darwin
 import Glibc
 #endif
 
+#if canImport(Darwin)
+private typealias PosixStat = Darwin.stat
+#elseif canImport(Glibc)
+private typealias PosixStat = Glibc.stat
+#endif
+
 /// `ServerTransport` over the local filesystem. Thin wrapper around
 /// `FileManager`, `Process`, and `DispatchSourceFileSystemObject` — the APIs
 /// services were already using before Phase 2.
@@ -232,6 +238,38 @@ public struct LocalTransport: ServerTransport {
             isDirectory: type == .typeDirectory,
             isSymbolicLink: type == .typeSymbolicLink
         )
+    }
+
+    public func readRegularFile(_ path: String, maxBytes: Int64) throws -> RegularFileRead {
+        let full = (path as NSString).expandingTildeInPath
+        var st = PosixStat()
+        guard lstat(full, &st) == 0 else {
+            if errno == ENOENT || errno == ENOTDIR { return .refused(.notFound) }
+            throw TransportError.fileIO(path: path, underlying: String(cString: strerror(errno)))
+        }
+        if (st.st_mode & S_IFMT) == S_IFLNK { return .refused(.symlink) }
+        guard (st.st_mode & S_IFMT) == S_IFREG else { return .refused(.notARegularFile) }
+        // O_NOFOLLOW closes the lstat→open swap window for the final
+        // component; O_NONBLOCK keeps a FIFO swapped in from blocking the
+        // open (fstat below then refuses it).
+        let fd = open(full, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
+        guard fd >= 0 else {
+            if errno == ELOOP { return .refused(.symlink) }
+            if errno == ENOENT { return .refused(.notFound) }
+            throw TransportError.fileIO(path: path, underlying: String(cString: strerror(errno)))
+        }
+        defer { close(fd) }
+        guard fstat(fd, &st) == 0 else {
+            throw TransportError.fileIO(path: path, underlying: String(cString: strerror(errno)))
+        }
+        guard (st.st_mode & S_IFMT) == S_IFREG else { return .refused(.notARegularFile) }
+        if st.st_size == 0 { return .refused(.empty) }
+        if Int64(st.st_size) > maxBytes { return .refused(.tooLarge(bytes: Int64(st.st_size))) }
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: false)
+        let data = try handle.read(upToCount: Int(maxBytes) + 1) ?? Data()
+        if data.isEmpty { return .refused(.empty) }
+        if Int64(data.count) > maxBytes { return .refused(.tooLarge(bytes: Int64(data.count))) }
+        return .data(data)
     }
 
     public func listDirectory(_ path: String) throws -> [String] {

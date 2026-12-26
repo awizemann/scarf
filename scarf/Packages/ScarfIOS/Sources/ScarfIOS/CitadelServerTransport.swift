@@ -141,6 +141,10 @@ public final class CitadelServerTransport: ServerTransport, @unchecked Sendable 
         try? runSync(deadline: Self.sftpCeiling) { try await self.asyncStat(path) }
     }
 
+    public func readRegularFile(_ path: String, maxBytes: Int64) throws -> RegularFileRead {
+        try runSync(deadline: Self.sftpCeiling) { try await self.asyncReadRegularFile(path, maxBytes: maxBytes) }
+    }
+
     public func listDirectory(_ path: String) throws -> [String] {
         try runSync(deadline: Self.sftpCeiling) { try await self.asyncListDirectory(path) }
     }
@@ -636,6 +640,59 @@ public final class CitadelServerTransport: ServerTransport, @unchecked Sendable 
         let home = try await connectionHolder.resolveHome()
         if path == "~" { return home }
         return home + "/" + path.dropFirst(2)
+    }
+
+    /// Citadel exposes no public SFTP LSTAT, so the symlink check is
+    /// `realpath(path) == path`: a server-side canonical path that differs
+    /// means a link (or `..`) somewhere in the path — refused, which is
+    /// stricter than lstat. Type and size then come from FSTAT on the open
+    /// handle (the thing actually read, so no swap window), and reads are
+    /// chunked and stop at `maxBytes + 1`.
+    private func asyncReadRegularFile(_ path: String, maxBytes: Int64) async throws -> RegularFileRead {
+        let sftp = try await connectionHolder.sftp()
+        let resolved = try await resolveSFTPPath(path)
+        guard let real = try? await sftp.getRealPath(atPath: resolved) else { return .refused(.notFound) }
+        func trimmed(_ s: String) -> String {
+            var s = s
+            while s.count > 1, s.hasSuffix("/") { s.removeLast() }
+            return s
+        }
+        // Refuse only when the FILE itself is a link, like the Mac transports'
+        // lstat check. Links in parent folders are normal (on a macOS host
+        // `/tmp` is a link to `/private/tmp`), so compare against the parent
+        // folder's real path plus the file name rather than the whole path.
+        let path = trimmed(resolved)
+        guard let slash = path.lastIndex(of: "/"), slash < path.index(before: path.endIndex) else {
+            return .refused(.notFound)
+        }
+        let parent = slash == path.startIndex ? "/" : String(path[..<slash])
+        let name = String(path[path.index(after: slash)...])
+        guard name != ".", name != "..",
+              let realParent = try? await sftp.getRealPath(atPath: parent) else { return .refused(.notFound) }
+        let expected = trimmed(realParent) == "/" ? "/" + name : trimmed(realParent) + "/" + name
+        guard trimmed(real) == expected else { return .refused(.symlink) }
+        guard let attrs = try? await sftp.getAttributes(at: resolved) else { return .refused(.notFound) }
+        if let perms = attrs.permissions, (perms & 0o170000) != 0o100000 { return .refused(.notARegularFile) }
+        return try await sftp.withFile(filePath: resolved, flags: [.read]) { file in
+            let fattrs = try await file.readAttributes()
+            guard let perms = fattrs.permissions, (perms & 0o170000) == 0o100000 else {
+                return .refused(.notARegularFile)
+            }
+            if let size = fattrs.size {
+                if size == 0 { return .refused(.empty) }
+                if size > UInt64(maxBytes) { return .refused(.tooLarge(bytes: Int64(size))) }
+            }
+            var out = Data()
+            while Int64(out.count) <= maxBytes {
+                let want = UInt32(min(Int64(256 * 1024), maxBytes + 1 - Int64(out.count)))
+                let chunk = try await file.read(from: UInt64(out.count), length: want)
+                if chunk.readableBytes == 0 { break }
+                out.append(Data(buffer: chunk))
+            }
+            if out.isEmpty { return .refused(.empty) }
+            if Int64(out.count) > maxBytes { return .refused(.tooLarge(bytes: Int64(out.count))) }
+            return .data(out)
+        }
     }
 
     private func asyncReadFile(_ path: String) async throws -> Data {

@@ -33,6 +33,19 @@ final class ChatViewModel {
 
     let mode: Mode
 
+    /// Chat-image consent, one model per chat session (gh#153). "Load Once"
+    /// lives only in the session's model, so it never carries into another
+    /// session; "Always Allow" is persisted per server by the model itself.
+    @ObservationIgnored
+    private var imageConsentModels: [String: ChatImageConsentModel] = [:]
+
+    func imageConsentModel(forSession sessionId: String) -> ChatImageConsentModel {
+        if let model = imageConsentModels[sessionId] { return model }
+        let model = ChatImageConsentModel(serverID: context.id)
+        imageConsentModels[sessionId] = model
+        return model
+    }
+
     /// The app-wide live-chat budget this window's chats count against
     /// (`LiveChatBudget`); never consulted in `.single` mode.
     @ObservationIgnored

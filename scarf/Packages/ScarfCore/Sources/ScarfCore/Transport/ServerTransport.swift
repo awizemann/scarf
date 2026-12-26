@@ -33,6 +33,14 @@ public protocol ServerTransport: Sendable {
     nonisolated func unguardedWriteFile(_ path: String, data: Data) throws
     nonisolated func fileExists(_ path: String) -> Bool
     nonisolated func stat(_ path: String) -> FileStat?
+    /// Read `path` only if it is a regular, non-empty, non-symlink file of
+    /// at most `maxBytes` — checked BEFORE any byte is read (lstat
+    /// semantics on the final component), and the read itself is bounded
+    /// so a file that grows or is swapped mid-read still can't exceed the
+    /// cap. `~/` resolves against the transport's own home. Used for
+    /// untrusted paths (gh#153 chat images); see ``RegularFileRead``.
+    /// Throws only for transport failure; refusals are values.
+    nonisolated func readRegularFile(_ path: String, maxBytes: Int64) throws -> RegularFileRead
     /// Stat MANY paths, ideally in one transport round-trip.
     ///
     /// The point of this existing at all is the remote case: `stat` is one
@@ -439,4 +447,28 @@ public enum WatchEvent: Sendable {
     /// whatever you were displaying" rather than expecting fine-grained
     /// per-path signals.
     case anyChanged
+}
+
+/// Outcome of ``ServerTransport/readRegularFile(_:maxBytes:)``.
+public enum RegularFileRead: Sendable, Equatable {
+    case data(Data)
+    case refused(RegularFileRefusal)
+}
+
+public enum RegularFileRefusal: Sendable, Equatable {
+    case notFound
+    case symlink
+    case notARegularFile
+    case empty
+    case tooLarge(bytes: Int64)
+    /// The transport has no safe way to check before reading.
+    case unsupported
+}
+
+extension ServerTransport {
+    /// Conservative default for transports (and test doubles) without a
+    /// safe pre-read check: refuse rather than read blind.
+    public nonisolated func readRegularFile(_ path: String, maxBytes: Int64) throws -> RegularFileRead {
+        .refused(.unsupported)
+    }
 }

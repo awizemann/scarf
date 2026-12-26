@@ -395,16 +395,36 @@ struct RichMessageBubble: View, Equatable {
         if message.id == 0 {
             MarkdownContentView(content: message.content, streaming: true)
         } else {
-            let blocks = parseContentBlocks(message.content)
+            // Inline images (gh#153): extraction + layout is memoized per
+            // settled message (`ChatImageSegmentCache`), so re-renders don't
+            // re-scan. A message with no image refs comes back as one text
+            // segment and renders exactly as before.
+            let segments = ChatImageLayout.segments(
+                sessionId: message.sessionId, messageId: message.id, text: message.content)
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                    switch block {
+                ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                    switch segment {
                     case .text(let text):
-                        MarkdownContentView(content: text)
-                    case .code(let code, let language):
-                        CodeBlockView(code: code, language: language)
+                        settledTextBlocks(text)
+                    case .images(let targets):
+                        ChatImageStrip(
+                            targets: targets,
+                            consent: chatViewModel.imageConsentModel(forSession: message.sessionId))
                     }
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func settledTextBlocks(_ content: String) -> some View {
+        let blocks = parseContentBlocks(content)
+        ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+            switch block {
+            case .text(let text):
+                MarkdownContentView(content: text)
+            case .code(let code, let language):
+                CodeBlockView(code: code, language: language)
             }
         }
     }
