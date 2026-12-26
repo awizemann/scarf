@@ -769,8 +769,9 @@ final class PluginsViewModel: OutcomeMessageHosting {
             // v1.1.0 (`hermes_cli/plugins_cmd.py:147-149`): the plugin runs
             // another profile. Scarf never passes `--force`, so the sentence
             // points at turning it off there rather than at the flag.
-            let verb = detail.contains("Cannot remove") ? String(localized: "removed") : String(localized: "disabled")
-            return String(localized: "The plugin was not \(verb): it is running another profile elsewhere. Turn it off for that profile first.")
+            return detail.contains("Cannot remove")
+                ? String(localized: "The plugin was not removed: it is running another profile elsewhere. Turn it off for that profile first.")
+                : String(localized: "The plugin was not disabled: it is running another profile elsewhere. Turn it off for that profile first.")
         }
         return String(detail.prefix(200))
     }

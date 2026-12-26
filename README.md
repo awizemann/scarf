@@ -80,13 +80,13 @@ Connecting takes about a minute: add a server (same details as `ssh user@host`),
 
 Scarf for macOS collects **usage statistics** (event names + fixed-vocabulary properties, never content, paths, or hostnames) to guide development. A random per-install identifier is stored on your Mac and sent only as a hash, so active installs can be counted and followed over time without knowing who you are. Opt out any time in **Settings → Advanced → Usage Analytics**. ScarfGo for iOS collects nothing. Details in the [Privacy Policy](https://awizemann.github.io/scarf/privacy/). The one voice feature that sends data to a third party is [Live Voice (GPT-Live mode)](https://github.com/awizemann/scarf/wiki/Chat#voice-conversation-mac-and-scarfgo), and only when you start it: your voice streams directly from your Mac or phone to OpenAI, with recent chat messages as context and Hermes's replies so the voice can speak them, and both apps ask before the first session.
 
-## What's New in 3.10.1
+## What's New in 3.11.0
 
-- **GPT-Live calls start again** — Hermes v0.23.6 moved its voice code, so calls from Scarf could not start on that version or later.
-- **Ready for Hermes v1.0.8** — settings saves share Hermes's locks, the proxy's own API key can be copied, and the dashboard opens through its one-use sign-in link; older hosts keep their current UI.
-- **Kanban cards show Markdown** — descriptions and comments appear formatted instead of as raw text.
-- **The model picker no longer reopens on every chat** — one-line `model:` settings in `config.yaml` are now read, and provider search matches each word.
-- Full notes: [releases/v3.10.1/RELEASE_NOTES.md](releases/v3.10.1/RELEASE_NOTES.md).
+- **Images in chat replies** — images Hermes refers to appear right under the line that mentions them, on the Mac and in ScarfGo. Files on your Hermes machine load straight away; web images ask once per site. Designed by @johnkiniston ([#153](https://github.com/awizemann/scarf/issues/153)).
+- **Full-size viewer** — click or tap an image to open it, then share it, save the original to your Mac, or save it to Photos on iPhone.
+- **Ready for Hermes v1.1.0** — the Skills Hub drops sources Hermes no longer searches, plugin and curator results read correctly, and three new v1.1.0 settings; older hosts keep their current UI.
+- **ScarfGo: a bigger message field** — it now has its own line, with the chat tools underneath.
+- Full notes: [releases/v3.11.0/RELEASE_NOTES.md](releases/v3.11.0/RELEASE_NOTES.md).
 
 All previous releases: [Release Notes Index](https://github.com/awizemann/scarf/wiki/Release-Notes-Index).
 

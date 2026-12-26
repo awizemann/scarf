@@ -202,8 +202,8 @@ public final class CuratorViewModel {
             if result.isPartial {
                 // v1.1.0 partial purge (`hermes_cli/curator.py:526-528`):
                 // some archives were kept or failed to delete.
-                transientMessage = (transientMessage ?? "")
-                    + " — some archived skills could not be deleted; see `hermes curator purge` in a terminal"
+                let deleted = transientMessage ?? ""
+                transientMessage = String(localized: "\(deleted) — some archived skills could not be deleted; see `hermes curator purge` in a terminal.")
             }
             errorMessage = nil
             await loadArchive()

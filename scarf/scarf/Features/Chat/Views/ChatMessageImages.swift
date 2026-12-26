@@ -63,9 +63,9 @@ private struct ChatImageTile: View {
                 onLoadOnce: { consent.loadOnce(host: host) },
                 onAlwaysAllow: { consent.alwaysAllow(host: host) })
         case .insecure:
-            quietNote("Image not loaded — insecure (http) link", systemImage: "lock.slash")
+            quietNote(String(localized: "Image not loaded — insecure (http) link"), systemImage: "lock.slash")
         case .unloadable:
-            quietNote("Image unavailable", systemImage: "photo")
+            quietNote(String(localized: "Image unavailable"), systemImage: "photo")
         case .loadable:
             loadableTile
                 .task(id: target.id) { await load() }
@@ -83,7 +83,7 @@ private struct ChatImageTile: View {
                 .accessibilityElement()
                 .accessibilityLabel("Loading \(label)")
         case .failed:
-            quietNote("Image couldn't be loaded", systemImage: "photo")
+            quietNote(String(localized: "Image couldn't be loaded"), systemImage: "photo")
         case .loaded(let thumbnail):
             Button { showViewer = true } label: {
                 Image(decorative: thumbnail, scale: 1)
@@ -268,7 +268,7 @@ private struct ChatImageViewer: View {
         Task {
             let error: String? = await Task.detached(priority: .userInitiated) { () -> String? in
                 do { try data.write(to: url, options: .atomic); return nil }
-                catch { return "Couldn't save: \(error.localizedDescription)" }
+                catch { return String(localized: "Couldn't save: \(error.localizedDescription)") }
             }.value
             saveError = error
         }

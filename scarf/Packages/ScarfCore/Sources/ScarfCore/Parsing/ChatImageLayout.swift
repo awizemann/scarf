@@ -111,16 +111,16 @@ public enum ChatImageLayout {
         switch ref.kind {
         case .hostPath:
             let name = (ref.raw as NSString).lastPathComponent
-            return name.isEmpty ? "Image" : "Image \(name)"
+            return name.isEmpty ? String(localized: "Chat image") : String(localized: "Image \(name)")
         case .remoteURL, .insecureURL:
             if let url = URL(string: ref.raw) {
                 let name = url.lastPathComponent
-                if !name.isEmpty, name != "/" { return "Image \(name)" }
-                if let host = url.host { return "Image from \(host)" }
+                if !name.isEmpty, name != "/" { return String(localized: "Image \(name)") }
+                if let host = url.host { return String(localized: "Image from \(host)") }
             }
-            return "Image"
+            return String(localized: "Chat image")
         case .dataURL:
-            return "Embedded image"
+            return String(localized: "Embedded image")
         }
     }
 }
