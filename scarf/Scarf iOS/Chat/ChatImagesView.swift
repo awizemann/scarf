@@ -40,6 +40,13 @@ struct ChatImageStripIOS: View {
 }
 
 private struct ChatImageTileIOS: View {
+    /// Fitted inside 260×200 points, never enlarged, so the picture has no blank band.
+    private static func fitted(_ image: CGImage) -> CGSize {
+        let w = CGFloat(max(image.width, 1)), h = CGFloat(max(image.height, 1))
+        let scale = min(260 / w, 200 / h, 1)
+        return CGSize(width: (w * scale).rounded(), height: (h * scale).rounded())
+    }
+
     let target: ChatImageTarget
     let consent: ChatImageConsentModel
 
@@ -91,7 +98,7 @@ private struct ChatImageTileIOS: View {
                 Image(decorative: thumbnail, scale: 1)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .frame(maxWidth: 260, maxHeight: 200, alignment: .leading)
+                    .frame(width: Self.fitted(thumbnail).width, height: Self.fitted(thumbnail).height)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .buttonStyle(.plain)

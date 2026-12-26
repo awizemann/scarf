@@ -281,6 +281,14 @@ public enum ChatImageExtractor {
         while i < line.count, line[i] != ")" { i += 1 }   // optional title
         guard i < line.count else { return nil }
         let end = i + 1
+        // A markdown image may point at a file on the Hermes host:
+        // `![x](/tmp/a.png)`, or `![x](~/a.png)`.
+        // The markdown span is claimed, so the bare-path pass never sees it.
+        if let path = markdownHostPath(url) {
+            return (ChatImageRef(kind: .hostPath, source: .markdownImage, raw: path,
+                                 alt: alt.isEmpty ? nil : alt,
+                                 lineIndex: lineIndex, columnRange: start..<end), end)
+        }
         guard let kind = classifyURL(url) else { return (nil, end) }
         return (ChatImageRef(kind: kind, source: .markdownImage, raw: url, alt: alt.isEmpty ? nil : alt,
                              lineIndex: lineIndex, columnRange: start..<end), end)
@@ -369,6 +377,14 @@ public enum ChatImageExtractor {
         while let f = path.first, "`\"'".contains(f) { path.removeFirst() }
         while let l = path.last, "`\"',.;:)}]".contains(l) { path.removeLast() }
         return path
+    }
+
+    /// A markdown image target that names a file on the Hermes host, or nil.
+    /// Only plain absolute (`/…`) or home (`~/…`) paths; `file://` URLs stay
+    /// refused, as step 1 decided.
+    static func markdownHostPath(_ url: String) -> String? {
+        let isPath = (url.hasPrefix("/") && !url.hasPrefix("//")) || url.hasPrefix("~/")
+        return isPath && isImagePath(url) ? url : nil
     }
 
     static func isImagePath(_ path: String) -> Bool {

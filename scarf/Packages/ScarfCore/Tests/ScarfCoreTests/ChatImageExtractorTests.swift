@@ -171,4 +171,24 @@ import Testing
         let long = String(repeating: "MEDIA:/a b ", count: 2_000) + String(repeating: "![", count: 2_000)
         #expect(refs(long).isEmpty)
     }
+
+    @Test func markdownImageWithHostPathLoadsFromHost() {
+        let r = refs("Here:\n![Blue square](/tmp/scarf-img-test/blue.png)")
+        #expect(r.count == 1)
+        #expect(r.first?.kind == .hostPath)
+        #expect(r.first?.source == .markdownImage)
+        #expect(r.first?.raw == "/tmp/scarf-img-test/blue.png")
+        #expect(r.first?.alt == "Blue square")
+        #expect(r.first?.lineIndex == 1)
+    }
+
+    @Test func markdownImageHostPathVariants() {
+        #expect(refs("![a](~/pics/a.jpg)").first?.raw == "~/pics/a.jpg")
+        // file:// URLs, protocol-relative URLs, SVG, non-images, relative paths: no.
+        #expect(refs("![a](file:///tmp/a.png)").isEmpty)
+        #expect(refs("![a](//cdn.test/a.png)").isEmpty)
+        #expect(refs("![a](/tmp/a.svg)").isEmpty)
+        #expect(refs("![a](/tmp/notes.txt)").isEmpty)
+        #expect(refs("![a](relative/a.png)").isEmpty)
+    }
 }

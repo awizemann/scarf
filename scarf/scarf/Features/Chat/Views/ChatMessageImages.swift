@@ -43,6 +43,14 @@ private struct ChatImageTile: View {
 
     private static let maxThumb = CGSize(width: 280, height: 200)
 
+    /// The thumbnail's on-screen size: fitted inside `maxThumb`, never
+    /// enlarged, so the frame and border hug the picture with no blank band.
+    private static func fitted(_ image: CGImage) -> CGSize {
+        let w = CGFloat(max(image.width, 1)), h = CGFloat(max(image.height, 1))
+        let scale = min(maxThumb.width / w, maxThumb.height / h, 1)
+        return CGSize(width: (w * scale).rounded(), height: (h * scale).rounded())
+    }
+
     private var label: String { ChatImageLayout.accessibilityLabel(for: target.ref) }
 
     var body: some View {
@@ -82,7 +90,7 @@ private struct ChatImageTile: View {
                     .resizable()
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
-                    .frame(maxWidth: Self.maxThumb.width, maxHeight: Self.maxThumb.height, alignment: .leading)
+                    .frame(width: Self.fitted(thumbnail).width, height: Self.fitted(thumbnail).height)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -157,7 +165,8 @@ private struct ChatImageViewer: View {
     var body: some View {
         VStack(spacing: 0) {
             content
-                .frame(minWidth: 480, idealWidth: 800, minHeight: 360, idealHeight: 600)
+                // macOS sheets size to the minimum, so the minimum is the real size.
+                .frame(minWidth: 720, maxWidth: .infinity, minHeight: 500, maxHeight: .infinity)
             Divider()
             HStack(spacing: 8) {
                 if case .loaded(let image) = phase {
@@ -201,17 +210,17 @@ private struct ChatImageViewer: View {
             Label("Image couldn't be loaded", systemImage: "photo")
                 .foregroundStyle(.secondary)
         case .loaded(let image):
-            ScrollView([.horizontal, .vertical]) {
-                Image(decorative: image.thumbnail, scale: 1)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    // Pixel sizes can be 0 when ImageIO omits them; fall back
-                    // to the decoded image's own size so it never collapses.
-                    .frame(maxWidth: CGFloat(Self.nonZero(image.pixelWidth) ?? image.thumbnail.width),
-                           maxHeight: CGFloat(Self.nonZero(image.pixelHeight) ?? image.thumbnail.height))
-                    .accessibilityLabel(title)
-                    .accessibilityAddTraits(.isImage)
-            }
+            // Fit the whole picture in the sheet; never enlarge past its pixels.
+            Image(decorative: image.thumbnail, scale: 1)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(maxWidth: CGFloat(image.thumbnail.width),
+                       maxHeight: CGFloat(image.thumbnail.height))
+                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isImage)
         }
     }
 
