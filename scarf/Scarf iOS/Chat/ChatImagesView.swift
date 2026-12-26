@@ -163,6 +163,9 @@ private struct ChatImageViewerIOS: View {
                 .background(Color.black.opacity(0.95))
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
+                // The viewer is always dark; without this the title and the
+                // status text stay light-mode black on the black backdrop.
+                .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Done") { dismiss() }

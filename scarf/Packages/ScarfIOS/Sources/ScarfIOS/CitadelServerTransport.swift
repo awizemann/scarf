@@ -657,7 +657,20 @@ public final class CitadelServerTransport: ServerTransport, @unchecked Sendable 
             while s.count > 1, s.hasSuffix("/") { s.removeLast() }
             return s
         }
-        guard trimmed(real) == trimmed(resolved) else { return .refused(.symlink) }
+        // Refuse only when the FILE itself is a link, like the Mac transports'
+        // lstat check. Links in parent folders are normal (on a macOS host
+        // `/tmp` is a link to `/private/tmp`), so compare against the parent
+        // folder's real path plus the file name rather than the whole path.
+        let path = trimmed(resolved)
+        guard let slash = path.lastIndex(of: "/"), slash < path.index(before: path.endIndex) else {
+            return .refused(.notFound)
+        }
+        let parent = slash == path.startIndex ? "/" : String(path[..<slash])
+        let name = String(path[path.index(after: slash)...])
+        guard name != ".", name != "..",
+              let realParent = try? await sftp.getRealPath(atPath: parent) else { return .refused(.notFound) }
+        let expected = trimmed(realParent) == "/" ? "/" + name : trimmed(realParent) + "/" + name
+        guard trimmed(real) == expected else { return .refused(.symlink) }
         guard let attrs = try? await sftp.getAttributes(at: resolved) else { return .refused(.notFound) }
         if let perms = attrs.permissions, (perms & 0o170000) != 0o100000 { return .refused(.notARegularFile) }
         return try await sftp.withFile(filePath: resolved, flags: [.read]) { file in
