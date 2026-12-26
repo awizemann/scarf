@@ -126,10 +126,10 @@
 - [ ] Verify a cancelled permission card on Hermes v1.0.0 (id: t-8e3a1bc3) (added: 2026-12-10) (priority: low)
 - [ ] Fix UI gate's remote hermes acp count on a cold Hermes 1.0.0 start (id: t-c70c2f21) (added: 2026-12-11)
 - [ ] Close #146, #147, #150 on December 27 if silent (id: t-020790c1) (added: 2026-12-20)
-- [ ] #153 inline chat images: check for PR Jan 4, else build (id: t-5a45873e) (added: 2026-12-21)
 
 ## Doing
 
+- [ ] #153 inline chat images: build from John's design (id: t-5a45873e) (added: 2026-12-21)
 - [ ] Voice: post review reply to @danmarauda on PR #143 (id: t-d39996c7) (added: 2026-09-18)
 - [ ] GW-E3: GuardedSidecarStore conformance protocol + adoption docs (id: t-ecaccef5) (added: 2026-09-04)
 - [ ] Chat activity-bubble UX (P1–P4) (id: t-43c8f3de) (added: 2026-09-02)
