@@ -6,6 +6,116 @@
     <description>Scarf macOS app updates</description>
     <language>en</language>
     <item>
+      <title>Version 3.11.0</title>
+      <sparkle:version>84</sparkle:version>
+      <sparkle:shortVersionString>3.11.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Sun, 27 Dec 2026 23:32:28 +0000</pubDate>
+      <description><![CDATA[
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1d1d1f;
+  margin: 0;
+  padding: 0 4px;
+}
+h2 {
+  font-size: 17px;
+  margin: 16px 0 6px 0;
+  border-bottom: 1px solid #e5e5e7;
+  padding-bottom: 3px;
+}
+h3 {
+  font-size: 14px;
+  margin: 14px 0 4px 0;
+  color: #424245;
+}
+h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 10px 0 2px 0;
+}
+p { margin: 6px 0; }
+ul { margin: 6px 0; padding-left: 20px; }
+li { margin: 3px 0; }
+code {
+  background: #f5f5f7;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+pre {
+  background: #f5f5f7;
+  border-radius: 5px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+pre code { background: transparent; padding: 0; }
+a { color: #0066cc; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr {
+  border: none;
+  border-top: 1px solid #e5e5e7;
+  margin: 16px 0;
+}
+strong { color: #1d1d1f; }
+@media (prefers-color-scheme: dark) {
+  body { color: #f5f5f7; background: #1c1c1e; }
+  h2 { border-bottom-color: #38383a; }
+  h3 { color: #c7c7cc; }
+  code, pre { background: #2c2c2e; }
+  hr { border-top-color: #38383a; }
+  a { color: #4499ff; }
+  strong { color: #f5f5f7; }
+}
+</style></head><body>
+<p># Scarf v3.11.0</p>
+<p><strong>Chat now shows the images Hermes refers to, right in the reply, on the Mac and in ScarfGo.</strong> Scarf also supports Hermes v1.1.0. The image feature was designed by @johnkiniston in gh#153 — thank you, John.</p>
+<h2>Images in chat replies (gh#153)</h2>
+<p>When a finished reply mentions an image, Scarf shows it directly under the line it came from. Click or tap it to open it full size.</p>
+<ul>
+  <li><strong>Files on your Hermes machine</strong> load straight away. That covers Hermes&#x27;s <code>MEDIA:/path</code> tags, plain file paths, and markdown images such as <code>!<a href="/tmp/chart.png">chart</a></code>. Scarf reads them over the same connection the window already uses, and refuses a file that is itself a link to another file.</li>
+  <li><strong>Web images</strong> ask first, once per site: <strong>Load Once</strong> shows it for this chat until Scarf restarts, and <strong>Always Allow</strong> remembers the site for that server. Loading an image tells the site you viewed the reply, so nothing is fetched until you say so.</li>
+  <li><strong>Never loaded:</strong> plain <code>http://</code> addresses, SVG files, <code>file://</code> links, and anything over 20 MB.</li>
+  <li><strong>Saving:</strong> on the Mac, the viewer has <strong>Share</strong> and <strong>Save…</strong>, and saving always writes the original file to your Mac, whichever machine Hermes runs on. In ScarfGo it has <strong>Share</strong> and <strong>Save to Photos</strong>, which asks only for permission to add photos, never to read your library.</li>
+  <li>Long chats stay light: at most three images load at a time, and each picture keeps only a small preview in memory.</li>
+</ul>
+<p>Images appear once a reply has finished arriving, and come back when you reopen the chat. No newer Hermes is needed.</p>
+<h2>ScarfGo: a bigger message field</h2>
+<p>The message field now has its own full-width line, with the tools on a row underneath: attach on the left, and the mic, Live Voice, Stop and Send on the right.</p>
+<h2>Hermes v1.1.0</h2>
+<ul>
+  <li><strong>Skills Hub (v1.1.0+).</strong> Hermes no longer searches skills.sh or ClawHub, so Scarf stops offering them. Skills that Hermes marks as revoked, or whose source it no longer searches, are shown as problems under Updates, never as updates.</li>
+  <li><strong>Plugins (v1.1.0+).</strong> If Hermes refuses to disable or remove a plugin because another profile is using it, Scarf reports the refusal instead of treating it as done.</li>
+  <li><strong>Curator (v1.1.0+).</strong> A purge that removes some skills before stopping now counts as a partial success, and Hermes&#x27;s rollback hint is no longer listed as a skill.</li>
+  <li><strong>New settings (v1.1.0+ only):</strong> Suggest Scheduled Jobs, Private Account Usage, and Allow &quot;Always&quot; in Shared Chats.</li>
+</ul>
+<h2>Under the hood</h2>
+<ul>
+  <li>Scarf checks that Hermes v1.1.0 sends only text in chat messages, and tests make sure any image or attachment blocks a future Hermes sends are skipped safely.</li>
+  <li>The new Mac texts are translated into all six languages.</li>
+  <li>Images in chat were tested end to end against a real Hermes v1.1.0 install, on the Mac and in ScarfGo over SSH.</li>
+</ul>
+<h2>Upgrade notes</h2>
+<ul>
+  <li>Updates arrive via Sparkle&#x27;s built-in updater; or grab the zip from this release.</li>
+  <li>macOS 15.0+ (Apple Silicon and Intel).</li>
+  <li>Compatible with Hermes v0.6.0 through v1.1.0. Features named above need the Hermes version given next to them.</li>
+  <li>The ScarfGo changes arrive with the next ScarfGo build.</li>
+</ul>
+<h2>Privacy</h2>
+<p>Scarf for macOS collects <strong>usage statistics</strong> (event names + fixed-vocabulary properties, never content, paths, or hostnames) to guide development. A random per-install identifier is stored on your Mac and sent only as a hash, so active installs can be counted and followed over time without knowing who you are. Opt out any time in <strong>Settings → Advanced → Usage Analytics</strong>. ScarfGo for iOS collects nothing. Details in the <a href="https://awizemann.github.io/scarf/privacy/">Privacy Policy</a>. Web images in chat are fetched from their site only after you allow it, as described above. The one voice feature that sends data to a third party is <a href="https://github.com/awizemann/scarf/wiki/Chat#voice-conversation-mac-and-scarfgo">Live Voice (GPT-Live mode)</a>, and only when you start it: your voice streams directly from your Mac or phone to OpenAI, with recent chat messages as context and Hermes&#x27;s replies so the voice can speak them, and both apps ask before the first session.</p>
+</body></html>
+      ]]></description>
+      <enclosure url="https://github.com/awizemann/scarf/releases/download/v3.11.0/Scarf-v3.11.0-Universal.zip"
+                 sparkle:edSignature="SgBLqyM+9T+E6IdQdBcYPNPGZljlahHAhOT1+krYpXb/NSLvXoRXW8rp00h93eqnrp37fKg6qZVOX+5TjYAWDA=="
+                 length="38023748"
+                 type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 3.10.1</title>
       <sparkle:version>83</sparkle:version>
       <sparkle:shortVersionString>3.10.1</sparkle:shortVersionString>
